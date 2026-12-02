@@ -6,7 +6,8 @@ import { root } from './root.ts'
 // Application-scoped conditional edits: baseline 1,180,880; candidate 1,181,724 (+844 bytes).
 // Keep 1,000 bytes of headroom for the candidate.
 // Code Lens: 1,181,728 -> 1,184,312 bytes (+0.22%).
-export const threshold = 1_185_312
+// Tab completion acceptance: 1,184,312 -> 1,187,376 bytes (+0.26%).
+export const threshold = 1_188_376
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
