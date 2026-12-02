@@ -161,8 +161,8 @@
   {
     "category": "text-editor",
     "description": "Show information and actions above lines, including dependency version hints from Version Lens",
-    "heading": "Code Lens",
-    "id": "editor.codeLens",
+    "heading": "Extension Code Lens",
+    "id": "editor.extensionCodeLens",
     "type": "boolean",
     "value": false
   },
@@ -299,8 +299,8 @@
   {
     "category": "text-editor",
     "description": "Controls whether the editor shows CodeLens",
-    "heading": "Code Lens",
-    "id": "editor.codeLens",
+    "heading": "Extension Code Lens",
+    "id": "editor.extensionCodeLens",
     "type": "boolean",
     "value": "true"
   },

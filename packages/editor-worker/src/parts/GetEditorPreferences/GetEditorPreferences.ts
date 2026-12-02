@@ -98,7 +98,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
     EditorPreferences.getMergeConflictActionsEnabled(applicationId),
     Preferences.get('editor.rtl', applicationId),
     Preferences.get('breadcrumbs.enabled', applicationId),
-    Preferences.get('editor.codeLens', applicationId),
+    Preferences.get('editor.extensionCodeLens', applicationId),
     Preferences.get('editor.insertSpaces', applicationId),
     Preferences.get('editor.dragAndDrop', applicationId),
     Preferences.get('editor.roundedSelection', applicationId),
