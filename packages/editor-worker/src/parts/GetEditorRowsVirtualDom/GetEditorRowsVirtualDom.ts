@@ -1,3 +1,4 @@
+import type { CodeLensRows } from '../EditorCodeLens/EditorCodeLens.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as Bidi from '../Bidi/Bidi.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
@@ -120,6 +121,33 @@ const addMergeConflictActions = (dom: VirtualDomNode[], rowIndex: number): void 
   }
 }
 
+const addCodeLenses = (dom: VirtualDomNode[], codeLensRows: CodeLensRows, rowIndex: number): void => {
+  const lenses = codeLensRows[rowIndex] ?? []
+  dom.push({
+    childCount: lenses.length,
+    className: 'EditorCodeLenses',
+    onMouseDown: DomEventListenerFunctions.HandleHoverMouseDown,
+    onPointerDown: DomEventListenerFunctions.HandleCodeLensPointerDown,
+    type: VirtualDomElements.Div,
+  })
+  for (const { action, id, label } of lenses) {
+    dom.push(
+      action
+        ? {
+            childCount: 1,
+            className: 'EditorCodeLensAction',
+            'data-action': String(id),
+            'data-rowIndex': rowIndex,
+            onClick: DomEventListenerFunctions.HandleCodeLensClick,
+            title: label,
+            type: VirtualDomElements.Button,
+          }
+        : { childCount: 1, title: label, type: VirtualDomElements.Span },
+      text(label),
+    )
+  }
+}
+
 export const getEditorRowsVirtualDom = (
   textInfos: any,
   differences: any,
@@ -143,6 +171,7 @@ export const getEditorRowsVirtualDom = (
     readonly start: number
   }[] = [],
   rtl = false,
+  codeLensRows: CodeLensRows = {},
 ): readonly VirtualDomNode[] => {
   const dom: VirtualDomNode[] = []
   const actualViewRows =
@@ -151,6 +180,10 @@ export const getEditorRowsVirtualDom = (
       : visibleViewLineIndices
   let textInfoIndex = 0
   for (const viewRow of actualViewRows) {
+    if (EditorViewRows.isCodeLensRow(viewRow)) {
+      addCodeLenses(dom, codeLensRows, EditorViewRows.getCodeLensRowIndex(viewRow))
+      continue
+    }
     if (EditorViewRows.isMergeConflictActionsRow(viewRow)) {
       addMergeConflictActions(dom, EditorViewRows.getMergeConflictRowIndex(viewRow))
       continue

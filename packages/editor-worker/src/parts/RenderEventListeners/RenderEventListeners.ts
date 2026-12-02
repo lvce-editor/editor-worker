@@ -5,6 +5,17 @@ import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEven
 export const renderEventListeners = (): readonly DomEventListener[] => {
   return [
     {
+      name: DomEventListenerFunctions.HandleCodeLensClick,
+      params: ['activateCodeLens', 'event.target.dataset.rowIndex', 'event.target.dataset.action'],
+      preventDefault: true,
+      stopPropagation: true,
+    },
+    {
+      name: DomEventListenerFunctions.HandleCodeLensPointerDown,
+      params: [],
+      stopPropagation: true,
+    },
+    {
       name: DomEventListenerFunctions.HandleHoverMouseDown,
       params: [],
       stopPropagation: true,

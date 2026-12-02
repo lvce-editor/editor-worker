@@ -41,6 +41,7 @@ ${editorSelector} .GutterRows {
   display: flex;
   flex-direction: column;
 }
+${editorSelector} .EditorCodeLenses,
 ${editorSelector} .MergeConflictActions,
 ${editorSelector} .MergeConflictActionsGutter {
   box-sizing: border-box;
@@ -48,6 +49,7 @@ ${editorSelector} .MergeConflictActionsGutter {
   height: var(--EditorRowHeight);
   line-height: var(--EditorRowHeight);
 }
+${editorSelector} .EditorCodeLenses,
 ${editorSelector} .MergeConflictActions {
   align-items: center;
   display: flex;
@@ -55,6 +57,7 @@ ${editorSelector} .MergeConflictActions {
   padding-left: 4px;
   user-select: none;
 }
+${editorSelector} .EditorCodeLensAction,
 ${editorSelector} .MergeConflictAction {
   appearance: none;
   background: none;
@@ -64,6 +67,8 @@ ${editorSelector} .MergeConflictAction {
   font: inherit;
   padding: 0;
 }
+${editorSelector} .EditorCodeLensAction:hover,
+${editorSelector} .EditorCodeLensAction:focus-visible,
 ${editorSelector} .MergeConflictAction:hover,
 ${editorSelector} .MergeConflictAction:focus-visible {
   color: var(--TextLinkActiveForeground, #4daafc);

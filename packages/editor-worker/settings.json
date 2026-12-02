@@ -160,6 +160,14 @@
   },
   {
     "category": "text-editor",
+    "description": "Show information and actions above lines, including dependency version hints from Version Lens",
+    "heading": "Extension Code Lens",
+    "id": "editor.extensionCodeLens",
+    "type": "boolean",
+    "value": false
+  },
+  {
+    "category": "text-editor",
     "description": "Controls whether actions for accepting merge conflict changes are shown in the editor",
     "heading": "Merge Conflict Actions",
     "id": "editor.mergeConflictActions",

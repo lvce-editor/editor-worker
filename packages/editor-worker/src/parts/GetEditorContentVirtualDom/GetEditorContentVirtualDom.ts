@@ -1,3 +1,4 @@
+import type { CodeLensRows } from '../EditorCodeLens/EditorCodeLens.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GetEditorInputVirtualDom from '../GetEditorInputVirtualDom/GetEditorInputVirtualDom.ts'
@@ -18,6 +19,7 @@ const editorContentNode: VirtualDomNode = {
 interface EditorContentVirtualDomOptions {
   readonly bracketMatchInfos?: readonly any[]
   readonly breadcrumbsEnabled?: boolean
+  readonly codeLensRows?: CodeLensRows
   readonly cursorInfos?: readonly any[]
   readonly deltaY?: number
   readonly diagnostics?: readonly any[]
@@ -54,6 +56,7 @@ interface EditorContentVirtualDomOptions {
 export const getEditorContentVirtualDom = ({
   bracketMatchInfos = [],
   breadcrumbsEnabled = false,
+  codeLensRows,
   cursorInfos = [],
   diagnostics = [],
   differences,
@@ -105,6 +108,7 @@ export const getEditorContentVirtualDom = ({
       tabSize,
       textDecorationDom,
       rtl,
+      codeLensRows,
     ),
     ...GetEditorScrollBarDiagnosticsVirtualDom.getEditorScrollBarDiagnosticsVirtualDom(scrollBarDiagnostics),
     ...GetScrollBarVirtualDom.getScrollBarVirtualDom(scrollBarHeight, scrollBarWidth, scrollBarLeft),

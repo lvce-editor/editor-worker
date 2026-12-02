@@ -1,4 +1,5 @@
 import type { DocumentSymbol } from '../DocumentSymbol/DocumentSymbol.ts'
+import type { CodeLensRows } from '../EditorCodeLens/EditorCodeLens.ts'
 import type { EditorGutterDecoration } from '../EditorGutterDecoration/EditorGutterDecoration.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 
@@ -7,6 +8,7 @@ export interface EditorVirtualDomOptions {
   readonly breadcrumbFileIcon?: string
   readonly breadcrumbsEnabled?: boolean
   readonly breakPoints?: readonly number[]
+  readonly codeLensRows?: CodeLensRows
   readonly combineWhitespaceTokens?: boolean
   readonly cursorInfos?: readonly any[]
   readonly deltaY?: number

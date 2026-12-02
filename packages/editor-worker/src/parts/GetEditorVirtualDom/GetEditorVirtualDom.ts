@@ -52,6 +52,7 @@ export const getEditorVirtualDom = (
     breadcrumbFileIcon = '',
     breadcrumbsEnabled = false,
     breakPoints = [],
+    codeLensRows,
     combineWhitespaceTokens = false,
     cursorInfos = [],
     diagnostics: fallbackDiagnostics = [],
@@ -153,6 +154,7 @@ export const getEditorVirtualDom = (
     ...GetEditorContentVirtualDom.getEditorContentVirtualDom({
       bracketMatchInfos,
       breadcrumbsEnabled,
+      ...(codeLensRows && { codeLensRows }),
       cursorInfos,
       diagnostics,
       differences,

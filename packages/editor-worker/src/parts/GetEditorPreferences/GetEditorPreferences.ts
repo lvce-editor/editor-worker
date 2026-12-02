@@ -65,6 +65,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
     mergeConflictActionsEnabled,
     rtl,
     breadcrumbsEnabled,
+    codeLensEnabled,
     insertSpaces,
     dragAndDropEnabled,
     roundedSelection,
@@ -97,6 +98,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
     EditorPreferences.getMergeConflictActionsEnabled(applicationId),
     Preferences.get('editor.rtl', applicationId),
     Preferences.get('breadcrumbs.enabled', applicationId),
+    Preferences.get('editor.extensionCodeLens', applicationId),
     Preferences.get('editor.insertSpaces', applicationId),
     Preferences.get('editor.dragAndDrop', applicationId),
     Preferences.get('editor.roundedSelection', applicationId),
@@ -107,6 +109,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
   ])
   return {
     breadcrumbsEnabled: breadcrumbsEnabled ?? false,
+    codeLensEnabled: codeLensEnabled === true,
     combineWhitespaceTokens: combineWhitespaceTokens ?? true,
     completionTriggerCharacters,
     diagnosticsEnabled: diagnosticsEnabled ?? false,

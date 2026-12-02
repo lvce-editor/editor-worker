@@ -145,6 +145,8 @@ export const canRenderPlainTextAppend = (oldState: EditorState, newState: Editor
     oldState.combineWhitespaceTokens !== newState.combineWhitespaceTokens ||
     oldState.widgets?.length > 0 ||
     newState.widgets?.length > 0 ||
+    Boolean(oldState.codeLensRows) ||
+    Boolean(newState.codeLensRows) ||
     oldState.mergeConflicts.length > 0 ||
     newState.mergeConflicts.length > 0 ||
     !isEmpty(oldState.diagnostics) ||

@@ -1,3 +1,4 @@
+import type { CodeLensRows } from '../EditorCodeLens/EditorCodeLens.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as GetEditorCursorsVirtualDom from '../GetEditorCursorsVirtualDom/GetEditorCursorsVirtualDom.ts'
 import * as GetEditorDiagnosticsVirtualDom from '../GetEditorDiagnosticsVirtualDom/GetEditorDiagnosticsVirtualDom.ts'
@@ -37,6 +38,7 @@ export const getEditorLayersVirtualDom = (
   tabSize = 2,
   textDecorationDom: readonly VirtualDomNode[] = [],
   rtl = false,
+  codeLensRows?: CodeLensRows,
 ): readonly VirtualDomNode[] => {
   return [
     editorLayersNode,
@@ -55,6 +57,7 @@ export const getEditorLayersVirtualDom = (
       lines,
       tabSize,
       rtl,
+      codeLensRows,
     ),
     ...GetEditorCursorsVirtualDom.getEditorCursorsVirtualDom(cursorInfos, focused),
     ...GetEditorDiagnosticsVirtualDom.getEditorDiagnosticsVirtualDom(diagnostics, bracketMatchInfos, textDecorationDom),

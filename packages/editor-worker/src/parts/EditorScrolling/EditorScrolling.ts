@@ -19,11 +19,11 @@ export const setDeltaY = async (state: EditorState, value: number): Promise<Edit
   }
   const startVisualRow = Math.floor(newDeltaY / itemHeight)
   const renderedLineCount = EditorViewport.getRenderedLineCount(height, itemHeight, newDeltaY)
-  const hasMergeConflictRows = state.viewLineIndices?.length > 0
-  const visibleViewLineIndices = hasMergeConflictRows
+  const hasSyntheticRows = state.viewLineIndices?.length > 0
+  const visibleViewLineIndices = hasSyntheticRows
     ? EditorViewRows.getVisibleViewLineIndices(state.viewLineIndices, startVisualRow, renderedLineCount)
     : EditorFolding.getViewportLineIndices(state.lines.length, state.foldingRanges || [], startVisualRow, renderedLineCount)
-  const visibleLineIndices = hasMergeConflictRows ? EditorViewRows.getVisibleLineIndices(visibleViewLineIndices) : visibleViewLineIndices
+  const visibleLineIndices = hasSyntheticRows ? EditorViewRows.getVisibleLineIndices(visibleViewLineIndices) : visibleViewLineIndices
   const minLineY = visibleLineIndices[0] ?? 0
   const maxLineY = visibleLineIndices.length === 0 ? 0 : visibleLineIndices.at(-1)! + 1
   const newEditor1 = {

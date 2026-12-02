@@ -1,4 +1,5 @@
 import type { EditorState } from '../State/State.ts'
+import { sameDocument } from '../EditorCodeLens/CodeLensDocument.ts'
 import * as EditorFolding from '../EditorFolding/EditorFolding.ts'
 import * as EditorSelection from '../EditorSelection/EditorSelection.ts'
 import * as EditorText from '../EditorText/EditorText.ts'
@@ -164,9 +165,16 @@ export const updateDerivedState = async (oldState: EditorState, newState: Editor
     oldState.lightBulbRowIndex !== newState.lightBulbRowIndex
       ? await updateHorizontalLayout(newState)
       : newState
+  const linesChanged = oldState.lines !== newState.lines
+  const clearCodeLenses = oldState.codeLensRows && (!newState.codeLensEnabled || !sameDocument(oldState, newState))
+  const codeLensRows = clearCodeLenses ? undefined : horizontalState.codeLensRows
+  const codeLensRowsChanged = oldState.codeLensRows !== codeLensRows
   const layoutState =
-    oldState.lines !== newState.lines && 'foldingRanges' in newState ? EditorFolding.updateLayout(horizontalState, []) : horizontalState
-  const nextState = mergeConflictsEqual(oldState, layoutState) ? layoutState : { ...layoutState, incrementalEdits: emptyIncrementalEdits }
+    (linesChanged || codeLensRowsChanged) && 'foldingRanges' in newState
+      ? EditorFolding.updateLayout({ ...horizontalState, codeLensRows }, linesChanged ? [] : horizontalState.foldingRanges)
+      : horizontalState
+  const nextState =
+    !codeLensRowsChanged && mergeConflictsEqual(oldState, layoutState) ? layoutState : { ...layoutState, incrementalEdits: emptyIncrementalEdits }
   let finalState = nextState
   if (oldState.lines !== nextState.lines || oldState.uri !== nextState.uri) {
     finalState = { ...finalState, textDecorations: await getEditorTextDecorations(nextState) }
