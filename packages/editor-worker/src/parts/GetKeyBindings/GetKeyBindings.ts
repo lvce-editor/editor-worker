@@ -523,7 +523,7 @@ export const getKeyBindings = () => {
       when: WhenExpression.FocusEditor,
     },
     {
-      command: 'Editor.showSignatureHelp',
+      command: 'Editor.selectionGrow',
       key: KeyModifier.CtrlCmd | KeyModifier.Shift | KeyCode.Space,
       when: WhenExpression.FocusEditorText,
     },

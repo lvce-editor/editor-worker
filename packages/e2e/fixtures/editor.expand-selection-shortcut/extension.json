@@ -1,0 +1,8 @@
+{
+  "id": "test.editor-expand-selection-shortcut",
+  "name": "Expand selection shortcut test",
+  "activation": ["onLanguage:typescript"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "languages": [{ "id": "typescript", "extensions": [".ts"] }]
+}
