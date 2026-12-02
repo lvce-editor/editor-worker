@@ -299,8 +299,8 @@
   {
     "category": "text-editor",
     "description": "Controls whether the editor shows CodeLens",
-    "heading": "Extension Code Lens",
-    "id": "editor.extensionCodeLens",
+    "heading": "Code Lens",
+    "id": "editor.codeLens",
     "type": "boolean",
     "value": "true"
   },
