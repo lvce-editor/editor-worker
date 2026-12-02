@@ -2,8 +2,14 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'editor.typescript-automatic-completion'
 
-export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locator, Main, Settings, Workspace }) => {
-  await Settings.update({ 'editor.completionsOnType': false, 'editor.diagnostics': false, 'editor.quickSuggestions': true })
+export const test: Test = async ({ Editor, expect, Extension, FileSystem, KeyBoard, Locator, Main, Settings, Workspace }) => {
+  await Settings.update({
+    'editor.completionsOnType': false,
+    'editor.diagnostics': false,
+    'editor.insertSpaces': true,
+    'editor.quickSuggestions': true,
+    'editor.tabSize': 2,
+  })
   await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.typescript-automatic-completion'))
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/test.quickts`
@@ -12,6 +18,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   await Main.openUri(uri)
   const completions = Locator('.EditorCompletion')
   const items = Locator('.EditorCompletionItem')
+  const focusedItem = Locator('.EditorCompletionItemFocused')
 
   await Editor.type('v')
   await expect(completions).toBeVisible()
@@ -22,6 +29,8 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   await Editor.openCompletion()
   await expect(completions).toBeVisible()
   await expect(completions).toHaveText('No completions')
+  await KeyBoard.press('Tab')
+  await Editor.shouldHaveText('vz  ')
   await Editor.closeCompletion()
 
   const memberUri = `${tmpDir}/member.quickts`
@@ -32,9 +41,10 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   await expect(items).toHaveText('member')
   await expect(completions).toHaveCount(1)
   await Editor.shouldHaveSelections(new Uint32Array([0, 4, 0, 4]))
-  await Editor.closeCompletion()
+  await expect(focusedItem).toHaveText('member')
+  await KeyBoard.press('Tab')
+  await Editor.shouldHaveText('obj.member')
   await expect(completions).toBeHidden()
-  await Editor.shouldHaveText('obj.')
 
   for (const [index, opening] of ['"', "'", '`', '//', '/*\n'].entries()) {
     const contextUri = `${tmpDir}/context-${index}.quickts`
