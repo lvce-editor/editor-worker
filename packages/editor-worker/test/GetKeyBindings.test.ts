@@ -266,12 +266,10 @@ test('Shift+F12 finds all references', () => {
   })
 })
 
-test('Ctrl/Cmd+Shift+Space shows signature help', () => {
-  expect(GetKeyBindings.getKeyBindings()).toContainEqual({
-    command: 'Editor.showSignatureHelp',
-    key: KeyModifier.CtrlCmd | KeyModifier.Shift | KeyCode.Space,
-    when: WhenExpression.FocusEditorText,
-  })
+test('Ctrl/Cmd+Shift+Space grows the selection', () => {
+  const key = KeyModifier.CtrlCmd | KeyModifier.Shift | KeyCode.Space
+  const bindings = GetKeyBindings.getKeyBindings().filter((binding) => binding.key === key)
+  expect(bindings).toEqual([{ command: 'Editor.selectionGrow', key, when: WhenExpression.FocusEditorText }])
 })
 
 test('Ctrl/Cmd+H shows hover', () => {
