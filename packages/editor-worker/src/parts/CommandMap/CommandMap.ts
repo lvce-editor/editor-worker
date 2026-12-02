@@ -12,6 +12,7 @@ import { createStandaloneEditor } from '../CreateStandaloneEditor/CreateStandalo
 import { diff2 } from '../Diff2/Diff2.ts'
 import * as DisposeEditor from '../DisposeEditor/DisposeEditor.ts'
 import { updateAutomaticCompletion } from '../EditorAutomaticCompletion/EditorAutomaticCompletion.ts'
+import { activateCodeLens } from '../EditorCodeLens/ActivateCodeLens.ts'
 import * as EditorCommandAcceptMergeConflict from '../EditorCommand/EditorCommandAcceptMergeConflict.ts'
 import * as AddCursorAbove from '../EditorCommand/EditorCommandAddCursorAbove.ts'
 import * as AddCursorBelow from '../EditorCommand/EditorCommandAddCursorBelow.ts'
@@ -312,6 +313,7 @@ export const commandMap = {
   'CodeGenerator.accept': CodeGeneratorAccept.codeGeneratorAccept,
   'ColorPicker.loadContent': ColorPicker.loadContent,
   'Editor.acceptMergeConflict': wrapCommand(EditorCommandAcceptMergeConflict.acceptMergeConflict),
+  'Editor.activateCodeLens': wrapCommand(activateCodeLens),
   'Editor.addCursorAbove': wrapCommand(AddCursorAbove.addCursorAbove),
   'Editor.addCursorBelow': wrapCommand(AddCursorBelow.addCursorBelow),
   'Editor.applyDocumentEdits': wrapCommand(EditorCommandApplyDocumentEdits.applyDocumentEdits),

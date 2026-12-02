@@ -33,3 +33,15 @@ test('slices a viewport while excluding action rows from document lines', () => 
   expect(visibleViewRows).toEqual([-2, 1, 2])
   expect(EditorViewRows.getVisibleLineIndices(visibleViewRows)).toEqual([1, 2])
 })
+
+test('keeps code lenses and conflict actions distinct and out of document row indices', () => {
+  const viewRows = EditorViewRows.getViewLineIndices(3, () => false, [conflict], { 1: true })
+  const [, conflictRow, codeLensRow] = viewRows
+  expect(EditorViewRows.isMergeConflictActionsRow(conflictRow)).toBe(true)
+  expect(EditorViewRows.isMergeConflictActionsRow(codeLensRow)).toBe(false)
+  expect(EditorViewRows.isCodeLensRow(codeLensRow)).toBe(true)
+  expect(EditorViewRows.getVisualRowForDocumentRow(1, viewRows)).toBe(3)
+  expect(EditorViewRows.getDocumentRowForVisualRow(2, viewRows)).toBe(1)
+  expect(EditorViewRows.getVisibleLineIndices(viewRows)).toEqual([0, 1, 2])
+  expect(EditorViewRows.getViewLineIndices(3, (row) => row === 1, [conflict], { 1: true })).toEqual([0, 2])
+})

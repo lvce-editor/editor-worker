@@ -22,6 +22,7 @@ jest.unstable_mockModule('../src/parts/NotifyEditorStatusChange/NotifyEditorStat
 }))
 
 jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({
+  ExtensionManagementWorker: { invoke: jest.fn() },
   RendererWorker: {
     invoke: rendererInvokeMock,
   },

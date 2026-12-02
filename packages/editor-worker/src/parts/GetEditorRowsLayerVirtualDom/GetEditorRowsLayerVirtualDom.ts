@@ -1,3 +1,4 @@
+import type { CodeLensRows } from '../EditorCodeLens/EditorCodeLens.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GetEditorRowsVirtualDom from '../GetEditorRowsVirtualDom/GetEditorRowsVirtualDom.ts'
@@ -22,6 +23,7 @@ export const getEditorRowsVirtualDom = (
   lines: readonly string[] = [],
   tabSize = 2,
   rtl = false,
+  codeLensRows?: CodeLensRows,
 ): readonly VirtualDomNode[] => {
   const rowsDom = GetEditorRowsVirtualDom.getEditorRowsVirtualDom(
     textInfos,
@@ -41,6 +43,7 @@ export const getEditorRowsVirtualDom = (
     500,
     horizontalVisibleRanges,
     rtl,
+    codeLensRows,
   )
   return [
     {

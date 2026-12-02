@@ -1,5 +1,6 @@
 import type { BracketMatchInfo } from '../BracketMatchInfo/BracketMatchInfo.ts'
 import type { DocumentSymbol } from '../DocumentSymbol/DocumentSymbol.ts'
+import type { CodeLensRows } from '../EditorCodeLens/EditorCodeLens.ts'
 import type { EditorGutterDecoration } from '../EditorGutterDecoration/EditorGutterDecoration.ts'
 import type { EditorLifecycle } from '../EditorLifecycle/EditorLifecycle.ts'
 import type { EditorLineDecoration } from '../EditorLineDecoration/EditorLineDecoration.ts'
@@ -18,6 +19,8 @@ export interface EditorState {
   readonly breakPoints: readonly number[]
   readonly canCoalesceTyping?: boolean
   readonly charWidth: number
+  readonly codeLensEnabled?: boolean
+  readonly codeLensRows?: CodeLensRows
   readonly columnWidth: number
   readonly combineWhitespaceTokens?: boolean
   readonly completionsOnType?: boolean

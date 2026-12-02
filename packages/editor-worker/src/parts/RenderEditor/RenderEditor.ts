@@ -44,11 +44,13 @@ const renderLines = {
       newState.horizontalVirtualizationThreshold,
       newState.horizontalVisibleRanges,
       newState.rtl,
+      newState.codeLensRows,
     )
     return [/* method */ 'setText', dom]
   },
   isEqual: (oldState: EditorState, newState: EditorState) =>
     oldState.lines === newState.lines &&
+    oldState.codeLensRows === newState.codeLensRows &&
     oldState.foldingRanges === newState.foldingRanges &&
     oldState.visibleViewLineIndices === newState.visibleViewLineIndices &&
     oldState.tokenizerId === newState.tokenizerId &&

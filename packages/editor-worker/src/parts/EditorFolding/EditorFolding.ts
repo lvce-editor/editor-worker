@@ -100,20 +100,20 @@ const getLongestLineWidth = (lines: readonly string[], charWidth: number): numbe
 export const updateLayout = (editor: any, foldingRanges: readonly FoldingRange[]) => {
   const { height, itemHeight, lines, minimumSliderSize, numberOfVisibleLines, rowHeight } = editor
   const mergeConflicts = editor.mergeConflictActionsEnabled ? getMergeConflicts(lines) : []
-  const hasMergeConflictRows = mergeConflicts.length > 0
-  const viewLineIndices = hasMergeConflictRows
-    ? EditorViewRows.getViewLineIndices(lines.length, (rowIndex) => isRowHidden(rowIndex, foldingRanges), mergeConflicts)
+  const hasSyntheticRows = mergeConflicts.length > 0 || Boolean(editor.codeLensRows)
+  const viewLineIndices = hasSyntheticRows
+    ? EditorViewRows.getViewLineIndices(lines.length, (rowIndex) => isRowHidden(rowIndex, foldingRanges), mergeConflicts, editor.codeLensRows)
     : []
-  const visibleLineCount = hasMergeConflictRows ? viewLineIndices.length : getVisibleLineCount(lines.length, foldingRanges)
+  const visibleLineCount = hasSyntheticRows ? viewLineIndices.length : getVisibleLineCount(lines.length, foldingRanges)
   const finalY = Math.max(visibleLineCount - numberOfVisibleLines, 0)
   const finalDeltaY = Math.max(visibleLineCount * itemHeight - height, 0)
   const deltaY = Clamp.clamp(editor.deltaY, 0, finalDeltaY)
   const startVisualRow = Math.floor(deltaY / itemHeight)
   const renderedLineCount = EditorViewport.getRenderedLineCount(height, itemHeight, deltaY)
-  const visibleViewLineIndices = hasMergeConflictRows
+  const visibleViewLineIndices = hasSyntheticRows
     ? EditorViewRows.getVisibleViewLineIndices(viewLineIndices, startVisualRow, renderedLineCount)
     : getViewportLineIndices(lines.length, foldingRanges, startVisualRow, renderedLineCount)
-  const visibleLineIndices = hasMergeConflictRows ? EditorViewRows.getVisibleLineIndices(visibleViewLineIndices) : visibleViewLineIndices
+  const visibleLineIndices = hasSyntheticRows ? EditorViewRows.getVisibleLineIndices(visibleViewLineIndices) : visibleViewLineIndices
   const minLineY = visibleLineIndices[0] ?? 0
   const maxLineY = visibleLineIndices.length === 0 ? 0 : visibleLineIndices.at(-1)! + 1
   const contentHeight = visibleLineCount * rowHeight

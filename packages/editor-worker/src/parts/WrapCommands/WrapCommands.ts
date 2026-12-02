@@ -3,6 +3,7 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { EditorState } from '../State/State.ts'
 import * as AutoSave from '../AutoSave/AutoSave.ts'
 import * as DeferredEditorState from '../DeferredEditorState/DeferredEditorState.ts'
+import * as EditorCodeLens from '../EditorCodeLens/EditorCodeLens.ts'
 import * as ApplyDocumentEdits from '../EditorCommand/EditorCommandApplyDocumentEdits.ts'
 import * as EditorCommandFormat from '../EditorCommand/EditorCommandFormat.ts'
 import * as EditorCommandSave from '../EditorCommand/EditorCommandSave.ts'
@@ -159,6 +160,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
       if (editorDiagnosticEffect.isActive(state, newEditorWithDerivedState)) {
         void editorDiagnosticEffect.apply(newEditorWithDerivedState)
       }
+      EditorCodeLens.requestIfChanged(state, newEditorWithDerivedState)
       const finalEditor = newEditorWithDerivedState
       if (deferGutterDecorations) {
         ScheduleGutterDecorations.schedule(finalEditor)
@@ -215,6 +217,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
             continue
           }
           Editors.set(otherUid, latest.oldState, synchronizedEditor)
+          EditorCodeLens.requestIfChanged(editor, synchronizedEditor)
           if (deferGutterDecorations) {
             ScheduleGutterDecorations.schedule(synchronizedEditor)
           }
