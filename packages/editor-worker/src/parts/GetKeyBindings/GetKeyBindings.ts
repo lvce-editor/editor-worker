@@ -148,7 +148,7 @@ export const getKeyBindings = () => {
       when: WhenExpression.FocusEditorCompletions,
     },
     {
-      command: 'EditorCompletion.toggleDetails',
+      command: 'Editor.openCompletion',
       key: KeyModifier.CtrlCmd | KeyCode.Space,
       when: WhenExpression.FocusEditorCompletions,
     },
