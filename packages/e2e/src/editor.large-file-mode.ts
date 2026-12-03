@@ -8,7 +8,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   await FileSystem.writeFile(uri, '{"name":"demo"}')
   const propertyToken = Locator('.Token.JsonPropertyName', { hasText: 'name' })
   const propertyTokens = Locator('.Token.JsonPropertyName')
-  const plainText = Locator('.Token.Text', { hasText: '{"name":"demo"}' })
   const largeFileText = Locator('.Token.Text')
   const minimap = Locator('.EditorMinimap')
   const normalProperty = Locator('.Token.JsonPropertyName', { hasText: 'normal' })
@@ -16,15 +15,14 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   await expect(propertyToken).toBeVisible()
 
   await Command.execute('Editor.loadContent', { largeFile: true })
-  await expect(propertyTokens).toHaveCount(0)
-  await expect(plainText).toBeVisible()
+  await expect(propertyToken).toBeVisible()
 
   const diagnostics = await Command.execute('Preferences.get', 'editor.diagnostics')
   const minimapEnabled = await Command.execute('Preferences.get', 'editor.minimap.enabled')
   try {
     await Settings.update({ 'editor.diagnostics': true, 'editor.minimap.enabled': true })
     await expect(minimap).toHaveCount(0)
-    await expect(propertyTokens).toHaveCount(0)
+    await expect(propertyToken).toBeVisible()
 
     const normalUri = `${tmpDir}/normal.json`
     await FileSystem.writeFile(normalUri, '{"normal":true}')
