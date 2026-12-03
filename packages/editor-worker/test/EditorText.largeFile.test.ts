@@ -34,3 +34,26 @@ test('renders only visible rows and expands tabs in the viewport', async () => {
     ],
   })
 })
+
+test('highlights a visible JSON property without tokenizing preceding rows', async () => {
+  const editor = {
+    ...createEditor(['[', '  {', '    "value": true', '  }', ']']),
+    languageId: 'json',
+    visibleLineIndices: [2],
+    width: 160,
+  }
+  expect((await getVisible(editor, true)).textInfos).toEqual([
+    [' '.repeat(4), 'Token Text', '"value"', 'Token JsonPropertyName', ':', 'Token Punctuation', ' ', 'Token Text', 'true', 'Token LanguageConstant'],
+  ])
+  expect(editor).not.toHaveProperty('lineCache')
+})
+
+test('clips JSON tokens to the viewport after expanding tabs', async () => {
+  const editor = { ...createEditor(['\t"message": "a\\"b"']), deltaX: 48, languageId: 'json', width: 40 }
+  expect((await getVisible(editor, false)).textInfos).toEqual([['sage"', 'Token JsonPropertyName', ':', 'Token Punctuation', ' ', 'Token Text']])
+})
+
+test('renders only the visible slice of an oversized JSON line as plain text', async () => {
+  const editor = { ...createEditor([`{"payload":"${'x'.repeat(1_000_000)}"}`]), deltaX: 800, languageId: 'json' }
+  expect((await getVisible(editor, false)).textInfos).toEqual([['x'.repeat(12), 'Token Text']])
+})
