@@ -7,8 +7,8 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   const url = import.meta.resolve('../fixtures/editor.document-highlights')
   await Extension.addWebExtension(url)
   const tmpDir = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(`${tmpDir}/test.xyz`, '<div>\n  <span>text</span>\n</div>\n')
-  await Main.openUri(`${tmpDir}/test.xyz`)
+  await FileSystem.writeFile(`${tmpDir}/test.document-highlights-test`, '<div>\n  <span>text</span>\n</div>\n')
+  await Main.openUri(`${tmpDir}/test.document-highlights-test`)
   const highlights = Locator('.EditorDocumentHighlight')
 
   // act

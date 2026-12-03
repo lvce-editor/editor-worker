@@ -10,8 +10,8 @@ const getTagNameRanges = (text) => {
 }
 
 const provider = {
-  id: 'xyz-document-highlight',
-  languageId: 'xyz',
+  id: 'document-highlights-test',
+  languageId: 'document-highlights-test',
   provideDocumentHighlights(textDocument, offset) {
     const ranges = getTagNameRanges(textDocument.text)
     const current = ranges.find((range) => range.startOffset <= offset && offset <= range.endOffset)
