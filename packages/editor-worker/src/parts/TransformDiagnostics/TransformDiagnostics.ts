@@ -43,7 +43,14 @@ const transformPosition = (position: Position, start: Position, end: Position, i
   }
 }
 
-const overlapsDeletedText = (diagnostic: Diagnostic, start: Position, end: Position): boolean => {
+interface Range {
+  readonly columnIndex: number
+  readonly endColumnIndex: number
+  readonly endRowIndex: number
+  readonly rowIndex: number
+}
+
+const overlapsDeletedText = (diagnostic: Range, start: Position, end: Position): boolean => {
   if (comparePositions(start, end) === 0) {
     return false
   }
@@ -52,7 +59,7 @@ const overlapsDeletedText = (diagnostic: Diagnostic, start: Position, end: Posit
   return comparePositions(start, diagnosticEnd) < 0 && comparePositions(end, diagnosticStart) > 0
 }
 
-const transformDiagnostic = (diagnostic: Diagnostic, changes: readonly any[]): Diagnostic | undefined => {
+const transformDiagnostic = <T extends Range>(diagnostic: T, changes: readonly any[]): T | undefined => {
   let transformed = diagnostic
   let linesDelta = 0
 
@@ -93,7 +100,7 @@ const transformDiagnostic = (diagnostic: Diagnostic, changes: readonly any[]): D
   return transformed
 }
 
-export const transformDiagnostics = (diagnostics: readonly Diagnostic[], changes: readonly any[]): readonly Diagnostic[] => {
+export const transformRanges = <T extends Range>(diagnostics: readonly T[], changes: readonly any[]): readonly T[] => {
   if (changes.length === 0 || diagnostics.length === 0) {
     return diagnostics
   }
@@ -102,3 +109,6 @@ export const transformDiagnostics = (diagnostics: readonly Diagnostic[], changes
     return transformed ? [transformed] : []
   })
 }
+
+export const transformDiagnostics = (diagnostics: readonly Diagnostic[], changes: readonly any[]): readonly Diagnostic[] =>
+  transformRanges(diagnostics, changes)

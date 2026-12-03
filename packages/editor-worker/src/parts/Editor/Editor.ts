@@ -67,7 +67,11 @@ const applyAutoClosingRangesEdit = (editor: any, changes: any[]) => {
 const updateTransformedDiagnostics = async (editor: any, changes: readonly any[]) => {
   UpdateDiagnostics.transformCachedDiagnostics(editor.id ?? editor.uid, changes)
   const diagnostics = TransformDiagnostics.transformDiagnostics(editor.diagnostics ?? [], changes)
-  return UpdateDiagnostics.addDiagnostics(editor, diagnostics)
+  // Keep provider links at their position until the debounced refresh replaces them.
+  const editorWithLinks = editor.documentLinks?.length
+    ? { ...editor, documentLinks: TransformDiagnostics.transformRanges(editor.documentLinks, changes) }
+    : editor
+  return UpdateDiagnostics.addDiagnostics(editorWithLinks, diagnostics)
 }
 
 export const scheduleSelections = (editor: any, selectionEdits: any) => {

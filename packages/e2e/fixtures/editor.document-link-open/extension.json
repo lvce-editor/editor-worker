@@ -1,0 +1,14 @@
+{
+  "id": "test.document-link-open",
+  "name": "Document Link Open",
+  "description": "Document link provider for editor tests",
+  "activation": ["onLanguage:document-link-test"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "languages": [
+    {
+      "id": "document-link-test",
+      "extensions": [".dlink"]
+    }
+  ]
+}

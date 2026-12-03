@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals'
-import { transformDiagnostics } from '../src/parts/TransformDiagnostics/TransformDiagnostics.ts'
+import { transformDiagnostics, transformRanges } from '../src/parts/TransformDiagnostics/TransformDiagnostics.ts'
 
 const diagnostic = {
   columnIndex: 2,
@@ -91,4 +91,21 @@ test('moves diagnostics back across an inverse edit', () => {
   }
   const moved = transformDiagnostics([diagnostic] as any, [insertion])
   expect(transformDiagnostics(moved, [inverse])).toEqual([diagnostic])
+})
+
+test('transformRanges - keeps extra properties of ranges', () => {
+  const link = { columnIndex: 2, endColumnIndex: 5, endRowIndex: 0, rowIndex: 0, target: '/x' }
+  expect(
+    transformRanges(
+      [link],
+      [
+        {
+          deleted: [''],
+          end: { columnIndex: 0, rowIndex: 0 },
+          inserted: ['ab'],
+          start: { columnIndex: 0, rowIndex: 0 },
+        },
+      ],
+    ),
+  ).toEqual([{ ...link, columnIndex: 4, endColumnIndex: 7 }])
 })

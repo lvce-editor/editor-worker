@@ -10,6 +10,7 @@ import * as EditorCommandSave from '../EditorCommand/EditorCommandSave.ts'
 import { isUntitledFile } from '../EditorCommand/EditorCommandSave/isUntitledFile.ts'
 import * as EditorCommandQueue from '../EditorCommandQueue/EditorCommandQueue.ts'
 import { editorDiagnosticEffect } from '../EditorDiagnosticEffect/EditorDiagnosticEffect.ts'
+import * as EditorDocumentLinks from '../EditorDocumentLinks/EditorDocumentLinks.ts'
 import * as Editors from '../EditorStates/EditorStates.ts'
 import { emptyIncrementalEdits } from '../EmptyIncrementalEdits/EmptyIncrementalEdits.ts'
 import { notifyEditorStatusChange } from '../NotifyEditorStatusChange/NotifyEditorStatusChange.ts'
@@ -161,6 +162,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
         void editorDiagnosticEffect.apply(newEditorWithDerivedState)
       }
       EditorCodeLens.requestIfChanged(state, newEditorWithDerivedState)
+      EditorDocumentLinks.requestIfChanged(state, newEditorWithDerivedState)
       const finalEditor = newEditorWithDerivedState
       if (deferGutterDecorations) {
         ScheduleGutterDecorations.schedule(finalEditor)
@@ -200,6 +202,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
               ...editor,
               decorations: finalEditor.decorations,
               diagnostics: finalEditor.diagnostics,
+              documentLinks: finalEditor.documentLinks ?? [],
               endOfLine: finalEditor.endOfLine,
               incrementalEdits: emptyIncrementalEdits,
               insertSpaces: finalEditor.insertSpaces,
@@ -218,6 +221,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
           }
           Editors.set(otherUid, latest.oldState, synchronizedEditor)
           EditorCodeLens.requestIfChanged(editor, synchronizedEditor)
+          EditorDocumentLinks.requestIfChanged(editor, synchronizedEditor)
           if (deferGutterDecorations) {
             ScheduleGutterDecorations.schedule(synchronizedEditor)
           }
