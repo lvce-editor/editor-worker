@@ -114,3 +114,18 @@ test('includes Organize Imports', () => {
     label: 'Editor: Organize Imports',
   })
 })
+
+test('includes fold all commands', () => {
+  expect(getQuickPickMenuEntries()).toEqual(
+    expect.arrayContaining([
+      {
+        id: 'Editor.foldAll',
+        label: 'Editor: Fold All',
+      },
+      {
+        id: 'Editor.unfoldAll',
+        label: 'Editor: Unfold All',
+      },
+    ]),
+  )
+})
