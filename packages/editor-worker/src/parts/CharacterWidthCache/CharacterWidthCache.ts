@@ -1,6 +1,7 @@
 import { CacheWorker } from '@lvce-editor/rpc-registry'
 
-const cacheName = 'lvce-editor-character-widths-v1'
+// Older entries may have been measured before the bundled font was loaded.
+const cacheName = 'lvce-editor-character-widths-v2'
 const character = 'a'
 
 const getKey = (fontWeight: number, fontSize: number, fontFamily: string, letterSpacing: number): string => {

@@ -7,8 +7,9 @@ import { root } from './root.ts'
 // Keep 1,000 bytes of headroom for the candidate.
 // Code Lens: 1,181,728 -> 1,184,312 bytes (+0.22%).
 // Tab completion acceptance: 1,184,312 -> 1,187,376 bytes (+0.26%).
-// Document links: 1,187,376 -> 1,190,680 bytes (+0.28%).
-export const threshold = 1_191_680
+// Large JSON highlighting: 1,187,376 -> 1,189,204 bytes (+0.15%).
+// Document links: 1,189,204 -> 1,192,540 bytes (+0.28%).
+export const threshold = 1_193_540
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
