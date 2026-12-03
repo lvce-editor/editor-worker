@@ -17,6 +17,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   await Command.execute('Editor.handleMouseDown', 0, true, false, 0, 0, 1)
 
   // assert
-  await expect(Locator('.MainTab.MainTabSelected[title$="other.txt"]')).toBeVisible()
+  const selectedTab = Locator('.MainTab.MainTabSelected[title$="other.txt"]')
+  await expect(selectedTab).toBeVisible()
   await Editor.shouldHaveText('other file')
 }
