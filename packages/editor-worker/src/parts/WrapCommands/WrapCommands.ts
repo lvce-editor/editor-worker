@@ -13,6 +13,7 @@ import { editorDiagnosticEffect } from '../EditorDiagnosticEffect/EditorDiagnost
 import * as EditorDocumentHighlights from '../EditorDocumentHighlights/EditorDocumentHighlights.ts'
 import * as Editors from '../EditorStates/EditorStates.ts'
 import { emptyIncrementalEdits } from '../EmptyIncrementalEdits/EmptyIncrementalEdits.ts'
+import * as LinkedEditingRequest from '../LinkedEditing/LinkedEditingRequest.ts'
 import { notifyEditorStatusChange } from '../NotifyEditorStatusChange/NotifyEditorStatusChange.ts'
 import * as Preferences from '../Preferences/Preferences.ts'
 import * as RenameWorker from '../RenameWorker/RenameWorker.ts'
@@ -163,6 +164,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
       }
       EditorCodeLens.requestIfChanged(state, newEditorWithDerivedState)
       EditorDocumentHighlights.scheduleIfChanged(state, newEditorWithDerivedState)
+      LinkedEditingRequest.requestIfChanged(state, newEditorWithDerivedState)
       const finalEditor = newEditorWithDerivedState
       if (deferGutterDecorations) {
         ScheduleGutterDecorations.schedule(finalEditor)

@@ -62,6 +62,7 @@ import * as DeleteWordPartRight from '../EditorCommand/EditorCommandDeleteWordPa
 import * as DeleteWordRight from '../EditorCommand/EditorCommandDeleteWordRight.ts'
 import * as FindAllReferences from '../EditorCommand/EditorCommandFindAllReferences.ts'
 import { fold } from '../EditorCommand/EditorCommandFold.ts'
+import { foldAll } from '../EditorCommand/EditorCommandFoldAll.ts'
 import * as EditorFormat from '../EditorCommand/EditorCommandFormat.ts'
 import * as GetWordAt from '../EditorCommand/EditorCommandGetWordAt.ts'
 import * as EditorGoToBracket from '../EditorCommand/EditorCommandGoToBracket.ts'
@@ -152,6 +153,7 @@ import * as EditorType from '../EditorCommand/EditorCommandType.ts'
 import * as EditorTypeWithAutoClosing from '../EditorCommand/EditorCommandTypeWithAutoClosing.ts'
 import * as EditorUndo from '../EditorCommand/EditorCommandUndo.ts'
 import { unfold } from '../EditorCommand/EditorCommandUnfold.ts'
+import { unfoldAll } from '../EditorCommand/EditorCommandUnfoldAll.ts'
 import * as Unindent from '../EditorCommand/EditorCommandUnindent.ts'
 import * as EditorCompletionWidget from '../EditorCompletionWidget/EditorCompletionWidget.ts'
 import * as EditorFindWidget from '../EditorFindWidget/EditorFindWidget.ts'
@@ -380,6 +382,7 @@ export const commandMap = {
   'Editor.expandSelection': wrapCommand(SelectionGrow.selectionGrow),
   'Editor.findAllReferences': wrapCommand(FindAllReferences.findAllReferences),
   'Editor.fold': wrapCommand(fold),
+  'Editor.foldAll': wrapCommand(foldAll),
   'Editor.format': wrapCommand(EditorFormat.format),
   'Editor.getCommandIds': getCommandIds,
   'Editor.getCompletionContext': ExternalGetPositionAtCursor.getCompletionContext,
@@ -540,6 +543,7 @@ export const commandMap = {
   'Editor.typeWithAutoClosing': typeWithAutoClosingCommand,
   'Editor.undo': wrapCommand(EditorUndo.undo),
   'Editor.unfold': wrapCommand(unfold),
+  'Editor.unfoldAll': wrapCommand(unfoldAll),
   'Editor.unindent': wrapCommand(IndentLess.indentLess),
   'Editor.unIndent': wrapCommand(Unindent.editorUnindent),
   'Editor.updateColorPickerValue': wrapCommand(EditorOpenColorPicker.updateColorPickerValue),

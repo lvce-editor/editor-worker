@@ -14,6 +14,7 @@ import { getTextDecorationsVirtualDom } from '../GetTextDecorationsVirtualDom/Ge
 import * as GetVisibleBracketMatches from '../GetVisibleBracketMatches/GetVisibleBracketMatches.ts'
 import * as GetVisibleDiagnostics from '../GetVisibleDiagnostics/GetVisibleDiagnostics.ts'
 import * as GetVisibleDocumentHighlights from '../GetVisibleDocumentHighlights/GetVisibleDocumentHighlights.ts'
+import { getLinkedEditingVirtualDom } from '../LinkedEditing/GetLinkedEditingVirtualDom.ts'
 import * as SyncIncremental from '../SyncIncremental/SyncIncremental.ts'
 import { updateHorizontalLayout } from '../UpdateHorizontalLayout/UpdateHorizontalLayout.ts'
 
@@ -258,8 +259,11 @@ export const updateDerivedState = async (oldState: EditorState, newState: Editor
     }
   }
 
-  if ((finalState.textDecorations?.length || 0) > 0 || (oldState.textDecorationDom?.length || 0) > 0) {
-    finalState = { ...finalState, textDecorationDom: await getTextDecorationsVirtualDom(finalState) }
+  // Linked editing ranges are rendered as part of the text decoration layer.
+  const linkedEditingDom = finalState.linkedEditing ? await getLinkedEditingVirtualDom(finalState) : []
+  if ((finalState.textDecorations?.length || 0) > 0 || (oldState.textDecorationDom?.length || 0) > 0 || linkedEditingDom.length > 0) {
+    const textDecorationDom = await getTextDecorationsVirtualDom(finalState)
+    finalState = { ...finalState, textDecorationDom: linkedEditingDom.length > 0 ? [...textDecorationDom, ...linkedEditingDom] : textDecorationDom }
   }
 
   if (!shouldUpdateSelectionData(oldState, nextState)) {

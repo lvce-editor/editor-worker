@@ -115,6 +115,12 @@ test('getCss', () => {
 .Editor[data-uid="42"] .EditorDocumentHighlightWrite {
   background: var(--EditorDocumentHighlightWriteBackground, rgba(0, 122, 204, 0.3));
 }
+.Editor[data-uid="42"] .LinkedEditingRange {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--EditorLinkedEditingBorder, rgba(255, 0, 0, 0.5));
+  pointer-events: none;
+}
 .Editor[data-uid="42"] .ScrollBarThumbVertical {
   height: var(--ScrollBarHeight);
   translate: 0px var(--ScrollBarTop);
