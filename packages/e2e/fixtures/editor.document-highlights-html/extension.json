@@ -1,0 +1,8 @@
+{
+  "id": "test.editor-document-highlights-html",
+  "name": "Document Highlights HTML",
+  "description": "Test Document Highlights for a tokenized builtin language",
+  "activation": ["onLanguage:html"],
+  "browser": "dist/main.js",
+  "isolated": true
+}

@@ -64,7 +64,9 @@ const request = async (uid: number): Promise<void> => {
   if (!snapshot || !canRequest(snapshot)) {
     return
   }
-  const offset = TextDocument.offsetAt(snapshot, snapshot.selections[0], snapshot.selections[1])
+  const [rowIndex, columnIndex] = snapshot.selections
+  // A cursor placed past the end of a line must not resolve to an offset on the next line.
+  const offset = TextDocument.offsetAt(snapshot, rowIndex, Math.min(columnIndex, snapshot.lines[rowIndex]?.length ?? 0))
   const documentHighlights = await GetDocumentHighlights.getDocumentHighlights(snapshot, offset)
   try {
     const committed = await EditorCommandQueue.enqueue(uid, async () => {

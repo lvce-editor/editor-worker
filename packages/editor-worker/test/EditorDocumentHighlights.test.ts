@@ -60,6 +60,19 @@ test('requests highlights after a debounce and renders them', async () => {
   expect(rendererInvoke).toHaveBeenCalledWith('Editor.renderPending', uid)
 })
 
+test('clamps a cursor past the end of the line to the line end', async () => {
+  getDocumentHighlights.mockResolvedValue([])
+  const oldState = createEditor()
+  const newState = createEditor({ lines: ['<div>', '</div>'], selections: new Uint32Array([0, 20, 0, 20]) })
+  EditorStates.set(uid, oldState, newState)
+
+  EditorDocumentHighlights.scheduleIfChanged(oldState, newState)
+  await jest.advanceTimersByTimeAsync(EditorDocumentHighlights.documentHighlightDelay)
+  await flush()
+
+  expect(getDocumentHighlights).toHaveBeenCalledWith(newState, 5)
+})
+
 test('debounces rapid cursor movement into one request', async () => {
   getDocumentHighlights.mockResolvedValue([])
   const first = createEditor({ selections: new Uint32Array([0, 1, 0, 1]) })
