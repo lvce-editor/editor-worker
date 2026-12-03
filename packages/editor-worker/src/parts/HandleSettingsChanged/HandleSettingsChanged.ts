@@ -3,6 +3,7 @@ import type { EditorState } from '../State/State.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import * as EditorHoverState from '../EditorHoverState/EditorHoverState.ts'
 import * as FindWidgetWorker from '../FindWidgetWorker/FindWidgetWorker.ts'
+import * as Font from '../Font/Font.ts'
 import { getBreadcrumbFileIcon } from '../GetBreadcrumbFileIcon/GetBreadcrumbFileIcon.ts'
 import { getDocumentSymbols } from '../GetDocumentSymbols/GetDocumentSymbols.ts'
 import { getEditorGutterDecorations } from '../GetEditorGutterDecorations/GetEditorGutterDecorations.ts'
@@ -36,16 +37,20 @@ const updateFindWidget = async (state: EditorState): Promise<EditorState> => {
   })
 }
 
-export const handleSettingsChanged = async (state: EditorState): Promise<EditorState> => {
+export const handleSettingsChanged = async (state: EditorState, firaCodeFontUrl?: string): Promise<EditorState> => {
   const editorPreferences = { ...(await getEditorPreferences(state.applicationId)), ...(state.largeFile && getLargeFilePreferences()) }
   const { breadcrumbsEnabled, diagnosticsEnabled, fontFamily, fontSize, fontWeight, letterSpacing, minimapEnabled, rowHeight } = editorPreferences
+  const isFiraCode = fontFamily === 'Fira Code' || fontFamily === "'Fira Code'"
+  if (isFiraCode && firaCodeFontUrl) {
+    await Font.ensure('Fira Code', firaCodeFontUrl)
+  }
   const [charWidth, completionsOnTypeRaw] = await Promise.all([
     MeasureCharacterWidth.measureCharacterWidth(fontWeight, fontSize, fontFamily, letterSpacing),
     state.applicationId === undefined
       ? Preferences.get('editor.completionsOnType')
       : Preferences.get('editor.completionsOnType', state.applicationId),
   ])
-  const isMonospaceFont = !editorPreferences.disableMonospaceOptimizations && (fontFamily === 'Fira Code' || fontFamily === "'Fira Code'")
+  const isMonospaceFont = !editorPreferences.disableMonospaceOptimizations && isFiraCode
   const editorWithUpdatedSettings: EditorState = {
     ...state,
     ...editorPreferences,
