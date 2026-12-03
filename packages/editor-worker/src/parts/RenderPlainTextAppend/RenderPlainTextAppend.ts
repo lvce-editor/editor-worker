@@ -157,6 +157,8 @@ export const canRenderPlainTextAppend = (oldState: EditorState, newState: Editor
     !isEmpty(newState.visualDecorations) ||
     !isEmpty(oldState.bracketMatchInfos) ||
     !isEmpty(newState.bracketMatchInfos) ||
+    !isEmpty(oldState.documentHighlightInfos) ||
+    !isEmpty(newState.documentHighlightInfos) ||
     !isEmpty(oldState.endOfLineDecorations) ||
     !isEmpty(newState.endOfLineDecorations) ||
     !isEmpty(oldState.gutterDecorations) ||

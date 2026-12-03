@@ -16,6 +16,8 @@ const extensionNames = [
   'editor.completion-scroll',
   'editor.diagnostics-scroll-race',
   'editor.diagnostics-retained-slow',
+  'editor.document-highlights',
+  'editor.document-highlights-html',
   'editor.expand-selection-shortcut',
   'editor.fold-provider',
   'editor.format-on-save',

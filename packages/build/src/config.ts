@@ -10,7 +10,8 @@ import { root } from './root.ts'
 // Large JSON highlighting: 1,187,376 -> 1,189,204 bytes (+0.15%).
 // Linked editing ranges: 1,189,204 -> 1,193,124 bytes (+0.33%).
 // Folding range providers with fold all and unfold all: 1,193,124 -> 1,195,940 bytes (+0.24%).
-export const threshold = 1_196_940
+// Document highlights: 1,195,940 -> 1,201,524 bytes (+0.47%).
+export const threshold = 1_202_524
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
