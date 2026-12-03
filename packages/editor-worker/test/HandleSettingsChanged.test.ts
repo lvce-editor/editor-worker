@@ -1,10 +1,13 @@
 import { expect, jest, test } from '@jest/globals'
 import type { EditorState } from '../src/parts/State/State.ts'
 
+const ensureFont = jest.fn<(name: string, url: string) => Promise<void>>()
 const getEditorPreferences = jest.fn<() => Promise<any>>()
 const measureCharacterWidth = jest.fn<(fontWeight: number, fontSize: number, fontFamily: string, letterSpacing: number) => Promise<number>>()
 const getPreference = jest.fn<(key: string) => Promise<any>>()
 const getEditorGutterDecorations = jest.fn<(editor: EditorState) => Promise<readonly any[]>>()
+
+jest.unstable_mockModule('../src/parts/Font/Font.ts', () => ({ ensure: ensureFont }))
 
 jest.unstable_mockModule('../src/parts/GetEditorPreferences/GetEditorPreferences.ts', () => ({
   getEditorPreferences,
@@ -45,7 +48,6 @@ test.each([false, true])('handleSettingsChanged reloads editor preferences and g
     selectedTextOccurrenceMatching: 'caseInsensitive',
     tabSize: 4,
   })
-  measureCharacterWidth.mockResolvedValue(10)
   getPreference.mockResolvedValue(true)
   getEditorGutterDecorations.mockResolvedValue([{ rowIndex: 1, type: 'modified' }])
   const state = {
@@ -63,8 +65,17 @@ test.each([false, true])('handleSettingsChanged reloads editor preferences and g
     y: 0,
   } as unknown as EditorState
 
-  const result = await handleSettingsChanged(state)
+  const fontUrl = "url('/fonts/fira-code.woff2')"
+  let fontLoaded = false
+  ensureFont.mockImplementation(async () => {
+    await Promise.resolve()
+    fontLoaded = true
+  })
+  measureCharacterWidth.mockImplementation(async () => (fontLoaded ? 10 : 7))
 
+  const result = await handleSettingsChanged(state, fontUrl)
+
+  expect(ensureFont).toHaveBeenLastCalledWith('Fira Code', fontUrl)
   expect(measureCharacterWidth).toHaveBeenCalledWith(500, 16, 'Fira Code', 1)
   expect(getPreference).toHaveBeenCalledWith('editor.completionsOnType')
   expect(result).toEqual(

@@ -39,7 +39,7 @@ test('set persists a width', async () => {
   expect(setCacheStorageJsonItem).toHaveBeenCalledWith(
     `https://cache.invalid/character-width/${encodeURIComponent(JSON.stringify(['a', 400, 15, 'Fira Code', 0.5]))}`,
     8.5,
-    'lvce-editor-character-widths-v1',
+    'lvce-editor-character-widths-v2',
   )
 })
 
