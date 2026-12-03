@@ -6,6 +6,7 @@ import type { EditorLifecycle } from '../EditorLifecycle/EditorLifecycle.ts'
 import type { EditorLineDecoration } from '../EditorLineDecoration/EditorLineDecoration.ts'
 import type { EditorTextDecoration } from '../EditorTextDecoration/EditorTextDecoration.ts'
 import type { EndOfLine } from '../EndOfLine/EndOfLine.ts'
+import type { LinkedEditingState } from '../LinkedEditing/LinkedEditing.ts'
 import type { MergeConflict } from '../MergeConflict/MergeConflict.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 
@@ -95,6 +96,8 @@ export interface EditorState {
   readonly lineCache: readonly any[]
   readonly lineNumbers: boolean
   readonly lines: readonly string[]
+  readonly linkedEditing?: LinkedEditingState | undefined
+  readonly linkedEditingEnabled?: boolean
   readonly loadError?: string
   readonly longestLineWidth: number
   readonly maxLineY: number
