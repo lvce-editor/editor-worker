@@ -19,7 +19,7 @@ const editorContentNode: VirtualDomNode = {
 interface EditorContentVirtualDomOptions {
   readonly bracketMatchInfos?: readonly any[]
   readonly breadcrumbsEnabled?: boolean
-  readonly codeLensRows?: CodeLensRows
+  readonly codeLensRows?: CodeLensRows | undefined
   readonly cursorInfos?: readonly any[]
   readonly deltaY?: number
   readonly diagnostics?: readonly any[]
@@ -87,29 +87,26 @@ export const getEditorContentVirtualDom = ({
       className: breadcrumbsEnabled ? 'EditorContent EditorBreadcrumbsOffset' : 'EditorContent',
     },
     ...GetEditorInputVirtualDom.getEditorInputVirtualDom(),
-    ...GetEditorLayersVirtualDom.getEditorLayersVirtualDom(
-      selectionInfos,
-      textInfos,
-      differences,
-      lineNumbers,
-      highlightedLine,
+    ...GetEditorLayersVirtualDom.getEditorLayersVirtualDom(selectionInfos, textInfos, differences, {
+      bracketMatchInfos,
+      codeLensRows,
       cursorInfos,
       diagnostics,
-      visibleLineIndices,
       endOfLineDecorations,
-      bracketMatchInfos,
       focused,
-      visibleViewLineIndices,
+      highlightedLine,
+      horizontalVisibleRanges,
+      lineNumbers,
+      lines,
       problemsHighlightedRow,
       roundedSelection,
-      unnecessaryDiagnostics,
-      horizontalVisibleRanges,
-      lines,
+      rtl,
       tabSize,
       textDecorationDom,
-      rtl,
-      codeLensRows,
-    ),
+      unnecessaryDiagnostics,
+      visibleLineIndices,
+      visibleViewLineIndices,
+    }),
     ...GetEditorScrollBarDiagnosticsVirtualDom.getEditorScrollBarDiagnosticsVirtualDom(scrollBarDiagnostics),
     ...GetScrollBarVirtualDom.getScrollBarVirtualDom(scrollBarHeight, scrollBarWidth, scrollBarLeft),
   ]

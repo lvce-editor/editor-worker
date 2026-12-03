@@ -55,5 +55,5 @@ export const typeWithAutoClosingBracket = (editor: any, text: string) => {
     lineDelta += change.inserted.length - change.deleted.length
   }
   // @ts-ignore
-  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, selectionChanges)
+  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, { selectionChanges })
 }

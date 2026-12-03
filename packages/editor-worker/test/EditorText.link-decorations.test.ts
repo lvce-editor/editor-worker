@@ -62,10 +62,11 @@ test('getVisible - link decorations split tokens correctly', async () => {
   const linkTokens = []
   for (let i = 1; i < lineInfo.length; i += 2) {
     const className = lineInfo[i]
-    if (className.includes('Link')) {
-      const text = lineInfo[i - 1]
-      linkTokens.push({ className, text })
+    if (!className.includes('Link')) {
+      continue
     }
+    const text = lineInfo[i - 1]
+    linkTokens.push({ className, text })
   }
 
   expect(linkTokens.length).toBeGreaterThan(0)
@@ -124,10 +125,11 @@ test("getVisible - decorations that don't align with token boundaries", async ()
   const linkTokens = []
   for (let i = 1; i < lineInfo.length; i += 2) {
     const className = lineInfo[i]
-    if (className.includes('Link')) {
-      const text = lineInfo[i - 1]
-      linkTokens.push({ className, text })
+    if (!className.includes('Link')) {
+      continue
     }
+    const text = lineInfo[i - 1]
+    linkTokens.push({ className, text })
   }
 
   expect(linkTokens.length).toBeGreaterThan(0)

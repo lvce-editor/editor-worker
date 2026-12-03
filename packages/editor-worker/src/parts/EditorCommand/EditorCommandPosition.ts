@@ -59,8 +59,8 @@ export const at = async (editor: any, eventX: number, eventY: number) => {
 }
 
 /**
- * @deprecated this doesn't account for variable-width characters, gutters, or horizontal scrolling.
- */
+@deprecated this doesn't account for variable-width characters, gutters, or horizontal scrolling.
+*/
 export const x = (editor: any, rowIndex: number, columnIndex: number) => {
   const { columnWidth, x } = editor
   return columnIndex * columnWidth + x

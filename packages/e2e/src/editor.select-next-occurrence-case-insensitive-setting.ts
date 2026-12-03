@@ -1,13 +1,13 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.editor-select-next-occurrence-case-insensitive-setting'
+export const name = 'editor.select-next-occurrence-case-insensitive-setting'
 
 export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard, Locator, Main, Settings, Workspace }) => {
   try {
     const tmpDir = await FileSystem.getTmpDir()
     const uri = `${tmpDir}/file1.txt`
     await FileSystem.writeFile(uri, 'foo FOO foo')
-    await Workspace.setPath(tmpDir)
+    await Workspace.setUri(tmpDir)
     await Main.openUri(uri)
     await Editor.setSelections(new Uint32Array([0, 0, 0, 3]))
 

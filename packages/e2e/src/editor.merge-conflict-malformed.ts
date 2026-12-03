@@ -7,7 +7,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Settings, 
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/merge-conflict-malformed.txt`
   await FileSystem.writeFile(uri, 'value <<<<<<< comparison\n<<<<<<< HEAD\ncurrent\n>>>>>>> branch\n<<<<<<< HEAD\ncurrent\n=======\nincoming')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
 
   const actions = Locator('.MergeConflictActions')

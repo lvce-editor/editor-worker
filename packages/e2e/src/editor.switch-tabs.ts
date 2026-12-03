@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.editor-switch-tabs'
+export const name = 'editor.switch-tabs'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const shouldHaveActiveEditorText = async (expectedText: string): Promise<void> => {
@@ -17,7 +17,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
   const secondFile = `${tmpDir}/${secondName}`
   await FileSystem.writeFile(firstFile, 'first file content')
   await FileSystem.writeFile(secondFile, 'second file content')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.closeAllEditors()
 
   // act

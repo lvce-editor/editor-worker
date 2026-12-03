@@ -4,8 +4,7 @@ import * as GetEditor from '../GetEditor/GetEditor.ts'
 
 export const loadContent = async (state: FindWidgetState, parentUid: number, savedState?: unknown): Promise<FindWidgetState> => {
   const { uid } = state
-  const editor = GetEditor.getEditor(parentUid)
-  const { height, width, x, y } = editor
+  const { height, width, x, y } = GetEditor.getEditor(parentUid)
   await FindWidgetWorker.launch()
   await FindWidgetWorker.invoke('FindWidget.create', uid, x, y, width, height, parentUid)
   await FindWidgetWorker.invoke('FindWidget.loadContent', uid, savedState)

@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const uri = `${tmpDir}/merge-conflict-accept-undo.txt`
   const content = 'before\n<<<<<<< HEAD\ncurrent\n=======\nincoming\n>>>>>>> branch\nafter'
   await FileSystem.writeFile(uri, content)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
 
   const acceptCurrent = Locator('.MergeConflictAction', { hasText: 'Accept Current Change' })

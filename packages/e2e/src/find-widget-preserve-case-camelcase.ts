@@ -12,7 +12,7 @@ HelloWorld
 helloworld
 HELLOWORLD`,
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setSelections(new Uint32Array([0, 0, 0, 10]))
   await Editor.openFind()

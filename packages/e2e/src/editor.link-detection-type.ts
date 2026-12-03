@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'editor.link-detection-type'
 
+// Requires the full editor fixture to open a document and dispatch its editor actions.
 export const skip = 1
 
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {

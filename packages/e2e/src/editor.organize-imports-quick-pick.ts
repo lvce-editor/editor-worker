@@ -9,7 +9,7 @@ export const test: Test = async ({ Command, Editor, Extension, FileSystem, Main,
   const file = `${tmpDir}/test.xyz`
   const originalText = `import { add, subtract } from './add.xyz'`
   await FileSystem.writeFile(file, originalText)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(file)
 
   await QuickPick.open()

@@ -31,7 +31,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 // windows narrator says:  ""
 // orca says:  "close, push button"
 
-export const name = 'viewlet.editor-find-widget-accessibility'
+export const name = 'find-widget-accessibility'
 
 export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, Locator, Main, Workspace }) => {
   // arrange
@@ -41,7 +41,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, Locat
     `content 1
 content 2`,
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await new Promise((resolve) => setTimeout(resolve, 100))
 

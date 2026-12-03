@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
     const tmpDir = await FileSystem.getTmpDir()
     const filePath = `${tmpDir}/combine-whitespace.js`
     await FileSystem.writeFile(filePath, 'const answer = 42')
-    await Workspace.setPath(tmpDir)
+    await Workspace.setUri(tmpDir)
     await Main.openUri(filePath)
 
     const row = Locator('.EditorRow')

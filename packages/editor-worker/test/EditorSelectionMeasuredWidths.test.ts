@@ -39,7 +39,7 @@ test.each(['hello', '\t👩‍💻é', ''])('reuses the layout measurement at th
   invoke.mockClear()
   const result = await getVisible(editor)
   const normalizedWidth = line.replaceAll('\t', () => ' '.repeat(4)).length * 3
-  expect(result.cursorInfos).toEqual(line ? [`${normalizedWidth - 1}px 0px`] : ['0px 0px'])
+  expect(result.cursorInfos).toEqual([line ? `${normalizedWidth - 1}px 0px` : '0px 0px'])
   expect(invoke).not.toHaveBeenCalled()
 })
 

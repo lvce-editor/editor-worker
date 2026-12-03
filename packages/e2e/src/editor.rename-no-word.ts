@@ -7,7 +7,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/main.js`
   await FileSystem.writeFile(uri, 'const  alpha = 1\n')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Editor.setCursor(0, 6)
 

@@ -8,7 +8,7 @@ export interface EditorVirtualDomOptions {
   readonly breadcrumbFileIcon?: string
   readonly breadcrumbsEnabled?: boolean
   readonly breakPoints?: readonly number[]
-  readonly codeLensRows?: CodeLensRows
+  readonly codeLensRows?: CodeLensRows | undefined
   readonly combineWhitespaceTokens?: boolean
   readonly cursorInfos?: readonly any[]
   readonly deltaY?: number

@@ -5,5 +5,5 @@ import { launchWorker } from '../LaunchWorker/LaunchWorker.ts'
 export const launchFindWidgetWorker = async (): Promise<Rpc> => {
   const name = 'Find Widget Worker'
   const url = 'findWidgetWorkerMain.js'
-  return launchWorker(name, url, undefined, getFindWidgetWorkerCommandMap())
+  return launchWorker(name, url, { commandMap: getFindWidgetWorkerCommandMap() })
 }

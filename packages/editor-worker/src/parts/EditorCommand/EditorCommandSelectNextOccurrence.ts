@@ -38,5 +38,5 @@ export const selectNextOccurrence = (editor: any) => {
   }
   // TODO what is this magic number 5?
   // const deltaY = (revealRangeStartRowIndex - 5) * editor.rowHeight
-  return Editor.scheduleDocumentAndCursorsSelections(editor, [], selectionEdits)
+  return Editor.scheduleDocumentAndCursorsSelections(editor, [], { selectionChanges: selectionEdits })
 }

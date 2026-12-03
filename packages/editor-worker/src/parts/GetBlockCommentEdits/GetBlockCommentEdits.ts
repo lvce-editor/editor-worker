@@ -70,24 +70,7 @@ export const getBlockCommentEdits = (editor: any, blockComment: readonly string[
   }
   const changes: Edit[] = []
 
-  if (startColumnIndex !== -1 && endColumnIndex !== -1) {
-    changes.push(
-      ...getRemoveBlockCommentEdits(rowIndex, startRowIndex, startColumnIndex, endRowIndex, endColumnIndex, blockCommentStart, blockCommentEnd),
-    )
-
-    // const oldRow1 = TextDocument.getLine(editor, startRowIndex)
-    // const newRow1 =
-    //   oldRow1.slice(0, startColumnIndex) +
-    //   oldRow1.slice(startColumnIndex + blockCommentStart.length)
-    // const oldRow2 = TextDocument.getLine(editor, endRowIndex)
-    // const newRow2 =
-    //   oldRow2.slice(0, endColumnIndex) +
-    //   oldRow2.slice(endColumnIndex + blockCommentEnd.length)
-    // // TODO use applyEdit to have undo functionality
-    // TextDocument.setLine(editor, startRowIndex, newRow1)
-    // TextDocument.setLine(editor, endRowIndex, newRow2)
-    // TODO move cursors
-  } else {
+  if (startColumnIndex === -1 || endColumnIndex === -1) {
     const whitespaceAtStart = line.match(RE_WHITESPACE_AT_START)
     const whitespaceAtEnd = line.match(RE_WHITESPACE_AT_END)
     let startColumnIndex = 0
@@ -144,6 +127,23 @@ export const getBlockCommentEdits = (editor: any, blockComment: readonly string[
     //     columnIndex: newColumnIndex,
     //   }
     // })
+  } else {
+    changes.push(
+      ...getRemoveBlockCommentEdits(rowIndex, startRowIndex, startColumnIndex, endRowIndex, endColumnIndex, blockCommentStart, blockCommentEnd),
+    )
+
+    // const oldRow1 = TextDocument.getLine(editor, startRowIndex)
+    // const newRow1 =
+    //   oldRow1.slice(0, startColumnIndex) +
+    //   oldRow1.slice(startColumnIndex + blockCommentStart.length)
+    // const oldRow2 = TextDocument.getLine(editor, endRowIndex)
+    // const newRow2 =
+    //   oldRow2.slice(0, endColumnIndex) +
+    //   oldRow2.slice(endColumnIndex + blockCommentEnd.length)
+    // // TODO use applyEdit to have undo functionality
+    // TextDocument.setLine(editor, startRowIndex, newRow1)
+    // TextDocument.setLine(editor, endRowIndex, newRow2)
+    // TODO move cursors
   }
   // if (line.startsWith(blockComment[0]) && line.endsWith(blockComment[1])) {
   //   lines[rowIndex] = line.slice(

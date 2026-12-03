@@ -1,5 +1,6 @@
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as AriaBoolean from '../AriaBoolean/AriaBoolean.ts'
+import * as EditorStrings from '../EditorStrings/EditorStrings.ts'
 import { getEditorBreadcrumbs, type EditorBreadcrumbState } from '../GetEditorBreadcrumbs/GetEditorBreadcrumbs.ts'
 import { getFileIconVirtualDom } from '../GetFileIconVirtualDom/GetFileIconVirtualDom.ts'
 import * as MergeClassNames from '../MergeClassNames/MergeClassNames.ts'
@@ -64,7 +65,7 @@ export const getEditorBreadcrumbsVirtualDom = (state: EditorBreadcrumbState): re
   }
   return [
     {
-      ariaLabel: 'Breadcrumbs',
+      ariaLabel: EditorStrings.breadcrumbs(),
       childCount: breadcrumbs.length > 0 ? breadcrumbs.length * 2 - 1 : 0,
       className: 'EditorBreadcrumbs',
       type: VirtualDomElements.Nav,

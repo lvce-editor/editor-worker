@@ -139,9 +139,7 @@ export const findEnclosingBrackets = (lines: readonly string[], rowIndex: number
         stack.push({ character, position })
       } else if (isClosingBracket(character)) {
         const openingBracket = stack.at(-1)
-        if (!openingBracket || openingBracket.character !== openingBrackets[character]) {
-          stack.length = 0
-        } else {
+        if (openingBracket && openingBracket.character === openingBrackets[character]) {
           stack.pop()
           if (!enclosingPair && isBefore(openingBracket.position, cursor) && isBefore(cursor, position)) {
             enclosingPair = {
@@ -150,6 +148,8 @@ export const findEnclosingBrackets = (lines: readonly string[], rowIndex: number
               sourceIsBeforeCursor: false,
             }
           }
+        } else {
+          stack.length = 0
         }
       }
     }

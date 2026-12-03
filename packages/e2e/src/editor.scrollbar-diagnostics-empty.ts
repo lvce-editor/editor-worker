@@ -6,7 +6,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/empty-diagnostics.txt`
   await FileSystem.writeFile(uri, 'no problems')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(uri)
 

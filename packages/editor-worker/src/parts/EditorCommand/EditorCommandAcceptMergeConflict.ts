@@ -38,7 +38,9 @@ export const acceptMergeConflict = async (state: EditorState, action: string, ro
   const end = { columnIndex: state.lines[conflict.endRowIndex].length, rowIndex: conflict.endRowIndex }
   const deleted = state.lines.slice(conflict.startRowIndex, conflict.endRowIndex + 1)
   const selections = new Uint32Array([conflict.startRowIndex, 0, conflict.startRowIndex, 0])
-  const result = await Editor.scheduleDocumentAndCursorsSelections(state, [{ deleted, end, inserted, origin: EditOrigin.Unknown, start }], selections)
+  const result = await Editor.scheduleDocumentAndCursorsSelections(state, [{ deleted, end, inserted, origin: EditOrigin.Unknown, start }], {
+    selectionChanges: selections,
+  })
   return {
     ...result,
     incrementalEdits: emptyIncrementalEdits,

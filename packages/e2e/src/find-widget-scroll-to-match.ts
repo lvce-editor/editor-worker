@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, FindWidg
   lines[100] = 'needle first'
   lines[200] = 'needle second'
   await FileSystem.writeFile(`${tmpDir}/matches.txt`, lines.join('\n'))
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/matches.txt`)
   await Command.execute('Editor.resize', { height: 100, width: 800, x: 0, y: 0 }, 10)
   await Editor.openFind()

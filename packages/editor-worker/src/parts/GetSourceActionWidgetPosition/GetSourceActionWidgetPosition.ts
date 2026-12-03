@@ -10,8 +10,7 @@ const getHeight = (sourceActionCount: number): number => {
 export const getSourceActionWidgetPosition = (editor: any, sourceActionCount: number) => {
   const width = 300
   const height = getHeight(sourceActionCount)
-  const cursor = GetPositionAtCursor.getPositionAtCursor(editor)
-  const { x, y } = cursor
+  const { x, y } = GetPositionAtCursor.getPositionAtCursor(editor)
   // TODO support virtual list
   return {
     height,

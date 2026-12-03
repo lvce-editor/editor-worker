@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'find-widget-tab-character-search'
 
+// Requires the full editor fixture with the Find widget and its live match state.
 export const skip = 1
 
 export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, Locator, Main, Workspace }) => {
@@ -13,7 +14,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, Locat
 row1\tdata1\tdata2
 row2\tdata3\tdata4`,
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setSelections(new Uint32Array([0, 0, 0, 0]))
   await Editor.openFind()

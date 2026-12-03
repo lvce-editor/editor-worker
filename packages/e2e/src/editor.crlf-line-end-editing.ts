@@ -6,7 +6,7 @@ export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/file.txt`
   await FileSystem.writeFile(filePath, 'first\r\nsecond\r\n')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(filePath)
   await Editor.setCursor(0, 0)
 

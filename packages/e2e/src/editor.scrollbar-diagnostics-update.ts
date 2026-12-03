@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/updated-diagnostics.txt`
   await FileSystem.writeFile(uri, 'one\ntwo\nthree')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   const createDiagnostic = (rowIndex: number) => ({
     code: `problem-${rowIndex}`,

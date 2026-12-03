@@ -11,7 +11,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard
 content 2
 content 3`,
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await new Promise((resolve) => setTimeout(resolve, 100))
   // Start a fresh find session; opening a file can restore its find widget.

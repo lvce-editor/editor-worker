@@ -5,6 +5,6 @@ export const launchHoverWorker = async (): Promise<Rpc> => {
   const name = 'Hover Worker'
   const url = 'hoverWorkerMain.js'
   const intializeCommand = 'Hover.initialize'
-  const rpc = await launchWorker(name, url, intializeCommand)
+  const rpc = await launchWorker(name, url, { intializeCommand })
   return rpc
 }

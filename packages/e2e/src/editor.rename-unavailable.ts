@@ -6,7 +6,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   const extensionUri = import.meta.resolve('../fixtures/editor.rename-unavailable')
   await Extension.addWebExtension(extensionUri)
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   for (const languageId of ['rename-no-prepare', 'rename-rejected', 'rename-undefined']) {
     const uri = `${tmpDir}/main.${languageId}`

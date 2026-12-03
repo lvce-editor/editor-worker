@@ -72,8 +72,7 @@ export const getWordBefore2 = (editorUid: number, rowIndex: number, columnIndex:
 }
 
 export const getLines2 = (editorUid: number): readonly string[] => {
-  const editor = GetEditor.getEditor(editorUid)
-  const { lines } = editor
+  const { lines } = GetEditor.getEditor(editorUid)
   return lines
 }
 
@@ -83,8 +82,7 @@ export const getVisibleLineRange = (editorUid: number): readonly number[] => {
 }
 
 export const getSelections2 = (editorUid: number): Uint32Array => {
-  const editor = GetEditor.getEditor(editorUid)
-  const { selections } = editor
+  const { selections } = GetEditor.getEditor(editorUid)
   return selections
 }
 
@@ -152,7 +150,6 @@ export const getSourceActions = async (editorUid: number): Promise<readonly any[
 }
 
 export const getDiagnostics = async (editorUid: number): Promise<readonly any[]> => {
-  const editor = GetEditor.getEditor(editorUid)
-  const { diagnostics } = editor
+  const { diagnostics } = GetEditor.getEditor(editorUid)
   return diagnostics
 }

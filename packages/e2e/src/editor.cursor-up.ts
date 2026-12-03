@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.editor-cursor-up'
+export const name = 'editor.cursor-up'
 
 export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   // arrange
@@ -10,7 +10,7 @@ export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
     `content 1
 content 2`,
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
 
   // act

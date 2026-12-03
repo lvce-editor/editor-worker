@@ -17,5 +17,5 @@ export const typeWithAutoClosingQuote = (editor, text) => {
     changes[0].end.columnIndex + 1,
   ])
   // @ts-ignore
-  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, selectionChanges)
+  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, { selectionChanges })
 }

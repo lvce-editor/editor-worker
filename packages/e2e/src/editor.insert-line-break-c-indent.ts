@@ -9,7 +9,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace 
   await FileSystem.writeFile(`${tmpDir}/nested.c`, 'int main(){\n  if (true){}\n}')
   await FileSystem.writeFile(`${tmpDir}/open.c`, 'int main(){')
   await FileSystem.writeFile(`${tmpDir}/ordinary.c`, 'int main()')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(`${tmpDir}/paired.c`)
   await Editor.setCursor(0, 11)

@@ -37,10 +37,13 @@ export const getVisibleLineCount = (lineCount: number, ranges: readonly FoldingR
   for (const range of getSortedRanges(ranges)) {
     const start = Math.max(range.start + 1, hiddenUntil + 1)
     const end = Math.min(range.end, lineCount - 1)
-    if (start <= end) {
-      hidden += end - start + 1
-      hiddenUntil = end
+    const hasVisibleRange = start <= end
+    if (!hasVisibleRange) {
+      continue
     }
+
+    hidden += end - start + 1
+    hiddenUntil = end
   }
   return lineCount - hidden
 }
@@ -156,10 +159,12 @@ export const removeRangeAt = (ranges: readonly FoldingRange[], rowIndex: number)
       break
     }
     const range = ranges[i]
-    if (rowIndex >= range.start && rowIndex <= range.end && range.end - range.start < bestSize) {
-      bestIndex = i
-      bestSize = range.end - range.start
+    if (!(rowIndex >= range.start && rowIndex <= range.end && range.end - range.start < bestSize)) {
+      continue
     }
+
+    bestIndex = i
+    bestSize = range.end - range.start
   }
   return bestIndex === -1 ? ranges : ranges.filter((_, index) => index !== bestIndex)
 }
@@ -207,17 +212,20 @@ const scanLine = (line: string, row: number, stack: number[], ranges: FoldingRan
       stack.push(row)
       continue
     }
-    if (character === '}') {
-      const start = stack.pop()
-      if (start !== undefined && start < row) {
-        ranges.push({ end: row, start })
-      }
+    if (character !== '}') {
+      continue
+    }
+    const start = stack.pop()
+    if (start !== undefined && start < row) {
+      ranges.push({ end: row, start })
     }
   }
-  if (state.quote !== '`') {
-    state.quote = ''
-    state.escaped = false
+  if (state.quote === '`') {
+    return
   }
+
+  state.quote = ''
+  state.escaped = false
 }
 
 export const findRange = (lines: readonly string[], rowIndex: number): FoldingRange | undefined => {

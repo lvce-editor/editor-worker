@@ -46,25 +46,14 @@ test('partial mixed selections produce positive, separated rectangles and preser
 })
 
 test('tokenized runs preserve logical text and token styles, including expanded tabs', () => {
-  const dom = getEditorRowsVirtualDom(
-    [['  abcא', 'Token String', 'בג', 'Token Comment', 'def', 'Token String']],
-    [0],
-    false,
-    -1,
-    [],
-    [],
-    [],
-    -1,
-    [],
-    0,
-    100,
-    10,
-    2,
-    ['\tabcאבגdef'],
-    500,
-    [],
-    true,
-  )
+  const dom = getEditorRowsVirtualDom([['  abcא', 'Token String', 'בג', 'Token Comment', 'def', 'Token String']], [0], {
+    charWidth: 10,
+    horizontalVirtualizationThreshold: 500,
+    lines: ['\tabcאבגdef'],
+    rtl: true,
+    tabSize: 2,
+    width: 100,
+  })
   const runs = dom.filter((node) => node.className?.includes('EditorBidiRun'))
   expect(runs).toHaveLength(3)
   expect(runs[1]).toMatchObject({ childCount: 2, className: 'EditorBidiRun EditorBidiRunRtl' })

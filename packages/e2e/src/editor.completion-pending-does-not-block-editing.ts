@@ -18,7 +18,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/test.xyz`
   await FileSystem.writeFile(uri, 'first line\nsecond line')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Editor.setCursor(0, 0)
 

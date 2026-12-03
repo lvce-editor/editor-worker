@@ -123,16 +123,10 @@ test('renderEditor keeps diagnostic columns absolute within horizontally clipped
 })
 
 test('getEditorRowsVirtualDom maps diagnostic columns after expanded tabs', () => {
-  const dom = GetEditorRowsVirtualDom.getEditorRowsVirtualDom(
-    [['bc', 'Token']],
-    [0],
-    false,
-    -1,
-    [0],
-    [],
-    [],
-    -1,
-    [
+  const dom = GetEditorRowsVirtualDom.getEditorRowsVirtualDom([['bc', 'Token']], [0], {
+    charWidth: 10,
+    deltaX: 30,
+    diagnostics: [
       {
         columnIndex: 2,
         endColumnIndex: 3,
@@ -141,13 +135,17 @@ test('getEditorRowsVirtualDom maps diagnostic columns after expanded tabs', () =
         tags: [1],
       },
     ],
-    30,
-    10,
-    10,
-    2,
-    ['a\tbcdef'],
-    0,
-  )
+    endOfLineDecorations: [],
+    highlightedLine: -1,
+    horizontalVirtualizationThreshold: 0,
+    lineNumbers: false,
+    lines: ['a\tbcdef'],
+    problemsHighlightedRow: -1,
+    tabSize: 2,
+    visibleLineIndices: [0],
+    visibleViewLineIndices: [],
+    width: 10,
+  })
 
   expect(dom).toEqual(
     expect.arrayContaining([expect.objectContaining({ className: 'Token EditorTokenUnnecessary' }), expect.objectContaining({ text: 'b' })]),

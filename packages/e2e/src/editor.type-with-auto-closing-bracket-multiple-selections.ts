@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.editor-type-with-auto-closing-bracket-multiple-selections'
+export const name = 'editor.type-with-auto-closing-bracket-multiple-selections'
 
 export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, Workspace }) => {
   const autoClosingBrackets = await Command.execute('Preferences.get', 'editor.autoClosingBrackets')
@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, 
     await Settings.update({ 'editor.autoClosingBrackets': true })
     const tmpDir = await FileSystem.getTmpDir()
     await FileSystem.writeFile(`${tmpDir}/file1.txt`, 'alpha\ngamma\ndelta')
-    await Workspace.setPath(tmpDir)
+    await Workspace.setUri(tmpDir)
     await Main.openUri(`${tmpDir}/file1.txt`)
     await Editor.setSelections(new Uint32Array([0, 0, 0, 5, 1, 2, 1, 2, 2, 5, 2, 0]))
 

@@ -14,7 +14,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, KeyBoa
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/test.quickts`
   await FileSystem.writeFile(uri, '')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   const completions = Locator('.EditorCompletion')
   const items = Locator('.EditorCompletionItem')

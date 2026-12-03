@@ -4,6 +4,7 @@ import * as Bidi from '../Bidi/Bidi.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import { DiagnosticTag } from '../Diagnostic/Diagnostic.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as EditorStrings from '../EditorStrings/EditorStrings.ts'
 import * as EditorViewRows from '../EditorViewRows/EditorViewRows.ts'
 import { getCachedEditorRowVirtualDom } from '../GetCachedEditorRowVirtualDom/GetCachedEditorRowVirtualDom.ts'
 import * as GetHorizontalVisibleRange from '../GetHorizontalVisibleRange/GetHorizontalVisibleRange.ts'
@@ -37,21 +38,22 @@ const getUnnecessaryRanges = (
   const visibleStart = hasLine
     ? GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, visibleStartColumn, tabSize, segments)
     : visibleStartColumn
-  return diagnostics
-    .filter((diagnostic) => diagnostic.tags?.includes(DiagnosticTag.Unnecessary))
-    .flatMap((diagnostic) => {
-      if (rowIndex < diagnostic.rowIndex || rowIndex > diagnostic.endRowIndex) {
-        return []
-      }
-      const diagnosticStart = rowIndex === diagnostic.rowIndex ? diagnostic.columnIndex : 0
-      const diagnosticEnd = rowIndex === diagnostic.endRowIndex ? diagnostic.endColumnIndex : line.length
-      const startColumn = hasLine ? GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, diagnosticStart, tabSize, segments) : diagnosticStart
-      const endColumn = hasLine ? GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, diagnosticEnd, tabSize, segments) : diagnosticEnd
-      const start = Math.max(0, startColumn - visibleStart)
-      const end = Math.min(textLength, endColumn - visibleStart)
-      return start < end ? [{ end, start }] : []
-    })
-    .toSorted((left, right) => left.start - right.start)
+  const ranges: { start: number; end: number }[] = []
+  for (const diagnostic of diagnostics) {
+    if (!diagnostic.tags?.includes(DiagnosticTag.Unnecessary) || rowIndex < diagnostic.rowIndex || rowIndex > diagnostic.endRowIndex) {
+      continue
+    }
+    const diagnosticStart = rowIndex === diagnostic.rowIndex ? diagnostic.columnIndex : 0
+    const diagnosticEnd = rowIndex === diagnostic.endRowIndex ? diagnostic.endColumnIndex : line.length
+    const startColumn = hasLine ? GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, diagnosticStart, tabSize, segments) : diagnosticStart
+    const endColumn = hasLine ? GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, diagnosticEnd, tabSize, segments) : diagnosticEnd
+    const start = Math.max(0, startColumn - visibleStart)
+    const end = Math.min(textLength, endColumn - visibleStart)
+    if (start < end) {
+      ranges.push({ end, start })
+    }
+  }
+  return ranges.toSorted((left, right) => left.start - right.start)
 }
 
 const getTokenParts = (
@@ -107,7 +109,7 @@ const addMergeConflictActions = (dom: VirtualDomNode[], rowIndex: number): void 
   for (const { action, label } of mergeConflictActions) {
     dom.push(
       {
-        ariaLabel: `${label} at line ${rowIndex + 1}`,
+        ariaLabel: EditorStrings.mergeConflictActionAtLine(label, rowIndex + 1),
         childCount: 1,
         className: 'MergeConflictAction',
         'data-action': action,
@@ -151,27 +153,48 @@ const addCodeLenses = (dom: VirtualDomNode[], codeLensRows: CodeLensRows, rowInd
 export const getEditorRowsVirtualDom = (
   textInfos: any,
   differences: any,
-  lineNumbers = true,
-  highlightedLine = -1,
-  visibleLineIndices: readonly number[] = [],
-  endOfLineDecorations: readonly { readonly rowIndex: number; readonly text: string }[] = [],
-  visibleViewLineIndices: readonly number[] = [],
-  problemsHighlightedRow = -1,
-  diagnostics: readonly any[] = [],
-  deltaX = 0,
-  width = Infinity,
-  charWidth = 1,
-  tabSize = 2,
-  lines: readonly string[] = [],
-  horizontalVirtualizationThreshold = 500,
-  horizontalVisibleRanges: readonly {
-    readonly end: number
-    readonly rowIndex: number
-    readonly segments?: readonly number[]
-    readonly start: number
-  }[] = [],
-  rtl = false,
-  codeLensRows: CodeLensRows = {},
+  {
+    charWidth = 1,
+    codeLensRows = {},
+    deltaX = 0,
+    diagnostics = [],
+    endOfLineDecorations = [],
+    highlightedLine = -1,
+    horizontalVirtualizationThreshold = 500,
+    horizontalVisibleRanges = [],
+    lineNumbers = true,
+    lines = [],
+    problemsHighlightedRow = -1,
+    rtl = false,
+    tabSize = 2,
+    visibleLineIndices = [],
+    visibleViewLineIndices = [],
+    width = Infinity,
+  }: {
+    readonly lineNumbers?: boolean
+    readonly highlightedLine?: number
+    readonly visibleLineIndices?: readonly number[]
+    readonly endOfLineDecorations?: readonly { readonly rowIndex: number; readonly text: string }[]
+    readonly visibleViewLineIndices?: readonly number[]
+    readonly problemsHighlightedRow?: number
+    readonly diagnostics?: readonly any[]
+    readonly deltaX?: number
+    readonly width?: number
+    readonly charWidth?: number
+    readonly tabSize?: number
+    readonly lines?: readonly string[]
+    readonly horizontalVirtualizationThreshold?: number | undefined
+    readonly horizontalVisibleRanges?:
+      | readonly {
+          readonly end: number
+          readonly rowIndex: number
+          readonly segments?: readonly number[]
+          readonly start: number
+        }[]
+      | undefined
+    readonly rtl?: boolean | undefined
+    readonly codeLensRows?: CodeLensRows | undefined
+  } = {},
 ): readonly VirtualDomNode[] => {
   const dom: VirtualDomNode[] = []
   const actualViewRows =

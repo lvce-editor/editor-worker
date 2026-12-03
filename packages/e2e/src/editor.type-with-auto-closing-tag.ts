@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, Editor, Extension, FileSystem, Main,
   const tmpDir = await FileSystem.getTmpDir()
   const htmlPath = `${tmpDir}/index.html`
   await FileSystem.writeFile(htmlPath, '<div><span><')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(htmlPath)
 
   await Editor.setSelections(new Uint32Array([0, 12, 0, 12]))

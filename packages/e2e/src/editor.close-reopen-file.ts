@@ -5,7 +5,7 @@ export const name = 'editor.close-reopen-file'
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/close-reopen.txt`
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.closeAllEditors()
 
   const editorRows = Locator('.EditorRows')

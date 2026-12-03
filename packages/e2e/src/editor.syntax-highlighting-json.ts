@@ -12,7 +12,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
 }`
 
   await FileSystem.writeFile(jsonPath, jsonContent)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Main.openUri(jsonPath)

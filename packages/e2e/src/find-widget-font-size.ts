@@ -9,7 +9,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, FindWidg
     const tmpDir = await FileSystem.getTmpDir()
     const filePath = `${tmpDir}/find-widget-font-size.txt`
     await FileSystem.writeFile(filePath, 'content')
-    await Workspace.setPath(tmpDir)
+    await Workspace.setUri(tmpDir)
     await Main.openUri(filePath)
 
     await Settings.update({ 'editor.findWidgetFontSize': 30 })

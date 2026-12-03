@@ -17,5 +17,5 @@ export const moveTextDrag = async (editor: EditorState, data: TextDragData, targ
   if (!result) {
     return editor
   }
-  return Editor.scheduleDocumentAndCursorsSelections(editor, [result.change], result.selections)
+  return Editor.scheduleDocumentAndCursorsSelections(editor, [result.change], { selectionChanges: result.selections })
 }

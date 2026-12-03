@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'editor.title-bar-selection-add-cursor-above'
 
+// Requires the full editor fixture to open a document and dispatch its editor actions.
 export const skip = 1
 
 const selectTitleBarSelectionItem = async (
@@ -24,7 +25,7 @@ const selectTitleBarSelectionItem = async (
 export const test: Test = async ({ ContextMenu, Editor, FileSystem, Main, TitleBarMenuBar, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, `ab\ncd\nef`)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setCursor(2, 1)
 

@@ -39,9 +39,12 @@ test('detects multiple URLs', () => {
   ])
 })
 
-test('does not detect plain domain without www or scheme', () => {
-  const links = LinkDetection.detectLinks('example.com is not a link')
-  expect(links).toEqual([])
+test.each([
+  { description: 'does not detect plain domain without www or scheme', text: 'example.com is not a link' },
+  { description: 'detects no links in plain text', text: 'This is just plain text with no links' },
+  { description: 'handles empty string', text: '' },
+] as const)('$description', ({ text }) => {
+  expect(LinkDetection.detectLinks(text)).toEqual([])
 })
 
 test.each(['return `file:///${encodeFilePath(normalizedPath)}`', 'return `file://${encodeFilePath(path)}`', 'const url = `https://${host}/path`'])(
@@ -77,16 +80,6 @@ test('preserves balanced parentheses inside URL', () => {
   const url = 'https://example.com/path(foo)'
   const links = LinkDetection.detectLinks(`See ${url}.`)
   expect(links).toEqual([{ length: url.length, start: 4 }])
-})
-
-test('detects no links in plain text', () => {
-  const links = LinkDetection.detectLinks('This is just plain text with no links')
-  expect(links).toEqual([])
-})
-
-test('handles empty string', () => {
-  const links = LinkDetection.detectLinks('')
-  expect(links).toEqual([])
 })
 
 test('detects URL with subdomain', () => {

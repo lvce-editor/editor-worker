@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/diagnostics-without-scroll.txt`
   await FileSystem.writeFile(uri, 'first\nsecond')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
 
   await Command.execute('Editor.setDiagnostics', [

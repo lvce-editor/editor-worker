@@ -10,7 +10,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
     const uri = `${tmpDir}/lifecycle.cachetest`
     const lines = ['/*', ...Array.from({ length: 250 }, (_, i) => `comment line ${i}`), '*/', '@embedded']
     await FileSystem.writeFile(uri, lines.join('\n'))
-    await Workspace.setPath(tmpDir)
+    await Workspace.setUri(tmpDir)
     await Main.openUri(uri)
     const firstComment = Locator('.Token.CacheComment', { hasText: 'comment line 0' })
     await expect(firstComment).toBeVisible()

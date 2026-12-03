@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/settings-live-line-numbers.txt`
   await FileSystem.writeFile(filePath, 'line 1\nline 2')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(filePath)
   await Command.execute('Editor.handleSettingsChanged')
 

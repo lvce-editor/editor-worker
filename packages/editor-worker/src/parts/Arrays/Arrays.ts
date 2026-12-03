@@ -16,9 +16,9 @@ const insertInto = (array, start, newItems) => {
 }
 
 /**
- * Alternative to the native Array.splice method, it
- * can only support limited number of items due to the maximum call stack size limit.
- */
+Alternative to the native Array.splice method, it
+can only support limited number of items due to the maximum call stack size limit.
+*/
 // @ts-ignore
 export const spliceLargeArray = (array, start, deleteCount, newItems) => {
   const result = array.splice(start, deleteCount)

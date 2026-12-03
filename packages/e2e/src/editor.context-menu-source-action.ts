@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'editor.context-menu-source-action'
 
+// Requires the integrated editor and extension host to load the provider fixture.
 export const skip = 1
 
 export const test: Test = async ({ ContextMenu, Editor, expect, Extension, FileSystem, Locator, Main }) => {

@@ -90,8 +90,7 @@ export const getPosition = async (
   line: string,
   column: number,
   measure: BidiMeasure,
-  runs = getRuns(line),
-  selectedRun = getCaretRun(runs, column),
+  { runs = getRuns(line), selectedRun = getCaretRun(runs, column) }: { readonly runs?: readonly BidiRun[]; readonly selectedRun?: BidiRun } = {},
 ): Promise<number> => {
   let x = 0
   for (const run of runs) {
@@ -115,8 +114,8 @@ export const getColumn = async (line: string, x: number, measure: BidiMeasure): 
   let high = columns.length - 1
   while (low < high) {
     const middle = Math.floor((low + high) / 2)
-    const left = await getPosition(line, columns[middle], measure, runs)
-    const right = await getPosition(line, columns[middle + 1], measure, runs)
+    const left = await getPosition(line, columns[middle], measure, { runs })
+    const right = await getPosition(line, columns[middle + 1], measure, { runs })
     if (x < (left + right) / 2) {
       high = middle
     } else {

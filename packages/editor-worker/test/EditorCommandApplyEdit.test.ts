@@ -14,7 +14,7 @@ test('applyEdit schedules document changes without explicit selections', async (
 
   await EditorCommandApplyEdit.applyEdit(editor, changes)
 
-  expect(scheduleDocumentAndCursorsSelections).toHaveBeenCalledWith(editor, changes, undefined)
+  expect(scheduleDocumentAndCursorsSelections).toHaveBeenCalledWith(editor, changes, { selectionChanges: undefined })
 })
 
 test('applyEdit schedules document changes and explicit selections together', async () => {
@@ -24,5 +24,5 @@ test('applyEdit schedules document changes and explicit selections together', as
 
   await EditorCommandApplyEdit.applyEdit(editor, changes, selectionChanges)
 
-  expect(scheduleDocumentAndCursorsSelections).toHaveBeenCalledWith(editor, changes, selectionChanges)
+  expect(scheduleDocumentAndCursorsSelections).toHaveBeenCalledWith(editor, changes, { selectionChanges })
 })

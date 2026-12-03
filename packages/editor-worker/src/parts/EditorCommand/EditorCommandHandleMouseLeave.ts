@@ -8,7 +8,7 @@ import * as WidgetRevision from '../WidgetRevision/WidgetRevision.ts'
 
 const editorHoverDismissDelay = 500
 
-export const handleMouseLeave = (viewletUid: number | string, editorUidValue?: number | string): void => {
+export const handleMouseLeave = (viewletUid: number | string, editorUidValue: number | string | null = viewletUid): void => {
   const targetEditorUid = editorUidValue ?? viewletUid
   const editorUid = Number(targetEditorUid)
   const instance = Editors.get(editorUid)
@@ -47,7 +47,7 @@ export const handleMouseLeave = (viewletUid: number | string, editorUidValue?: n
   EditorHoverDismissalState.set(editorUid, { timeout })
 }
 
-export const handleMouseEnter = (viewletUid: number | string, editorUidValue?: number | string): void => {
+export const handleMouseEnter = (viewletUid: number | string, editorUidValue: number | string | null = viewletUid): void => {
   const targetEditorUid = editorUidValue ?? viewletUid
   EditorHoverDismissalState.clear(Number(targetEditorUid))
 }

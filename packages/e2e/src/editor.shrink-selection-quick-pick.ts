@@ -5,7 +5,7 @@ export const name = 'editor.shrink-selection-quick-pick'
 export const test: Test = async ({ Command, Editor, FileSystem, Main, QuickPick, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, 'first line\nsecond line')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setCursor(1, 0)
   await Command.execute('Editor.selectUp')

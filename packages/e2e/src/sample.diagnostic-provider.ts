@@ -2,13 +2,14 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.diagnostic-provider'
 
+// Requires the integrated editor and extension host to load the provider fixture.
 export const skip = 1
 
 export const test: Test = async ({ Editor, Extension, FileSystem, Main, Settings, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.xyz`, `abcdefgh`)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
   await Settings.update({ 'editor.diagnostics': true })
 

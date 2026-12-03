@@ -256,3 +256,19 @@ export const editorCopyLineDown = () => {
 export const editorCopyLineUp = () => {
   return I18nString.i18nString(UiStrings.EditorCopyLineUp)
 }
+
+export const breadcrumbs = (): string => {
+  return I18nString.i18nString(UiStrings.Breadcrumbs)
+}
+
+export const toggleReplace = (): string => {
+  return I18nString.i18nString(UiStrings.ToggleReplace)
+}
+
+export const gutterDecorationOnLine = (label: string, lineNumber: number): string => {
+  return I18nString.i18nString(UiStrings.GutterDecorationOnLine, { PH1: label, PH2: String(lineNumber) })
+}
+
+export const mergeConflictActionAtLine = (label: string, lineNumber: number): string => {
+  return I18nString.i18nString(UiStrings.MergeConflictActionAtLine, { PH1: label, PH2: String(lineNumber) })
+}

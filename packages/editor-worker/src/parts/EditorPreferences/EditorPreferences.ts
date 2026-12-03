@@ -49,7 +49,7 @@ export const isAutoClosingTagsEnabled = async () => {
 
 export const getRowHeight = async (applicationId?: string) => {
   const [lineHeight, fontSize] = await Promise.all([getPreference(kLineHeight, applicationId), getFontSize(applicationId)])
-  if (typeof lineHeight !== 'number' || !Number.isFinite(lineHeight) || lineHeight === 0) {
+  if (typeof lineHeight !== 'number' || lineHeight === 0 || !Number.isFinite(lineHeight)) {
     lastWarnings.delete(kLineHeight)
     return fontSize
   }

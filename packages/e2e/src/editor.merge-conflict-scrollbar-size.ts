@@ -9,7 +9,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   const lines = Array.from({ length: 20 }, (_, index) => `line ${index + 1}`)
   lines.splice(5, 5, '<<<<<<< HEAD', 'current', '=======', 'incoming', '>>>>>>> branch')
   await FileSystem.writeFile(uri, lines.join('\n'))
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Command.execute('Editor.resize', { height: 200, width: 800, x: 0, y: 0 }, 10)
   const thumb = Locator('.ScrollBarThumbVertical')

@@ -1,4 +1,5 @@
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
+import * as EditorStrings from '../EditorStrings/EditorStrings.ts'
 import * as InputName from '../InputName/InputName.ts'
 import * as MergeClassNames from '../MergeClassNames/MergeClassNames.ts'
 import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts'
@@ -7,14 +8,14 @@ export const getSearchToggleButtonVirtualDom = (replaceExpanded: boolean, onClic
   return [
     {
       ariaExpanded: replaceExpanded,
-      ariaLabel: 'Toggle Replace',
+      ariaLabel: EditorStrings.toggleReplace(),
       childCount: 1,
       className: MergeClassNames.mergeClassNames('IconButton', 'SearchToggleButton', replaceExpanded ? 'SearchToggleButtonExpanded' : ''),
       'data-command': 'toggleReplace',
       name: InputName.ToggleReplace,
       onClick,
       onFocus: 'handleToggleReplaceFocus',
-      title: 'Toggle Replace',
+      title: EditorStrings.toggleReplace(),
       type: VirtualDomElements.Button,
     },
     {

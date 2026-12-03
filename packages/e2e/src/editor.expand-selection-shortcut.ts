@@ -7,7 +7,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, KeyBoa
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/test.ts`
   await FileSystem.writeFile(uri, 'invoke(value)')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Editor.setCursor(0, 9)
 

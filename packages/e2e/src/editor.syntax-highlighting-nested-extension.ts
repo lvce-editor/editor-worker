@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'editor.syntax-highlighting-nested-extension'
 
+// Requires the integrated editor and extension host to load the provider fixture.
 export const skip = 1
 
 export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main, Workspace }) => {
@@ -15,7 +16,7 @@ export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main,
 alpha`
 
   await FileSystem.writeFile(mockPath, mockContent)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Main.openUri(mockPath)

@@ -174,10 +174,13 @@ const getSavedHistory = (
     return undefined
   }
   const { lines, redoStack, undoStack } = savedState as Record<string, unknown>
-  if (!Array.isArray(lines) || lines.some((line) => typeof line !== 'string') || lines.join('\n') !== content) {
-    return undefined
-  }
-  if (!Array.isArray(redoStack) || !Array.isArray(undoStack)) {
+  if (
+    !Array.isArray(lines) ||
+    lines.some((line) => typeof line !== 'string') ||
+    lines.join('\n') !== content ||
+    !Array.isArray(redoStack) ||
+    !Array.isArray(undoStack)
+  ) {
     return undefined
   }
   return { redoStack, undoStack }
@@ -188,10 +191,7 @@ const getSavedLanguageId = (savedState: unknown, languages: readonly any[]): str
     return undefined
   }
   const { explicitLanguageId } = savedState as Record<string, unknown>
-  if (typeof explicitLanguageId !== 'string' || !explicitLanguageId) {
-    return undefined
-  }
-  if (languages.every((language) => language?.id !== explicitLanguageId)) {
+  if (typeof explicitLanguageId !== 'string' || !explicitLanguageId || languages.every((language) => language?.id !== explicitLanguageId)) {
     return undefined
   }
   return explicitLanguageId

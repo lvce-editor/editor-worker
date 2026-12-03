@@ -10,7 +10,7 @@ const getCopyLineOperations = (selections: Uint32Array): CopyLineOperation[] => 
   const operations: CopyLineOperation[] = []
   for (let i = 0; i < selections.length; i += 4) {
     const [startRowIndex, , selectionEndRowIndex, endColumnIndex] = GetSelectionPairs.getSelectionPairs(selections, i)
-    const endRowIndex = startRowIndex < selectionEndRowIndex && endColumnIndex === 0 ? selectionEndRowIndex - 1 : selectionEndRowIndex
+    const endRowIndex = endColumnIndex === 0 && startRowIndex < selectionEndRowIndex ? selectionEndRowIndex - 1 : selectionEndRowIndex
     operations.push({
       endRowIndex,
       startRowIndex,
@@ -66,6 +66,6 @@ export const copyLineDown = async (editor: any) => {
     selectionChanges[i + 2] = selections[i + 2] + getRowOffset(selections[i + 2])
     selectionChanges[i + 3] = selections[i + 3]
   }
-  const newEditor = await Editor.scheduleDocumentAndCursorsSelections(editor, changes, selectionChanges)
+  const newEditor = await Editor.scheduleDocumentAndCursorsSelections(editor, changes, { selectionChanges })
   return typeof newEditor.finalDeltaY === 'number' ? Editor.scheduleSelections(newEditor, selectionChanges) : newEditor
 }

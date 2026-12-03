@@ -14,7 +14,7 @@ const getEmbeddedTokenization = (
   tokenizersToLoad: any[],
 ): any => {
   const embeddedTokenizer = Tokenizer.getTokenizer(embeddedLanguage)
-  if (embeddedLanguageStart !== line.length && embeddedTokenizer && embeddedTokenizer !== TokenizePlainText) {
+  if (embeddedTokenizer && embeddedTokenizer !== TokenizePlainText && embeddedLanguageStart !== line.length) {
     const isFull = embeddedLanguageStart === 0 && embeddedLanguageEnd === line.length
     const partialLine = line.slice(embeddedLanguageStart, embeddedLanguageEnd)
     const embedResult = SafeTokenizeLine.safeTokenizeLine(
@@ -98,8 +98,7 @@ const getTokenizeEndIndex = (invalidStartIndex: any, endLineIndex: any, tokenize
 // TODO only send changed lines to renderer process instead of all lines in viewport
 export const getTokensViewport = (editor: any, startLineIndex: any, endLineIndex: any) => {
   const { invalidStartIndex, languageId, lineCache, lines, tokenizerId } = editor
-  const tokenizer = TokenizerMap.get(tokenizerId)
-  const { hasArrayReturn, initialLineState, tokenizeLine } = tokenizer
+  const { hasArrayReturn, initialLineState, tokenizeLine } = TokenizerMap.get(tokenizerId)
   const tokenizeStartIndex = invalidStartIndex
   const tokenizeEndIndex = getTokenizeEndIndex(invalidStartIndex, endLineIndex, tokenizeStartIndex)
   const tokenizersToLoad: any[] = []
@@ -111,10 +110,12 @@ export const getTokensViewport = (editor: any, startLineIndex: any, endLineIndex
     const result = SafeTokenizeLine.safeTokenizeLine(languageId, tokenizeLine, line, lineState, hasArrayReturn)
     // TODO if lineCacheEnd matches the one before, skip tokenizing lines after
     lineCache[i + 1] = result
-    if (result.embeddedLanguage) {
-      result.embeddedResultIndex = linesWithEmbed.length
-      linesWithEmbed.push(i)
+    if (!result.embeddedLanguage) {
+      continue
     }
+
+    result.embeddedResultIndex = linesWithEmbed.length
+    linesWithEmbed.push(i)
   }
   const visibleLines = lineCache.slice(startLineIndex + 1, endLineIndex + 1)
   if (linesWithEmbed.length > 0) {

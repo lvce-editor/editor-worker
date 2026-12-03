@@ -5,7 +5,7 @@ export const name = 'sample.diagnostic-provider-update-on-type'
 export const test: Test = async ({ Command, Editor, Extension, FileSystem, Main, Settings, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.xyz`, 'retu')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
   await Settings.update({ 'editor.diagnostics': true })
   await Main.openUri(`${tmpDir}/test.xyz`)

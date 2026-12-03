@@ -34,7 +34,7 @@ export const test: Test = async ({
   await Settings.update({ 'editor.diagnostics': false, 'editor.hover': true })
   await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.hover-pending'))
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   for (let cycle = 0; cycle < 3; cycle++) {
     const uri = `${tmpDir}/target-${Date.now()}-${cycle}.pending-hover`
     const otherUri = `${tmpDir}/other-${cycle}.txt`

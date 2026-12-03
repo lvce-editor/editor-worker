@@ -5,7 +5,7 @@ export const name = 'editor.expand-selection-quick-pick'
 export const test: Test = async ({ Editor, FileSystem, Main, QuickPick, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, 'first line\nsecond line')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setCursor(0, 0)
 

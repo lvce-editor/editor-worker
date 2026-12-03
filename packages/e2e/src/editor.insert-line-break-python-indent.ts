@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.editor-insert-line-break-python-indent'
+export const name = 'editor.insert-line-break-python-indent'
 
 export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace }) => {
   await Command.execute('ExtensionMeta.addWebExtension', import.meta.resolve('../fixtures/editor.insert-line-break-python-indent'))
@@ -17,7 +17,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace 
   await FileSystem.writeFile(`${tmpDir}/comment-colon.pyt`, '# if text:')
   await FileSystem.writeFile(`${tmpDir}/string-colon.pyt`, 'value = "if text:"')
   await FileSystem.writeFile(`${tmpDir}/ordinary-colon.pyt`, 'value = other: text')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(`${tmpDir}/bare.pyt`)
   await Editor.setCursor(0, 12)

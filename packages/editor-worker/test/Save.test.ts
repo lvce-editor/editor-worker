@@ -276,7 +276,7 @@ for (const [formatOnSave, modified, formatActions] of [
     ])
     const modifiedNotifications = mockRpc.invocations.filter((invocation) => invocation[2] === 'Main.handleModifiedStatusChange')
     expect(modifiedNotifications.at(-1)).toEqual(
-      (formatOnSave && formatActions === 'pre-save') || modified
+      modified || (formatOnSave && formatActions === 'pre-save')
         ? ['Application.execute', 'source', 'Main.handleModifiedStatusChange', editor.uri, false]
         : undefined,
     )

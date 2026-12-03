@@ -7,7 +7,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, KeyBoard, Locator
   const filePath = `${tmpDir}/file.txt`
   const lines = Array.from({ length: 60 }, (_, index) => `line ${String(index).padStart(2, '0')}`)
   await FileSystem.writeFile(filePath, lines.join('\n'))
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(filePath)
   const originalText = await Editor.getText()
 
@@ -25,7 +25,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, KeyBoard, Locator
 
   await expect(cursor).toBeVisible()
   await expect(cursor).toHaveCSS('translate', '0px')
-  const firstRow = Locator('.EditorRow').first()
+  const firstRow = Locator('.EditorRow').nth(0)
   await expect(firstRow).toContainText('line 00')
   const firstPageUpSelections = await Editor.getSelections()
   if (firstPageUpSelections[0] !== 0 || firstPageUpSelections[1] !== 0) {

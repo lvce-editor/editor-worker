@@ -13,9 +13,9 @@ export const getWordAt = (
   word: string
 } => {
   const before = line.slice(0, columnIndex)
-  const matchBefore = before.match(RE_WORD_END)
+  const matchBefore = RE_WORD_END.exec(before)
   const after = line.slice(columnIndex)
-  const matchAfter = after.match(RE_WORD_START)
+  const matchAfter = RE_WORD_START.exec(after)
   let word = Character.EmptyString
   if (matchBefore) {
     word += matchBefore[0]
@@ -30,7 +30,7 @@ export const getWordAt = (
 
 export const getWordBefore = (line: string, columnIndex: number) => {
   const before = line.slice(0, columnIndex)
-  const matchBefore = before.match(RE_WORD_END)
+  const matchBefore = RE_WORD_END.exec(before)
   if (matchBefore) {
     return matchBefore[0]
   }

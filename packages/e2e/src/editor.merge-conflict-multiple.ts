@@ -9,19 +9,19 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const content =
     '<<<<<<< HEAD\ncurrent one\n=======\nincoming one\n>>>>>>> one\nmiddle\n<<<<<<< HEAD\ncurrent two\n=======\nincoming two\n>>>>>>> two'
   await FileSystem.writeFile(uri, content)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   const actions = Locator('.MergeConflictActions')
   const actionButtons = Locator('.MergeConflictAction')
   await expect(actions).toHaveCount(2)
   await expect(actionButtons).toHaveCount(6)
 
-  const acceptCurrent = Locator('.MergeConflictAction', { hasText: 'Accept Current Change' }).first()
+  const acceptCurrent = Locator('.MergeConflictAction', { hasText: 'Accept Current Change' }).nth(0)
   // eslint-disable-next-line e2e/no-direct-click -- This test verifies the rendered button wiring.
   await acceptCurrent.click()
   await Command.execute('Editor.handleMergeConflictActionsMouseDown')
   await expect(actions).toHaveCount(1)
-  const acceptIncoming = Locator('.MergeConflictAction', { hasText: 'Accept Incoming Change' }).first()
+  const acceptIncoming = Locator('.MergeConflictAction', { hasText: 'Accept Incoming Change' }).nth(0)
   // eslint-disable-next-line e2e/no-direct-click -- This test verifies the rendered button wiring.
   await acceptIncoming.click()
   await Command.execute('Editor.handleMergeConflictActionsMouseDown')

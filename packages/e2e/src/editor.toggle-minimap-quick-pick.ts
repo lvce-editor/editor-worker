@@ -8,7 +8,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, QuickPick,
   const content = Array.from({ length: 100 }, (_, index) => `const value${index} = ${index}`).join('\n')
   await FileSystem.writeFile(uri, content)
   await Settings.update({ 'editor.minimap.enabled': false })
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
 
   const minimap = Locator('.EditorMinimap')

@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/file.cdr`
   await FileSystem.writeFile(uri, 'bad\nvalid')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Command.execute('Editor.waitForDiagnostics')
   const diagnostics = Locator('.Diagnostic')
@@ -17,7 +17,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
 
   // act
   await Editor.openCompletion()
-  const completionItem = Locator('.EditorCompletionItem').first()
+  const completionItem = Locator('.EditorCompletionItem').nth(0)
   await expect(completionItem).toBeVisible()
   await expect(completionItem).toHaveText('badGood')
   await KeyBoard.press('Enter')

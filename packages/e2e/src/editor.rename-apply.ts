@@ -9,7 +9,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/main.rename-test`
   await FileSystem.writeFile(uri, 'const alpha = 1\n')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   const editorInput = Locator('.EditorInput textarea')
   await expect(editorInput).toBeFocused()

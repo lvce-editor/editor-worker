@@ -1,12 +1,12 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.editor-vertical-scrolling'
+export const name = 'editor.vertical-scrolling'
 
 export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const content = Array.from({ length: 100 }, (_, index) => `line ${index + 1}`).join('\n')
   await FileSystem.writeFile(`${tmpDir}/file.txt`, content)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file.txt`)
 
   const editor = Locator('.EditorContent')

@@ -9,16 +9,15 @@
   ],
   "activation": [
     "onDiagnostic:diagnostics-scroll-race",
-    "onCommand:diagnosticsScroll.pendingCount",
+    "onCommand:diagnosticsScroll.waitForPendingRequest",
     "onCommand:diagnosticsScroll.resolveEmpty",
     "onCommand:diagnosticsScroll.resolveMany",
-    "onCommand:diagnosticsScroll.resolvedCount",
     "onCommand:diagnosticsScroll.resolveSingle"
   ],
   "commands": [
     {
-      "id": "diagnosticsScroll.pendingCount",
-      "label": "Get Pending Diagnostics Count"
+      "id": "diagnosticsScroll.waitForPendingRequest",
+      "label": "Wait for Pending Diagnostics"
     },
     {
       "id": "diagnosticsScroll.resolveEmpty",
@@ -27,10 +26,6 @@
     {
       "id": "diagnosticsScroll.resolveMany",
       "label": "Resolve Many Diagnostics"
-    },
-    {
-      "id": "diagnosticsScroll.resolvedCount",
-      "label": "Get Resolved Diagnostics Count"
     },
     {
       "id": "diagnosticsScroll.resolveSingle",

@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/test.txt`
   await FileSystem.writeFile(uri, 'abcdefgh')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Command.execute('Editor.setDiagnostics', [
     {

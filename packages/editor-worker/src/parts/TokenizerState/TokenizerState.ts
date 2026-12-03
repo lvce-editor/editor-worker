@@ -1,7 +1,7 @@
 const state = {
   /**
-   * @type {number[]}
-   */
+  @type {number[]}
+  */
   connectedEditors: [],
   listeners: [],
   pending: Object.create(null),

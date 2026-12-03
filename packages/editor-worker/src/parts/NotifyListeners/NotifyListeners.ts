@@ -3,11 +3,11 @@ import * as EditorListeners from '../EditorListeners/EditorListeners.ts'
 import * as RpcRegistry from '../RpcRegistry/RpcRegistry.ts'
 
 /**
- * Notify all registered listeners of a specific event type
- * @param listenerType - The type of event that occurred
- * @param method - The method name to invoke on the listener
- * @param params - Parameters to pass to the listener method
- */
+Notify all registered listeners of a specific event type
+@param listenerType - The type of event that occurred
+@param method - The method name to invoke on the listener
+@param params - Parameters to pass to the listener method
+*/
 export const notifyListeners = async (listenerType: number, method: string, ...params: any[]): Promise<void> => {
   Assert.number(listenerType)
   Assert.string(method)

@@ -2,7 +2,7 @@ const RE_WHITESPACE = /^\s+/
 
 // TODO this doesn't belong here
 export const getIndent = (line: string) => {
-  const whitespaceMatch = line.match(RE_WHITESPACE)
+  const whitespaceMatch = RE_WHITESPACE.exec(line)
   if (!whitespaceMatch) {
     return ''
   }
