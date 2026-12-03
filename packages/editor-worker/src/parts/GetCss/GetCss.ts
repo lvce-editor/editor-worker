@@ -117,6 +117,20 @@ ${editorSelector} .BracketMatch {
   background: var(--EditorBracketMatchBackground, rgba(128, 128, 128, 0.25));
   pointer-events: none;
 }
+${editorSelector} .EditorDocumentHighlight {
+  position: absolute;
+  background: var(--EditorDocumentHighlightBackground, rgba(128, 128, 128, 0.3));
+  pointer-events: none;
+}
+${editorSelector} .EditorDocumentHighlightWrite {
+  background: var(--EditorDocumentHighlightWriteBackground, rgba(0, 122, 204, 0.3));
+}
+${editorSelector} .LinkedEditingRange {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--EditorLinkedEditingBorder, rgba(255, 0, 0, 0.5));
+  pointer-events: none;
+}
 ${editorSelector} .ScrollBarThumbVertical {
   height: var(--ScrollBarHeight);
   translate: 0px var(--ScrollBarTop);

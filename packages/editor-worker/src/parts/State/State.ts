@@ -1,4 +1,5 @@
 import type { BracketMatchInfo } from '../BracketMatchInfo/BracketMatchInfo.ts'
+import type { DocumentHighlight, DocumentHighlightInfo } from '../DocumentHighlight/DocumentHighlight.ts'
 import type { DocumentLink } from '../DocumentLink/DocumentLink.ts'
 import type { DocumentSymbol } from '../DocumentSymbol/DocumentSymbol.ts'
 import type { CodeLensRows } from '../EditorCodeLens/EditorCodeLens.ts'
@@ -7,6 +8,7 @@ import type { EditorLifecycle } from '../EditorLifecycle/EditorLifecycle.ts'
 import type { EditorLineDecoration } from '../EditorLineDecoration/EditorLineDecoration.ts'
 import type { EditorTextDecoration } from '../EditorTextDecoration/EditorTextDecoration.ts'
 import type { EndOfLine } from '../EndOfLine/EndOfLine.ts'
+import type { LinkedEditingState } from '../LinkedEditing/LinkedEditing.ts'
 import type { MergeConflict } from '../MergeConflict/MergeConflict.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 
@@ -40,6 +42,9 @@ export interface EditorState {
   readonly diagnosticsEnabled: boolean
   // TODO should be immutable
   differences: any[]
+  readonly documentHighlightInfos?: readonly DocumentHighlightInfo[]
+  readonly documentHighlights?: readonly DocumentHighlight[]
+  readonly documentHighlightsEnabled?: boolean
   readonly documentLinks?: readonly DocumentLink[]
   readonly documentSymbols?: readonly DocumentSymbol[]
   readonly dragAndDropEnabled: boolean
@@ -97,6 +102,8 @@ export interface EditorState {
   readonly lineCache: readonly any[]
   readonly lineNumbers: boolean
   readonly lines: readonly string[]
+  readonly linkedEditing?: LinkedEditingState | undefined
+  readonly linkedEditingEnabled?: boolean
   readonly loadError?: string
   readonly longestLineWidth: number
   readonly maxLineY: number

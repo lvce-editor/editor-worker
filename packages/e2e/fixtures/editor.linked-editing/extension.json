@@ -1,0 +1,14 @@
+{
+  "id": "test.editor-linked-editing",
+  "name": "Linked Editing",
+  "description": "Test linked editing ranges",
+  "activation": ["onLanguage:linked-editing-test"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "languages": [
+    {
+      "id": "linked-editing-test",
+      "extensions": [".linked-editing-test"]
+    }
+  ]
+}

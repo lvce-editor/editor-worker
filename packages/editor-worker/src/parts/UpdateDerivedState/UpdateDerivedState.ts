@@ -1,4 +1,5 @@
 import type { EditorState } from '../State/State.ts'
+import { emptyDocumentHighlights } from '../DocumentHighlight/DocumentHighlight.ts'
 import { sameDocument } from '../EditorCodeLens/CodeLensDocument.ts'
 import * as EditorFolding from '../EditorFolding/EditorFolding.ts'
 import * as EditorSelection from '../EditorSelection/EditorSelection.ts'
@@ -12,6 +13,8 @@ import * as GetMinimapLines from '../GetMinimapLines/GetMinimapLines.ts'
 import { getTextDecorationsVirtualDom } from '../GetTextDecorationsVirtualDom/GetTextDecorationsVirtualDom.ts'
 import * as GetVisibleBracketMatches from '../GetVisibleBracketMatches/GetVisibleBracketMatches.ts'
 import * as GetVisibleDiagnostics from '../GetVisibleDiagnostics/GetVisibleDiagnostics.ts'
+import * as GetVisibleDocumentHighlights from '../GetVisibleDocumentHighlights/GetVisibleDocumentHighlights.ts'
+import { getLinkedEditingVirtualDom } from '../LinkedEditing/GetLinkedEditingVirtualDom.ts'
 import * as SyncIncremental from '../SyncIncremental/SyncIncremental.ts'
 import { updateHorizontalLayout } from '../UpdateHorizontalLayout/UpdateHorizontalLayout.ts'
 
@@ -64,8 +67,11 @@ const shouldUpdateBracketMatchData = (oldState: EditorState, newState: EditorSta
   if (!('bracketMatchInfos' in newState)) {
     return false
   }
+  return oldState.selections !== newState.selections || isVisibleTextLayoutChanged(oldState, newState)
+}
+
+const isVisibleTextLayoutChanged = (oldState: EditorState, newState: EditorState): boolean => {
   return (
-    oldState.selections !== newState.selections ||
     oldState.lines !== newState.lines ||
     oldState.minLineY !== newState.minLineY ||
     oldState.maxLineY !== newState.maxLineY ||
@@ -216,6 +222,15 @@ export const updateDerivedState = async (oldState: EditorState, newState: Editor
     }
   }
 
+  const documentHighlights = GetVisibleDocumentHighlights.getRetainedDocumentHighlights(oldState, finalState)
+  if (
+    documentHighlights !== (oldState.documentHighlights || emptyDocumentHighlights) ||
+    (documentHighlights.length > 0 && isVisibleTextLayoutChanged(oldState, finalState))
+  ) {
+    const highlightedState = { ...finalState, documentHighlights }
+    finalState = { ...highlightedState, documentHighlightInfos: await GetVisibleDocumentHighlights.getVisibleDocumentHighlights(highlightedState) }
+  }
+
   if (shouldUpdateDiagnosticData(oldState, nextState)) {
     const visualDecorations = await GetVisibleDiagnostics.getVisibleDiagnostics(finalState, finalState.diagnostics ?? [])
     finalState = {
@@ -244,8 +259,11 @@ export const updateDerivedState = async (oldState: EditorState, newState: Editor
     }
   }
 
-  if ((finalState.textDecorations?.length || 0) > 0 || (oldState.textDecorationDom?.length || 0) > 0) {
-    finalState = { ...finalState, textDecorationDom: await getTextDecorationsVirtualDom(finalState) }
+  // Linked editing ranges are rendered as part of the text decoration layer.
+  const linkedEditingDom = finalState.linkedEditing ? await getLinkedEditingVirtualDom(finalState) : []
+  if ((finalState.textDecorations?.length || 0) > 0 || (oldState.textDecorationDom?.length || 0) > 0 || linkedEditingDom.length > 0) {
+    const textDecorationDom = await getTextDecorationsVirtualDom(finalState)
+    finalState = { ...finalState, textDecorationDom: linkedEditingDom.length > 0 ? [...textDecorationDom, ...linkedEditingDom] : textDecorationDom }
   }
 
   if (!shouldUpdateSelectionData(oldState, nextState)) {

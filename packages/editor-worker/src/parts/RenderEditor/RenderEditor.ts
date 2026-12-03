@@ -8,6 +8,7 @@ import { emptyIncrementalEdits } from '../EmptyIncrementalEdits/EmptyIncremental
 import * as GetBracketMatchesVirtualDom from '../GetBracketMatchesVirtualDom/GetBracketMatchesVirtualDom.ts'
 import * as GetCursorsVirtualDom from '../GetCursorsVirtualDom/GetCursorsVirtualDom.ts'
 import * as GetDiagnosticsVirtualDom from '../GetDiagnosticsVirtualDom/GetDiagnosticsVirtualDom.ts'
+import * as GetDocumentHighlightsVirtualDom from '../GetDocumentHighlightsVirtualDom/GetDocumentHighlightsVirtualDom.ts'
 import * as GetEditorGutterVirtualDom from '../GetEditorGutterVirtualDom/GetEditorGutterVirtualDom.ts'
 import * as GetEditorRowsVirtualDom from '../GetEditorRowsVirtualDom/GetEditorRowsVirtualDom.ts'
 import { getGutterInfos } from '../GetGutterInfos/GetGutterInfos.ts'
@@ -120,12 +121,14 @@ const renderDecorations = {
     const textDecorationsDom = newState.textDecorationDom || []
     const diagnosticsDom = GetDiagnosticsVirtualDom.getDiagnosticsVirtualDom(newState.visualDecorations || [])
     const bracketMatchesDom = GetBracketMatchesVirtualDom.getBracketMatchesVirtualDom(newState.bracketMatchInfos || [])
-    const dom = [...diagnosticsDom, ...bracketMatchesDom, ...textDecorationsDom]
+    const documentHighlightsDom = GetDocumentHighlightsVirtualDom.getDocumentHighlightsVirtualDom(newState.documentHighlightInfos)
+    const dom = [...diagnosticsDom, ...bracketMatchesDom, ...documentHighlightsDom, ...textDecorationsDom]
     return ['setDecorationsDom', dom]
   },
   isEqual: (oldState: EditorState, newState: EditorState) =>
     oldState.visualDecorations === newState.visualDecorations &&
     oldState.bracketMatchInfos === newState.bracketMatchInfos &&
+    oldState.documentHighlightInfos === newState.documentHighlightInfos &&
     oldState.textDecorationDom === newState.textDecorationDom,
 }
 

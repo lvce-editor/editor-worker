@@ -67,6 +67,7 @@ jest.unstable_mockModule('../src/parts/EditorDiagnosticEffect/EditorDiagnosticEf
 }))
 
 jest.unstable_mockModule('../src/parts/ScheduleGutterDecorations/ScheduleGutterDecorations.ts', () => ({ schedule: scheduleGutterMock }))
+jest.unstable_mockModule('../src/parts/LinkedEditing/LinkedEditingRequest.ts', () => ({ requestIfChanged: () => {} }))
 
 const { handleFocus } = await import('../src/parts/EditorCommand/EditorCommandHandleFocus.ts')
 const { handleBlur } = await import('../src/parts/EditorCommand/EditorCommandBlur.ts')

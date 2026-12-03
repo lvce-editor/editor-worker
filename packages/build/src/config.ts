@@ -8,8 +8,11 @@ import { root } from './root.ts'
 // Code Lens: 1,181,728 -> 1,184,312 bytes (+0.22%).
 // Tab completion acceptance: 1,184,312 -> 1,187,376 bytes (+0.26%).
 // Large JSON highlighting: 1,187,376 -> 1,189,204 bytes (+0.15%).
-// Document links: 1,189,204 -> 1,192,540 bytes (+0.28%).
-export const threshold = 1_193_540
+// Linked editing ranges: 1,189,204 -> 1,193,124 bytes (+0.33%).
+// Folding range providers with fold all and unfold all: 1,193,124 -> 1,195,940 bytes (+0.24%).
+// Document highlights: 1,195,940 -> 1,201,524 bytes (+0.47%).
+// Document links: 1,201,524 -> 1,205,440 bytes (+0.33%).
+export const threshold = 1_206_440
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 

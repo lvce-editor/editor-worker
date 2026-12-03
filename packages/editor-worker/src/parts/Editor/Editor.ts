@@ -8,6 +8,7 @@ import * as EditorText from '../EditorText/EditorText.ts'
 import { emptyIncrementalEdits } from '../EmptyIncrementalEdits/EmptyIncrementalEdits.ts'
 import * as GetIncrementalEdits from '../GetIncrementalEdits/GetIncrementalEdits.ts'
 import * as LinkDetection from '../LinkDetection/LinkDetection.ts'
+import * as LinkedEditing from '../LinkedEditing/LinkedEditing.ts'
 import * as ListenerType from '../ListenerType/ListenerType.ts'
 import * as NotifyListeners from '../NotifyListeners/NotifyListeners.ts'
 import * as Resize from '../Resize/Resize.ts'
@@ -107,6 +108,12 @@ export const scheduleDocumentAndCursorsSelections = async (
   if (changes.length === 0) {
     return editor
   }
+  const originalChanges = changes
+  const linkedEdit = editor.linkedEditing ? LinkedEditing.getLinkedEdit(editor, changes, selectionChanges) : undefined
+  if (linkedEdit) {
+    changes = [...linkedEdit.changes]
+    selectionChanges = linkedEdit.selections
+  }
   const newLines = TextDocument.applyEdits(editor, changes)
   const partialNewEditor = updateLines(editor, newLines)
   const partialNewEditorWithDiagnostics = await updateTransformedDiagnostics(partialNewEditor, changes)
@@ -127,25 +134,39 @@ export const scheduleDocumentAndCursorsSelections = async (
   // TODO maybe put undostack into indexeddb so that there is no memory leak in app
   // then clear old undostack from indexeddb after 3 days
   // TODO should push to undostack after rendering
-  const autoClosingRanges = applyAutoClosingRangesEdit(editor, changes)
+  const autoClosingRanges = applyAutoClosingRangesEdit(editor, originalChanges)
   const change = changes[0]
-  const canCoalesceTyping =
-    changes.length === 1 &&
-    change.origin === EditOrigin.EditorType &&
-    change.deleted[0] === '' &&
-    change.inserted[0].length > 0 &&
-    change.inserted.length === 1 &&
-    change.start.rowIndex === change.end.rowIndex &&
-    change.start.columnIndex === change.end.columnIndex
-  const previous = editor.undoStack.at(-1)?.[0]
+  const canCoalesceTyping = linkedEdit
+    ? linkedEdit.canCoalesceTyping
+    : changes.length === 1 &&
+      change.origin === EditOrigin.EditorType &&
+      change.deleted[0] === '' &&
+      change.inserted[0].length > 0 &&
+      change.inserted.length === 1 &&
+      change.start.rowIndex === change.end.rowIndex &&
+      change.start.columnIndex === change.end.columnIndex
+  const previousGroup = editor.undoStack.at(-1)
+  const previous = previousGroup?.[0]
+  const mergedLinkedGroup =
+    linkedEdit && editor.canCoalesceTyping && canCoalesceTyping ? LinkedEditing.mergeTypingGroups(previousGroup, changes) : undefined
+  if (mergedLinkedGroup) {
+    Object.defineProperty(mergedLinkedGroup, 'selectionHistory', {
+      configurable: true,
+      value: { after: newSelections, before: previousGroup.selectionHistory?.before ?? editor.selections },
+    })
+  }
   const shouldCoalesce =
+    !linkedEdit &&
     editor.canCoalesceTyping &&
     canCoalesceTyping &&
+    previousGroup?.length === 1 &&
     change.start.rowIndex === previous.start.rowIndex &&
     change.start.columnIndex === previous.start.columnIndex + previous.inserted[0].length
-  const undoStack = shouldCoalesce
-    ? [...editor.undoStack.slice(0, -1), [{ ...previous, inserted: [previous.inserted[0] + change.inserted[0]] }]]
-    : [...editor.undoStack, changes]
+  const undoStack = mergedLinkedGroup
+    ? [...editor.undoStack.slice(0, -1), mergedLinkedGroup]
+    : shouldCoalesce
+      ? [...editor.undoStack.slice(0, -1), [{ ...previous, inserted: [previous.inserted[0] + change.inserted[0]] }]]
+      : [...editor.undoStack, changes]
 
   const newEditor = {
     ...partialNewEditorWithDiagnostics,
@@ -160,6 +181,9 @@ export const scheduleDocumentAndCursorsSelections = async (
       ? editor.snippetTabStops
       : undefined,
     undoStack,
+    ...(editor.linkedEditing && {
+      linkedEditing: linkedEdit && { ...editor.linkedEditing, lines: newLines, ranges: linkedEdit.ranges },
+    }),
   }
   // Update link decorations after text changes
   const linkDecorations = LinkDetection.detectAllLinksAsDecorations(newEditor)
@@ -184,7 +208,7 @@ export const scheduleDocumentAndCursorsSelections = async (
 
   const incrementalEdits = await GetIncrementalEdits.getIncrementalEdits(editor, newEditorWithDecorations)
 
-  const editorWithNewWidgets = await ApplyWidgetChanges.applyWidgetChanges(newEditorWithDecorations, changes)
+  const editorWithNewWidgets = await ApplyWidgetChanges.applyWidgetChanges(newEditorWithDecorations, originalChanges)
   const newEditor2 = {
     ...newEditorWithDecorations,
     ...editorWithNewWidgets,

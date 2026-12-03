@@ -5,6 +5,7 @@ import * as AriaRoles from '../AriaRoles/AriaRoles.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import { combineWhitespaceTokens as combineTokens } from '../CombineWhitespaceTokens/CombineWhitespaceTokens.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as GetDocumentHighlightsVirtualDom from '../GetDocumentHighlightsVirtualDom/GetDocumentHighlightsVirtualDom.ts'
 import * as GetEditorBreadcrumbsVirtualDom from '../GetEditorBreadcrumbsVirtualDom/GetEditorBreadcrumbsVirtualDom.ts'
 import * as GetEditorContentVirtualDom from '../GetEditorContentVirtualDom/GetEditorContentVirtualDom.ts'
 import * as GetEditorGutterLayerVirtualDom from '../GetEditorGutterLayerVirtualDom/GetEditorGutterLayerVirtualDom.ts'
@@ -57,6 +58,7 @@ export const getEditorVirtualDom = (
     cursorInfos = [],
     diagnostics: fallbackDiagnostics = [],
     differences,
+    documentHighlightInfos,
     documentSymbols = [],
     endOfLineDecorations = [],
     focused = true,
@@ -173,7 +175,9 @@ export const getEditorVirtualDom = (
       scrollBarWidth,
       selectionInfos,
       tabSize,
-      textDecorationDom,
+      textDecorationDom: documentHighlightInfos?.length
+        ? [...GetDocumentHighlightsVirtualDom.getDocumentHighlightsVirtualDom(documentHighlightInfos), ...textDecorationDom]
+        : textDecorationDom,
       textInfos: combineWhitespaceTokens ? textInfos.map(combineTokens) : textInfos,
       unnecessaryDiagnostics,
       visibleLineIndices: visibleLineIndices || [],
