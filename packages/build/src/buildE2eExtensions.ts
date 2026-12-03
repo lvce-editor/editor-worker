@@ -21,6 +21,7 @@ const extensionNames = [
   'editor.gutter-decoration-provider',
   'editor.hover-show',
   'editor.hover-pending',
+  'editor.linked-editing',
   'editor.rename-provider',
   'editor.rename-unavailable',
   'editor.source-actions-execute',
