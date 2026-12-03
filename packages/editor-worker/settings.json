@@ -542,11 +542,11 @@
   },
   {
     "category": "text-editor",
-    "description": "Controls whether the editor should highlight similar matches to the selection",
+    "description": "Controls whether the editor should highlight occurrences of the symbol at the cursor, such as matching HTML tags, using document highlights from extensions",
     "heading": "Occurrences Highlight",
     "id": "editor.occurrencesHighlight",
     "type": "boolean",
-    "value": "true"
+    "value": true
   },
   {
     "category": "text-editor",

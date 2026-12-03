@@ -124,6 +124,14 @@ test('renderCss', () => {
   background: var(--EditorBracketMatchBackground, rgba(128, 128, 128, 0.25));
   pointer-events: none;
 }
+.Editor[data-uid="1"] .EditorDocumentHighlight {
+  position: absolute;
+  background: var(--EditorDocumentHighlightBackground, rgba(128, 128, 128, 0.3));
+  pointer-events: none;
+}
+.Editor[data-uid="1"] .EditorDocumentHighlightWrite {
+  background: var(--EditorDocumentHighlightWriteBackground, rgba(0, 122, 204, 0.3));
+}
 .Editor[data-uid="1"] .ScrollBarThumbVertical {
   height: var(--ScrollBarHeight);
   translate: 0px var(--ScrollBarTop);

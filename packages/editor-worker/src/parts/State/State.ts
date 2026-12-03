@@ -1,4 +1,5 @@
 import type { BracketMatchInfo } from '../BracketMatchInfo/BracketMatchInfo.ts'
+import type { DocumentHighlight, DocumentHighlightInfo } from '../DocumentHighlight/DocumentHighlight.ts'
 import type { DocumentSymbol } from '../DocumentSymbol/DocumentSymbol.ts'
 import type { CodeLensRows } from '../EditorCodeLens/EditorCodeLens.ts'
 import type { EditorGutterDecoration } from '../EditorGutterDecoration/EditorGutterDecoration.ts'
@@ -39,6 +40,9 @@ export interface EditorState {
   readonly diagnosticsEnabled: boolean
   // TODO should be immutable
   differences: any[]
+  readonly documentHighlightInfos?: readonly DocumentHighlightInfo[]
+  readonly documentHighlights?: readonly DocumentHighlight[]
+  readonly documentHighlightsEnabled?: boolean
   readonly documentSymbols?: readonly DocumentSymbol[]
   readonly dragAndDropEnabled: boolean
   readonly editorFileCacheEnabled?: boolean

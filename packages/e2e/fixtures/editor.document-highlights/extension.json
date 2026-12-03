@@ -1,0 +1,14 @@
+{
+  "id": "test.editor-document-highlights",
+  "name": "Document Highlights",
+  "description": "Test Document Highlights",
+  "activation": ["onLanguage:xyz"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "languages": [
+    {
+      "id": "xyz",
+      "extensions": [".xyz"]
+    }
+  ]
+}
