@@ -81,6 +81,10 @@ export const fold = () => {
   return I18nString.i18nString(UiStrings.Fold)
 }
 
+export const foldAll = () => {
+  return I18nString.i18nString(UiStrings.FoldAll)
+}
+
 export const findAllImplementations = () => {
   return I18nString.i18nString(UiStrings.FindAllImplementations)
 }
@@ -115,6 +119,10 @@ export const redo = () => {
 
 export const unfold = () => {
   return I18nString.i18nString(UiStrings.Unfold)
+}
+
+export const unfoldAll = () => {
+  return I18nString.i18nString(UiStrings.UnfoldAll)
 }
 
 export const toggleLineComment = () => {

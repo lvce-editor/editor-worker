@@ -1,8 +1,11 @@
 import { expect, test } from '@jest/globals'
 import {
   addRange,
+  findInnermostRange,
   findRange,
+  findRanges,
   getDocumentRowForVisualRow,
+  getOutermostRanges,
   getViewportLineIndices,
   getVisibleLineCount,
   getVisualRowForDocumentRow,
@@ -51,4 +54,31 @@ test('ignores braces in comments and strings', () => {
     end: 3,
     start: 0,
   })
+})
+
+test('finds all brace ranges and the innermost range at a row', () => {
+  const lines = ['a {', '  b {', '  }', '}']
+  const allRanges = findRanges(lines)
+  expect(allRanges).toEqual([
+    { end: 2, start: 1 },
+    { end: 3, start: 0 },
+  ])
+  expect(findInnermostRange(allRanges, 2)).toEqual({ end: 2, start: 1 })
+  expect(findInnermostRange(allRanges, 3)).toEqual({ end: 3, start: 0 })
+  expect(findInnermostRange(allRanges, 4)).toBeUndefined()
+})
+
+test('keeps only outermost ranges', () => {
+  expect(
+    getOutermostRanges([
+      { end: 4, start: 2 },
+      { end: 5, start: 0 },
+      { end: 8, start: 5 },
+      { end: 9, start: 6 },
+      { end: 10, start: 9 },
+    ]),
+  ).toEqual([
+    { end: 5, start: 0 },
+    { end: 9, start: 6 },
+  ])
 })

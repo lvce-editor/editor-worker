@@ -9,7 +9,8 @@ import { root } from './root.ts'
 // Tab completion acceptance: 1,184,312 -> 1,187,376 bytes (+0.26%).
 // Large JSON highlighting: 1,187,376 -> 1,189,204 bytes (+0.15%).
 // Linked editing ranges: 1,189,204 -> 1,193,124 bytes (+0.33%).
-export const threshold = 1_194_124
+// Folding range providers with fold all and unfold all: 1,193,124 -> 1,195,940 bytes (+0.24%).
+export const threshold = 1_196_940
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 

@@ -32,6 +32,14 @@ export const getQuickPickMenuEntries = (): readonly QuickPickMenuEntry[] => {
       label: EditorStrings.unfold(),
     },
     {
+      id: 'Editor.foldAll',
+      label: EditorStrings.foldAll(),
+    },
+    {
+      id: 'Editor.unfoldAll',
+      label: EditorStrings.unfoldAll(),
+    },
+    {
       id: 'Editor.deleteLine',
       label: EditorStrings.deleteLine(),
     },
