@@ -1,6 +1,8 @@
 import { expect, jest, test } from '@jest/globals'
 
-const scheduleDocumentAndCursorsSelections = jest.fn(async (editor: any, _changes: readonly any[], _selectionChanges?: Uint32Array) => editor)
+const scheduleDocumentAndCursorsSelections = jest.fn(
+  async (editor: { readonly uid: number }, _changes: readonly unknown[], _options: { readonly selectionChanges?: Uint32Array | undefined }) => editor,
+)
 
 jest.unstable_mockModule('../src/parts/Editor/Editor.ts', () => ({
   scheduleDocumentAndCursorsSelections,
