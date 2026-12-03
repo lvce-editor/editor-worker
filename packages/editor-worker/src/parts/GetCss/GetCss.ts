@@ -117,6 +117,12 @@ ${editorSelector} .BracketMatch {
   background: var(--EditorBracketMatchBackground, rgba(128, 128, 128, 0.25));
   pointer-events: none;
 }
+${editorSelector} .LinkedEditingRange {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--EditorLinkedEditingBorder, rgba(255, 0, 0, 0.5));
+  pointer-events: none;
+}
 ${editorSelector} .ScrollBarThumbVertical {
   height: var(--ScrollBarHeight);
   translate: 0px var(--ScrollBarTop);
