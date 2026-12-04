@@ -1,3 +1,4 @@
+import type { DocumentLink } from '../DocumentLink/DocumentLink.ts'
 import type { Link } from './Link.js'
 import * as DecorationType from '../DecorationType/DecorationType.ts'
 import { getRegexMatches } from './getRegexMatches.ts'
@@ -81,8 +82,48 @@ export const detectLinks = (text: string): Link[] => {
   return links
 }
 
+interface LinkRange {
+  readonly length: number
+  readonly offset: number
+}
+
+const isValidPosition = (lines: readonly string[], rowIndex: number, columnIndex: number): boolean =>
+  rowIndex >= 0 && rowIndex < lines.length && columnIndex >= 0 && columnIndex <= lines[rowIndex].length
+
 /**
- * Detects all links in an editor and returns them as decorations
+ * Converts the provider links stored on the editor into document offset ranges.
+ */
+const getProviderLinkRanges = (editor: any): readonly (LinkRange & { readonly link: DocumentLink })[] => {
+  const { documentLinks, lines } = editor
+  if (!documentLinks || documentLinks.length === 0) {
+    return []
+  }
+  const lineOffsets: number[] = []
+  let offset = 0
+  for (const line of lines) {
+    lineOffsets.push(offset)
+    offset += line.length + 1
+  }
+  const ranges: (LinkRange & { readonly link: DocumentLink })[] = []
+  for (const link of documentLinks as readonly DocumentLink[]) {
+    if (!isValidPosition(lines, link.rowIndex, link.columnIndex) || !isValidPosition(lines, link.endRowIndex, link.endColumnIndex)) {
+      continue
+    }
+    const startOffset = lineOffsets[link.rowIndex] + link.columnIndex
+    const endOffset = lineOffsets[link.endRowIndex] + link.endColumnIndex
+    if (endOffset > startOffset) {
+      ranges.push({ length: endOffset - startOffset, link, offset: startOffset })
+    }
+  }
+  return ranges.toSorted((a, b) => a.offset - b.offset)
+}
+
+const overlapsAny = (offset: number, length: number, ranges: readonly LinkRange[]): boolean =>
+  ranges.some((range) => offset < range.offset + range.length && range.offset < offset + length)
+
+/**
+ * Detects all links in an editor and returns them as decorations.
+ * Links from document link providers take precedence over overlapping regex-detected links.
  * @param editor The editor containing lines to scan
  * @returns Flat array of decorations in format [offset, length, type, modifiers, ...]
  */
@@ -92,19 +133,48 @@ export const detectAllLinksAsDecorations = (editor: any): number[] => {
     return decorations
   }
   const { lines } = editor
+  const providerRanges = getProviderLinkRanges(editor)
+  const ranges: LinkRange[] = [...providerRanges]
   let offset = 0
 
   for (const line of lines) {
     const links = detectLinks(line)
     for (const link of links) {
       const linkOffset = offset + link.start
-      // Add link decoration: offset, length, type, modifiers
-      decorations.push(linkOffset, link.length, DecorationType.Link, 0)
+      if (providerRanges.length === 0 || !overlapsAny(linkOffset, link.length, providerRanges)) {
+        ranges.push({ length: link.length, offset: linkOffset })
+      }
     }
     offset += line.length + 1 // +1 for newline
   }
 
+  if (providerRanges.length > 0) {
+    ranges.sort((a, b) => a.offset - b.offset)
+  }
+  for (const range of ranges) {
+    // Add link decoration: offset, length, type, modifiers
+    decorations.push(range.offset, range.length, DecorationType.Link, 0)
+  }
+
   return decorations
+}
+
+/**
+ * Gets the document link from a document link provider at a given offset
+ * @param editor The editor
+ * @param offset The offset in the document
+ * @returns The provider link at the offset, or undefined
+ */
+export const getDocumentLinkAtOffset = (editor: any, offset: number): DocumentLink | undefined => {
+  if (editor.largeFile) {
+    return undefined
+  }
+  for (const range of getProviderLinkRanges(editor)) {
+    if (offset >= range.offset && offset < range.offset + range.length) {
+      return range.link
+    }
+  }
+  return undefined
 }
 
 /**

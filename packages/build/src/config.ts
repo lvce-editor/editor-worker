@@ -11,7 +11,8 @@ import { root } from './root.ts'
 // Linked editing ranges: 1,189,204 -> 1,193,124 bytes (+0.33%).
 // Folding range providers with fold all and unfold all: 1,193,124 -> 1,195,940 bytes (+0.24%).
 // Document highlights: 1,195,940 -> 1,201,524 bytes (+0.47%).
-export const threshold = 1_202_524
+// Document links: 1,201,524 -> 1,205,440 bytes (+0.33%).
+export const threshold = 1_206_440
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
