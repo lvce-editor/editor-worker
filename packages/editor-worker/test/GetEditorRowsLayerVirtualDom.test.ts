@@ -55,10 +55,12 @@ test('getEditorRowsVirtualDom renders decorations at the end of their visible li
       ['second', 'Token B'],
     ],
     [0, 0],
-    true,
-    -1,
-    [4, 5],
-    [{ rowIndex: 5, text: 'Test User • Initial commit' }],
+    {
+      endOfLineDecorations: [{ rowIndex: 5, text: 'Test User • Initial commit' }],
+      highlightedLine: -1,
+      lineNumbers: true,
+      visibleLineIndices: [4, 5],
+    },
   )
 
   expect(dom.slice(-4)).toEqual([

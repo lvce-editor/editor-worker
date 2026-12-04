@@ -153,7 +153,15 @@ test('updateDiagnostics preserves unnecessary tags from extension providers', as
 
   expect(extensionManagementWorkerRpc.invocations[0][0]).toBe('Extensions.streamDiagnosticProvider')
   expect(EditorStates.get(1)?.newState.diagnostics).toEqual([diagnostic])
-  const rows = getEditorRowsVirtualDom([['unused', 'Token TokenVariable']], [0], true, -1, [], [], [], -1, EditorStates.get(1).newState.diagnostics)
+  const rows = getEditorRowsVirtualDom([['unused', 'Token TokenVariable']], [0], {
+    diagnostics: EditorStates.get(1).newState.diagnostics,
+    endOfLineDecorations: [],
+    highlightedLine: -1,
+    lineNumbers: true,
+    problemsHighlightedRow: -1,
+    visibleLineIndices: [],
+    visibleViewLineIndices: [],
+  })
   expect(rows.some((node) => node.className === 'Token TokenVariable EditorTokenUnnecessary')).toBe(true)
   expect(rendererWorkerRpc.invocations).toEqual([
     ['Editor.renderPending', 1],

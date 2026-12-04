@@ -9,10 +9,12 @@ export const handleMessagePort = async (port: MessagePort, rpcId?: number) => {
     commandMap: {},
     messagePort: port,
   })
-  if (rpcId) {
-    RpcRegistry.set(rpcId, rpc)
-    await initializeListener(rpcId)
+  if (!rpcId) {
+    return
   }
+
+  RpcRegistry.set(rpcId, rpc)
+  await initializeListener(rpcId)
 }
 
 export const handleDirectMessagePort = async (port: MessagePort, commands: Readonly<Record<string, unknown>>): Promise<void> => {

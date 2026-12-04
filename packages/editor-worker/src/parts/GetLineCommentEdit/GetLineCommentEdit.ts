@@ -4,7 +4,7 @@ import * as EditOrigin from '../EditOrigin/EditOrigin.ts'
 const RE_WHITESPACE_AT_START = /^\s+/
 
 export const getLineCommentEdit = (rowIndex: number, line: string, lineComment: string): Edit => {
-  const whitespaceMatch = line.match(RE_WHITESPACE_AT_START)
+  const whitespaceMatch = RE_WHITESPACE_AT_START.exec(line)
   const index = whitespaceMatch ? whitespaceMatch[0].length : 0
   if (line.slice(index).startsWith(lineComment)) {
     // TODO also check tab character

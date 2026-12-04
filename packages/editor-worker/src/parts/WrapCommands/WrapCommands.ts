@@ -135,9 +135,9 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
       if (lines !== newEditor.lines && newEditor.cursorUndoStack?.length) {
         newEditor = { ...newEditor, cursorUndoStack: [] }
       } else if (
+        !isSelecting &&
         selections &&
         newEditor.selections &&
-        !isSelecting &&
         newEditor.cursorUndoStack === cursorUndoStack &&
         (!selectionsEqual(selections, newEditor.selections) || newEditor.isSelecting)
       ) {

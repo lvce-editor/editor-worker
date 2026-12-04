@@ -2,6 +2,7 @@ import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as AriaBoolean from '../AriaBoolean/AriaBoolean.ts'
 import * as AriaRoles from '../AriaRoles/AriaRoles.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts'
 
 const editorInputNode: VirtualDomNode = {
@@ -13,7 +14,7 @@ const editorInputNode: VirtualDomNode = {
 const editorTextAreaNode: VirtualDomNode = {
   ariaAutoComplete: 'list',
   ariaMultiLine: AriaBoolean.True,
-  ariaRoleDescription: 'editor',
+  ariaRoleDescription: UiStrings.EditorRoleDescription,
   autocapitalize: 'off',
   autocomplete: 'off',
   autocorrect: 'off',

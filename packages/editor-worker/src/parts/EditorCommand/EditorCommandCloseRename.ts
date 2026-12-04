@@ -17,8 +17,7 @@ export const closeRename = async (editor: any) => {
   }
   const renameWidget = widgets[renameWidgetIndex]
   await RenameWorker.invoke('Rename.close', renameWidget.newState.uid)
-  const latest = Editors.get(uid)
-  const { newState } = latest
+  const { newState } = Editors.get(uid)
   return {
     ...newState,
     widgetRevision: Math.max(newState.widgetRevision || 0, widgetRevision),

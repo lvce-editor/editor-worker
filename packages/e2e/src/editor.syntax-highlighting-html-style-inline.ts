@@ -13,7 +13,7 @@ export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main,
 <h1>hello world</h1>`
 
   await FileSystem.writeFile(htmlPath, htmlContent)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Main.openUri(htmlPath)

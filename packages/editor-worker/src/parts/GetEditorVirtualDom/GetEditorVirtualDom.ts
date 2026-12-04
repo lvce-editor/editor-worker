@@ -118,7 +118,7 @@ export const getEditorVirtualDom = (
   }
   const gutterLineIndices = visibleViewLineIndices.length > 0 ? visibleViewLineIndices : visibleLineIndices
   const visibleGutterInfos =
-    breakPoints.length > 0 || gutterDecorations.length > 0 || visibleLineIndices
+    visibleLineIndices || breakPoints.length > 0 || gutterDecorations.length > 0
       ? getGutterInfos(minLineY, maxLineY, breakPoints, lineNumbers, gutterLineIndices, lightBulbRowIndex, gutterDecorations)
       : gutterInfos
   const showGutter = lineNumbers || breakPoints.length > 0 || lightBulbRowIndex >= 0 || gutterDecorations.length > 0

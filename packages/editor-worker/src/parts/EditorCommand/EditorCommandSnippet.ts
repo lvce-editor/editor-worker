@@ -9,7 +9,7 @@ export const editorSnippet = async (editor: any, snippet: any) => {
   // TODO verify that deleted fits in the line
   const { lines, selections } = editor
   const { changes, selectionChanges, tabStops } = GetSnippetChanges.getSnippetChanges(lines, selections, snippet)
-  const newEditor = await Editor.scheduleDocumentAndCursorsSelections(editor, changes, selectionChanges)
+  const newEditor = await Editor.scheduleDocumentAndCursorsSelections(editor, changes, { selectionChanges })
   if (selections.length !== 4 || tabStops.length < 2) {
     return newEditor
   }

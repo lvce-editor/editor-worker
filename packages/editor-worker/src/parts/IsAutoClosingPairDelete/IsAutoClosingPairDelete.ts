@@ -7,10 +7,7 @@ export const isAutoClosingPairDelete = (
   endRowIndex: number,
   endColumnIndex: number,
 ) => {
-  if (!EditorSelection.isEmpty(startRowIndex, startColumnIndex, endRowIndex, endColumnIndex)) {
-    return false
-  }
-  if (startColumnIndex < 1) {
+  if (!EditorSelection.isEmpty(startRowIndex, startColumnIndex, endRowIndex, endColumnIndex) || startColumnIndex < 1) {
     return false
   }
   for (let j = 0; j < autoClosingRanges.length; j += 4) {

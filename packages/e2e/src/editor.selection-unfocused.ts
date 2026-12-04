@@ -6,12 +6,12 @@ export const test: Test = async ({ Editor, expect, FileSystem, KeyBoard, Layout,
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/selection-unfocused.txt`
   await FileSystem.writeFile(filePath, 'selected text\nsecond line')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(filePath)
   await new Promise((resolve) => setTimeout(resolve, 500))
   await Editor.setSelections(new Uint32Array([0, 0, 0, 8, 1, 0, 1, 6]))
 
-  const selection = Locator('.EditorSelection').first()
+  const selection = Locator('.EditorSelection').nth(0)
   const cursors = Locator('.EditorCursor')
   await expect(selection).toHaveClass('EditorSelection')
   await expect(cursors).toHaveCount(2)
@@ -27,7 +27,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, KeyBoard, Layout,
   await expect(cursors).toHaveCount(0)
   // No test page object exposes editor DOM focus without changing the document.
   // eslint-disable-next-line e2e/no-direct-click
-  await Locator('.EditorRow').first().click()
+  await Locator('.EditorRow').nth(0).click()
   await new Promise((resolve) => setTimeout(resolve, 100))
   await expect(cursors).toHaveCount(1)
 }

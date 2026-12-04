@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/rounded-selection.txt`
   await FileSystem.writeFile(filePath, 'short\na much longer middle line\nshort')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(filePath)
   await Editor.setSelections(new Uint32Array([0, 0, 2, 5]))
   const selections = Locator('.EditorSelection')

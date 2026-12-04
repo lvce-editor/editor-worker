@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'find-replace-all-many-regex'
+export const name = 'find-widget-replace-all-many-regex'
 
 export const test: Test = async ({ Editor, FileSystem, FindWidget, Main, Workspace }) => {
   // arrange
@@ -12,7 +12,7 @@ export const test: Test = async ({ Editor, FileSystem, FindWidget, Main, Workspa
   }
   const content = lines.join('\n')
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, content)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setSelections(new Uint32Array([0, 0, 0, 0]))
   await Editor.openFind()

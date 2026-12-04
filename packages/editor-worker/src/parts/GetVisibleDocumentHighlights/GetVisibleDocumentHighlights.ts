@@ -24,9 +24,9 @@ const isSingleCursorIn = (highlights: readonly DocumentHighlight[], selections: 
 }
 
 /**
- * Highlights are cleared on edits until the provider refreshes them. Moving the cursor
- * inside a highlighted range keeps them to avoid flicker while a new request is pending.
- */
+Highlights are cleared on edits until the provider refreshes them. Moving the cursor
+inside a highlighted range keeps them to avoid flicker while a new request is pending.
+*/
 export const getRetainedDocumentHighlights = (oldState: EditorState, newState: EditorState): readonly DocumentHighlight[] => {
   const highlights = newState.documentHighlights || emptyDocumentHighlights
   if (highlights.length === 0 || !newState.documentHighlightsEnabled) {
@@ -95,10 +95,11 @@ export const getVisibleDocumentHighlights = async (editor: EditorState): Promise
     const to = Math.min(highlight.endRowIndex, lastVisibleRow, lines.length - 1)
     for (let rowIndex = from; rowIndex <= to; rowIndex++) {
       const visibleIndex = visibleIndexByRow.get(rowIndex)
-      if (visibleIndex !== undefined) {
-        const y = (getVisualRow(rowIndex) - startVisualRow) * rowHeight
-        pending.push(getInfo(editor, highlight, rowIndex, differences?.[visibleIndex] ?? 0, y))
+      if (visibleIndex === undefined) {
+        continue
       }
+      const y = (getVisualRow(rowIndex) - startVisualRow) * rowHeight
+      pending.push(getInfo(editor, highlight, rowIndex, differences?.[visibleIndex] ?? 0, y))
     }
   }
   const infos = await Promise.all(pending)

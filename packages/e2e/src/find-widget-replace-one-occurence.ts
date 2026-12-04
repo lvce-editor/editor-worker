@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.find-replace-one-occurrence'
+export const name = 'find-widget-replace-one-occurence'
 
 export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, Locator, Main, Workspace }) => {
   // arrange
@@ -10,7 +10,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, Locat
     `content 1
 content 2`,
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setSelections(new Uint32Array([0, 0, 0, 7]))
   await Editor.openFind()

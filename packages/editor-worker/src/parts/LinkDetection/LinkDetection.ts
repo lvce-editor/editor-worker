@@ -60,10 +60,10 @@ const trimTrailingPunctuation = (url: string): string => {
 }
 
 /**
- * Detects links in a given text and returns their positions
- * @param text The text to scan for links
- * @returns Array of links with their start position and length
- */
+Detects links in a given text and returns their positions
+@param text The text to scan for links
+@returns Array of links with their start position and length
+*/
 export const detectLinks = (text: string): Link[] => {
   const matches = getRegexMatches(text, URL_PATTERN)
   const links: Link[] = []
@@ -91,8 +91,8 @@ const isValidPosition = (lines: readonly string[], rowIndex: number, columnIndex
   rowIndex >= 0 && rowIndex < lines.length && columnIndex >= 0 && columnIndex <= lines[rowIndex].length
 
 /**
- * Converts the provider links stored on the editor into document offset ranges.
- */
+Converts the provider links stored on the editor into document offset ranges.
+*/
 const getProviderLinkRanges = (editor: any): readonly (LinkRange & { readonly link: DocumentLink })[] => {
   const { documentLinks, lines } = editor
   if (!documentLinks || documentLinks.length === 0) {
@@ -122,11 +122,11 @@ const overlapsAny = (offset: number, length: number, ranges: readonly LinkRange[
   ranges.some((range) => offset < range.offset + range.length && range.offset < offset + length)
 
 /**
- * Detects all links in an editor and returns them as decorations.
- * Links from document link providers take precedence over overlapping regex-detected links.
- * @param editor The editor containing lines to scan
- * @returns Flat array of decorations in format [offset, length, type, modifiers, ...]
- */
+Detects all links in an editor and returns them as decorations.
+Links from document link providers take precedence over overlapping regex-detected links.
+@param editor The editor containing lines to scan
+@returns Flat array of decorations in format [offset, length, type, modifiers, ...]
+*/
 export const detectAllLinksAsDecorations = (editor: any): number[] => {
   const decorations: number[] = []
   if (editor.largeFile) {
@@ -141,9 +141,10 @@ export const detectAllLinksAsDecorations = (editor: any): number[] => {
     const links = detectLinks(line)
     for (const link of links) {
       const linkOffset = offset + link.start
-      if (providerRanges.length === 0 || !overlapsAny(linkOffset, link.length, providerRanges)) {
-        ranges.push({ length: link.length, offset: linkOffset })
+      if (providerRanges.length > 0 && overlapsAny(linkOffset, link.length, providerRanges)) {
+        continue
       }
+      ranges.push({ length: link.length, offset: linkOffset })
     }
     offset += line.length + 1 // +1 for newline
   }
@@ -160,11 +161,11 @@ export const detectAllLinksAsDecorations = (editor: any): number[] => {
 }
 
 /**
- * Gets the document link from a document link provider at a given offset
- * @param editor The editor
- * @param offset The offset in the document
- * @returns The provider link at the offset, or undefined
- */
+Gets the document link from a document link provider at a given offset
+@param editor The editor
+@param offset The offset in the document
+@returns The provider link at the offset, or undefined
+*/
 export const getDocumentLinkAtOffset = (editor: any, offset: number): DocumentLink | undefined => {
   if (editor.largeFile) {
     return undefined
@@ -178,11 +179,11 @@ export const getDocumentLinkAtOffset = (editor: any, offset: number): DocumentLi
 }
 
 /**
- * Gets the URL text at a given offset in the editor if it's a link
- * @param editor The editor
- * @param offset The offset in the document
- * @returns The URL string if the offset is on a link, or undefined
- */
+Gets the URL text at a given offset in the editor if it's a link
+@param editor The editor
+@param offset The offset in the document
+@returns The URL string if the offset is on a link, or undefined
+*/
 export const getUrlAtOffset = (editor: any, offset: number): string | undefined => {
   const { decorations, lines } = editor
 
@@ -193,19 +194,21 @@ export const getUrlAtOffset = (editor: any, offset: number): string | undefined 
     const decorationType = decorations[i + 2]
 
     // Check if this decoration is a link and if the offset falls within it
-    if (decorationType === DecorationType.Link && offset >= decorationOffset && offset < decorationOffset + decorationLength) {
-      // Extract the URL text from the editor content
-      let currentOffset = 0
-      for (const line of lines) {
-        const lineLength = line.length + 1 // +1 for newline
-        if (currentOffset + lineLength > decorationOffset) {
-          // The link starts in this line
-          const linkStartInLine = decorationOffset - currentOffset
-          const url = line.slice(linkStartInLine, linkStartInLine + decorationLength)
-          return url
-        }
-        currentOffset += lineLength
+    const isLinkAtOffset = decorationType === DecorationType.Link && offset >= decorationOffset && offset < decorationOffset + decorationLength
+    if (!isLinkAtOffset) {
+      continue
+    }
+    // Extract the URL text from the editor content
+    let currentOffset = 0
+    for (const line of lines) {
+      const lineLength = line.length + 1 // +1 for newline
+      if (currentOffset + lineLength > decorationOffset) {
+        // The link starts in this line
+        const linkStartInLine = decorationOffset - currentOffset
+        const url = line.slice(linkStartInLine, linkStartInLine + decorationLength)
+        return url
       }
+      currentOffset += lineLength
     }
   }
 

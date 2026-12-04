@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-new-file-opens-writable-editor'
 
+// Requires the full editor fixture to open a document and dispatch its editor actions.
 export const skip = 1
 
 export const test: Test = async ({ Editor, expect, Explorer, FileSystem, KeyBoard, Locator, Main, SideBar, Workspace }) => {
@@ -11,7 +12,7 @@ export const test: Test = async ({ Editor, expect, Explorer, FileSystem, KeyBoar
   await SideBar.open('Explorer')
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/created.txt`
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Explorer.newFile()

@@ -10,7 +10,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, KeyBoard, Locator
     `content 1
 content 2`,
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await new Promise((resolve) => setTimeout(resolve, 100))
   await Editor.setSelections(new Uint32Array([0, 0, 0, 7]))

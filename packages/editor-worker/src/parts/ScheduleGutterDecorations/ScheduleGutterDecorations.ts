@@ -80,8 +80,10 @@ export const schedule = (editor: EditorState): void => {
     refreshes.set(lifecycle, request)
   }
   request.pending = editor
-  if (!request.running) {
-    request.running = true
-    void refresh(request)
+  if (request.running) {
+    return
   }
+
+  request.running = true
+  void refresh(request)
 }

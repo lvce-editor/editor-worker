@@ -6,8 +6,10 @@ import * as RendererWorkerIpcParentType from '../RendererWorkerIpcParentType/Ren
 export const launchWorker = async (
   name: string,
   url: string,
-  intializeCommand?: string,
-  commandMap: Record<string, (...args: readonly any[]) => any> = {},
+  {
+    commandMap = {},
+    intializeCommand,
+  }: { readonly intializeCommand?: string; readonly commandMap?: Record<string, (...args: readonly any[]) => any> } = {},
 ): Promise<Rpc> => {
   const rpc = await TransferMessagePortRpcParent.create({
     commandMap,

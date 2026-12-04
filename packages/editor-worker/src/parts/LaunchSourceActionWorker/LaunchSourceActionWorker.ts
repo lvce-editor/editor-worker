@@ -5,6 +5,6 @@ export const launchSourceActionWorker = async (): Promise<Rpc> => {
   const name = 'Source Action Worker'
   const url = 'sourceActionWorkerMain.js'
   const intializeCommand = 'SourceActions.initialize'
-  const rpc = await launchWorker(name, url, intializeCommand)
+  const rpc = await launchWorker(name, url, { intializeCommand })
   return rpc
 }

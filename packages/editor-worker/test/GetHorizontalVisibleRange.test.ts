@@ -30,7 +30,7 @@ test('clips long lines around the horizontally scrolled viewport with overscan',
 })
 
 test('never splits a combining sequence or a multi-code-point emoji', () => {
-  const line = 'a\u{65}\u{301}b👩‍💻cdef'
+  const line = 'ae\u{301}b👩‍💻cdef'
   const { end, start } = GetHorizontalVisibleRange.getHorizontalVisibleRange(line, 2, 1, 1, 2, 5)
   expect(line.slice(start, end)).toBe('b👩‍💻')
 })

@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/file.xyz`
   await FileSystem.writeFile(file, '')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(file)
   await Editor.setCursor(0, 0)
   const editorInput = Locator('.EditorInput textarea')

@@ -7,7 +7,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Settings, 
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/merge-conflict-gutter-line-numbers.txt`
   await FileSystem.writeFile(uri, 'before\n<<<<<<< HEAD\ncurrent\n=======\nincoming\n>>>>>>> branch\nafter')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   const lineNumbers = Locator('.LineNumber')
   const firstLineNumber = lineNumbers.nth(0)

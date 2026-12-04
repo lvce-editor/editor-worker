@@ -34,11 +34,11 @@ export const getTextAppendPaths = (dom: readonly VirtualDomNode[]): TextAppendPa
       numberOfRows++
       const span = dom[index + 1]
       const text = dom[index + 2]
-      if (node.childCount !== 1 || span?.type !== VirtualDomElements.Span || span.childCount !== 1 || text?.type !== VirtualDomElements.Text) {
-        numberOfRows = -100
-      } else {
+      if (node.childCount === 1 && span?.type === VirtualDomElements.Span && span.childCount === 1 && text?.type === VirtualDomElements.Text) {
         textIndex = index + 2
         textPath = [...path, 0, 0]
+      } else {
+        numberOfRows = -100
       }
     }
     if (node.className === 'EditorCursor') {
@@ -59,7 +59,7 @@ export const getTextAppendPaths = (dom: readonly VirtualDomNode[]): TextAppendPa
   }
 
   const endIndex = visit(0, [])
-  if (endIndex !== dom.length || numberOfRows !== 1 || numberOfCursors !== 1 || textIndex < 0 || cursorIndex < 0) {
+  if (numberOfRows !== 1 || numberOfCursors !== 1 || textIndex < 0 || cursorIndex < 0 || endIndex !== dom.length) {
     return undefined
   }
   return { cursorIndex, cursorPath, textIndex, textPath }
@@ -83,13 +83,13 @@ export const canRenderPlainTextAppend = (oldState: EditorState, newState: Editor
   }
   const oldLine = oldLines[0]
   const newLine = newLines[0]
-  if (oldState.rtl !== newState.rtl || Bidi.isBidi(oldLine, oldState.rtl) || Bidi.isBidi(newLine, newState.rtl)) {
-    return false
-  }
-  if (newLine.length <= oldLine.length || !newLine.startsWith(oldLine) || /[\r\n]/.test(newLine.slice(oldLine.length))) {
-    return false
-  }
   if (
+    oldState.rtl !== newState.rtl ||
+    Bidi.isBidi(oldLine, oldState.rtl) ||
+    Bidi.isBidi(newLine, newState.rtl) ||
+    newLine.length <= oldLine.length ||
+    !newLine.startsWith(oldLine) ||
+    /[\r\n]/.test(newLine.slice(oldLine.length)) ||
     oldState.initial ||
     newState.initial ||
     !oldState.focused ||
@@ -173,10 +173,8 @@ export const canRenderPlainTextAppend = (oldState: EditorState, newState: Editor
 
 export const getTextAppendPatches = (state: EditorState, paths: TextAppendPaths): readonly any[] => {
   const { cursorInfos, lines } = state
-  const patches: any[] = []
-  for (const index of paths.textPath) {
-    patches.push({ index, type: 7 }) // NavigateChild
-  }
+  // NavigateChild
+  const patches: any[] = Array.from(paths.textPath, (index) => ({ index, type: 7 }))
   patches.push({ type: 1, value: lines[0] }) // SetText
   for (let index = 0; index < paths.textPath.length; index++) {
     patches.push({ type: 8 }) // NavigateParent

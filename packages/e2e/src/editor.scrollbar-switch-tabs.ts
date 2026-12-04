@@ -10,7 +10,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
 
   await FileSystem.writeFile(shortFilePath, 'short')
   await FileSystem.writeFile(longFilePath, longContent)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.closeAllEditors()
 
   await Main.openUri(shortFilePath)

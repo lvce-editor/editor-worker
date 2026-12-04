@@ -23,7 +23,7 @@ export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   const htmlContent = createLargeHtmlDocument()
 
   await FileSystem.writeFile(htmlPath, htmlContent)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Main.openUri(htmlPath)

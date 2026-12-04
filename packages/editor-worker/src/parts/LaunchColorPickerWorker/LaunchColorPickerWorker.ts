@@ -5,5 +5,5 @@ import { launchWorker } from '../LaunchWorker/LaunchWorker.ts'
 export const launchColorPickerWorker = async (): Promise<Rpc> => {
   const name = 'Color Picker Worker'
   const url = 'colorPickerWorkerMain.js'
-  return launchWorker(name, url, undefined, getColorPickerWorkerCommandMap())
+  return launchWorker(name, url, { commandMap: getColorPickerWorkerCommandMap() })
 }

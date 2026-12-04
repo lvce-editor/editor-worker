@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/merge-conflict-line-numbers-disabled.txt`
   await FileSystem.writeFile(uri, '<<<<<<< HEAD\ncurrent\n=======\nincoming\n>>>>>>> branch')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Command.execute('Editor.handleSettingsChanged')
 

@@ -10,7 +10,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
 console.log(answer)`
 
   await FileSystem.writeFile(jsPath, jsContent)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Main.openUri(jsPath)

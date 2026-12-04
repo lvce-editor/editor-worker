@@ -10,7 +10,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
 export { userName }`
 
   await FileSystem.writeFile(tsPath, tsContent)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Main.openUri(tsPath)

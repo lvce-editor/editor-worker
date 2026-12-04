@@ -1,13 +1,13 @@
 /**
- * @enum number
- */
+@enum number
+*/
 export const State = {
   TopLevelContent: 1,
 }
 
 /**
- * @enum number
- */
+@enum number
+*/
 export const TokenType = {
   Text: 1,
 }

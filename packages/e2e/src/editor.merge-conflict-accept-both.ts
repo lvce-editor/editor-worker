@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/merge-conflict-accept-both.txt`
   await FileSystem.writeFile(uri, 'before\n<<<<<<< HEAD\ncurrent one\ncurrent two\n=======\nincoming one\nincoming two\n>>>>>>> branch\nafter')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
 
   const acceptBoth = Locator('.MergeConflictAction', { hasText: 'Accept Both Changes' })

@@ -1,6 +1,8 @@
 import { expect, jest, test } from '@jest/globals'
 
-const scheduleDocumentAndCursorsSelections = jest.fn(async (editor: any, _changes: readonly any[], _selectionChanges?: Uint32Array) => editor)
+const scheduleDocumentAndCursorsSelections = jest.fn(
+  async (editor: { readonly uid: number }, _changes: readonly unknown[], _options: { readonly selectionChanges?: Uint32Array | undefined }) => editor,
+)
 
 jest.unstable_mockModule('../src/parts/Editor/Editor.ts', () => ({
   scheduleDocumentAndCursorsSelections,
@@ -14,7 +16,7 @@ test('applyEdit schedules document changes without explicit selections', async (
 
   await EditorCommandApplyEdit.applyEdit(editor, changes)
 
-  expect(scheduleDocumentAndCursorsSelections).toHaveBeenCalledWith(editor, changes, undefined)
+  expect(scheduleDocumentAndCursorsSelections).toHaveBeenCalledWith(editor, changes, { selectionChanges: undefined })
 })
 
 test('applyEdit schedules document changes and explicit selections together', async () => {
@@ -24,5 +26,5 @@ test('applyEdit schedules document changes and explicit selections together', as
 
   await EditorCommandApplyEdit.applyEdit(editor, changes, selectionChanges)
 
-  expect(scheduleDocumentAndCursorsSelections).toHaveBeenCalledWith(editor, changes, selectionChanges)
+  expect(scheduleDocumentAndCursorsSelections).toHaveBeenCalledWith(editor, changes, { selectionChanges })
 })

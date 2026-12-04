@@ -6,7 +6,7 @@ export const test: Test = async ({ ClipBoard, Command, Editor, FileSystem, Main,
   await ClipBoard.enableMemoryClipBoard()
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, '\nalpha\n\nbeta\n')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   const keyX = 52
   const control = 1 << 11

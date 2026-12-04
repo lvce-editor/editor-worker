@@ -20,5 +20,5 @@ export const applyDocumentEdits = (editor: any, edits: readonly OffsetBasedEdit[
   const documentEdits = GetDocumentEdits.getDocumentEdits(editor, edits)
   const newLines = TextDocument.applyEdits({ ...editor }, documentEdits)
   const selections = getFormattingSelections(editor.lines, newLines, editor.selections)
-  return Editor.scheduleDocumentAndCursorsSelections(editor, documentEdits, selections, options)
+  return Editor.scheduleDocumentAndCursorsSelections(editor, documentEdits, { options, selectionChanges: selections })
 }

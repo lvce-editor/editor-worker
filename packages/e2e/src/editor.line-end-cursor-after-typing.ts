@@ -6,7 +6,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   const tmpDir = await FileSystem.getTmpDir()
   const text = '\t👩‍💻é'
   await FileSystem.writeFile(`${tmpDir}/line-end.txt`, text)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/line-end.txt`)
   await Editor.cursorEnd()
   await Editor.shouldHaveSelections(new Uint32Array([0, text.length, 0, text.length]))

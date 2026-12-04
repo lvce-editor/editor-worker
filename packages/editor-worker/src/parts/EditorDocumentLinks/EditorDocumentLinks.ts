@@ -28,8 +28,8 @@ const linksEqual = (left: readonly DocumentLink[], right: readonly DocumentLink[
   })
 
 /**
- * Replaces the link decorations of an editor, keeping other decorations such as diagnostics.
- */
+Replaces the link decorations of an editor, keeping other decorations such as diagnostics.
+*/
 export const updateLinkDecorations = (editor: any): number[] => {
   const linkDecorations = LinkDetection.detectAllLinksAsDecorations(editor)
   const decorations: readonly number[] = editor.decorations || []
@@ -98,10 +98,12 @@ export const schedule = (uid: number, delay: number): void => {
 
 export const clear = (uid: number): void => {
   const timeout = timeouts.get(uid)
-  if (timeout !== undefined) {
-    clearTimeout(timeout)
-    timeouts.delete(uid)
+  if (timeout === undefined) {
+    return
   }
+
+  clearTimeout(timeout)
+  timeouts.delete(uid)
 }
 
 export const requestIfChanged = (oldState: EditorState, newState: EditorState): void => {

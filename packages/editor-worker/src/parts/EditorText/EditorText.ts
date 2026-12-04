@@ -198,14 +198,16 @@ const getLineInfoEmbeddedFull = (
     const relativeEnd = relativeStart + decorationLength
 
     // Only include decorations that overlap with this line
-    if (relativeStart < line.length && relativeEnd > 0) {
-      const decorationClassName = GetDecorationClassName.getDecorationClassName(decorationType)
-      if (decorationClassName) {
-        decorationMap.set(Math.max(0, relativeStart), {
-          className: decorationClassName,
-          end: Math.min(line.length, relativeEnd),
-        })
-      }
+    const overlapsLine = relativeStart < line.length && relativeEnd > 0
+    if (!overlapsLine) {
+      continue
+    }
+    const decorationClassName = GetDecorationClassName.getDecorationClassName(decorationType)
+    if (decorationClassName) {
+      decorationMap.set(Math.max(0, relativeStart), {
+        className: decorationClassName,
+        end: Math.min(line.length, relativeEnd),
+      })
     }
   }
 
@@ -349,14 +351,16 @@ const getLineInfoDefault = (
     const relativeEnd = relativeStart + decorationLength
 
     // Only include decorations that overlap with this line
-    if (relativeStart < line.length && relativeEnd > 0) {
-      const decorationClassName = GetDecorationClassName.getDecorationClassName(decorationType)
-      if (decorationClassName) {
-        decorationMap.set(Math.max(0, relativeStart), {
-          className: decorationClassName,
-          end: Math.min(line.length, relativeEnd),
-        })
-      }
+    const overlapsLine = relativeStart < line.length && relativeEnd > 0
+    if (!overlapsLine) {
+      continue
+    }
+    const decorationClassName = GetDecorationClassName.getDecorationClassName(decorationType)
+    if (decorationClassName) {
+      decorationMap.set(Math.max(0, relativeStart), {
+        className: decorationClassName,
+        end: Math.min(line.length, relativeEnd),
+      })
     }
   }
 

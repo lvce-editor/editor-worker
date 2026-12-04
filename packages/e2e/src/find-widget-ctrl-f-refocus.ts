@@ -1,11 +1,11 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'find-widget.ctrl-f-refocus'
+export const name = 'find-widget-ctrl-f-refocus'
 
 export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, KeyBoard, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, 'target target target\ntarget target target')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await new Promise((resolve) => setTimeout(resolve, 100))
   await Editor.openFind()
@@ -19,7 +19,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, KeyBo
   await expect(findWidgetMatchCount).toHaveText('1 of 6')
 
   const editorInput = Locator('[name="editor"]')
-  const editorRow = Locator('.EditorRow').first()
+  const editorRow = Locator('.EditorRow').nth(0)
   // No test page object exposes editor DOM focus without changing the document.
   // eslint-disable-next-line e2e/no-direct-click
   await editorRow.click()

@@ -7,10 +7,10 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   const filePath = `${tmpDir}/row-translation.txt`
   const content = 'x'.repeat(500)
   await FileSystem.writeFile(filePath, content)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(filePath)
 
-  const row = Locator('.EditorRow').first()
+  const row = Locator('.EditorRow').nth(0)
   await expect(row).toHaveCSS('translate', 'none')
 
   await Editor.cursorEnd()

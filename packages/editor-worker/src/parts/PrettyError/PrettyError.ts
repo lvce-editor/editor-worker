@@ -46,10 +46,10 @@ const RE_PATH_1 = /\((.*):(\d+):(\d+)\)$/
 const RE_PATH_2 = /at (.*):(\d+):(\d+)$/
 
 /**
- *
- * @param {readonly string[]} lines
- * @returns
- */
+
+@param {readonly string[]} lines
+@returns
+*/
 const getFile = (lines: readonly string[]) => {
   for (const line of lines) {
     if (RE_PATH_1.test(line) || RE_PATH_2.test(line)) {
@@ -63,9 +63,9 @@ const prepareErrorMessageWithoutCodeFrame = async (error: any) => {
   try {
     const lines = SplitLines.splitLines(error.stack)
     const file = getFile(lines)
-    let match = file.match(RE_PATH_1)
+    let match = RE_PATH_1.exec(file)
     if (!match) {
-      match = file.match(RE_PATH_2)
+      match = RE_PATH_2.exec(file)
     }
     if (!match) {
       return error

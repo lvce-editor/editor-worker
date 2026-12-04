@@ -1,9 +1,9 @@
 import * as LinkDetection from '../LinkDetection/LinkDetection.ts'
 
 /**
- * Merges link decorations with diagnostic decorations
- * Links should always be present, but we also need to include any diagnostic decorations
- */
+Merges link decorations with diagnostic decorations
+Links should always be present, but we also need to include any diagnostic decorations
+*/
 export const mergeLinksWithDiagnosticDecorations = (editor: any, diagnosticDecorations: number[]): number[] => {
   // Get link decorations
   const linkDecorations = LinkDetection.detectAllLinksAsDecorations(editor)

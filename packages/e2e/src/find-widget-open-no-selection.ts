@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'find-widget-open-no-selection'
 
+// Requires the full editor fixture with the Find widget and its live match state.
 export const skip = 1
 
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Workspace }) => {
@@ -13,7 +14,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
 content 2
 content 3`,
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
 
   // act - open find widget with no text selected (cursor at position 0,0)

@@ -275,5 +275,5 @@ export const changeSelectedValue = async (editor: any, delta: number): Promise<a
     rowDeltas.set(target.rowIndex, columnDelta + replacement.length - target.value.length)
   }
   const newSelections = getNewSelections(editor, selectionTargetsWithChanges, changedTargets, replacements)
-  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, newSelections)
+  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, { selectionChanges: newSelections })
 }

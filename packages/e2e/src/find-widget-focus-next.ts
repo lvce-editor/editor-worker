@@ -4,6 +4,7 @@ export const name = 'find-widget-focus-next'
 
 // TODO should only test one thing: focusing next match
 
+// Requires the full editor fixture with the Find widget and its live match state.
 export const skip = 1
 
 export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, Locator, Main, Workspace }) => {
@@ -14,7 +15,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, Locat
     `content 1
 content 2`,
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
 
   // act

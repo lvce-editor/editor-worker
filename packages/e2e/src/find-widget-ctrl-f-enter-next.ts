@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'find-widget.ctrl-f-enter-next'
+export const name = 'find-widget-ctrl-f-enter-next'
 
 export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
@@ -10,7 +10,7 @@ eventX three
 eventX four
 eventX five`
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, text)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
 
   await Editor.setSelections(new Uint32Array([0, 0, 0, 6]))
@@ -42,7 +42,7 @@ eventX five`
   await Editor.shouldHaveSelections(new Uint32Array([4, 0, 4, 6]))
   await Editor.shouldHaveText(text)
 
-  const editorRow = Locator('.EditorRow').first()
+  const editorRow = Locator('.EditorRow').nth(0)
   const editorInput = Locator('.EditorInput textarea')
   // No test page object exposes editor DOM focus without changing the document.
   // eslint-disable-next-line e2e/no-direct-click

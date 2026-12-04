@@ -25,7 +25,7 @@ export const isCurrent = (snapshot: EditorState, current: EditorState | undefine
 }
 
 export const merge = (current: EditorState, snapshot: EditorState, result: EditorState): EditorState => {
-  if (!isCurrent(snapshot, current) || result === snapshot || result === current) {
+  if (result === snapshot || result === current || !isCurrent(snapshot, current)) {
     return current
   }
   if (current === snapshot) {

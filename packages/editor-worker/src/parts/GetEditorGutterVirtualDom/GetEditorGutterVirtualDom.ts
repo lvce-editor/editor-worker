@@ -1,6 +1,7 @@
 import type { EditorGutterDecoration } from '../EditorGutterDecoration/EditorGutterDecoration.ts'
 import * as AriaRoles from '../AriaRoles/AriaRoles.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as EditorStrings from '../EditorStrings/EditorStrings.ts'
 import * as MergeClassNames from '../MergeClassNames/MergeClassNames.ts'
 import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts'
 import { text } from '../VirtualDomHelpers/VirtualDomHelpers.ts'
@@ -31,13 +32,13 @@ const getGutterInfoVirtualDom = (gutterInfo: any, activeLineNumber: number) => {
       type: VirtualDomElements.Span,
     },
     ...gutterDecorations.map((decoration) => ({
-      ariaLabel: `${decoration.type[0].toUpperCase()}${decoration.type.slice(1)} line ${lineNumber}`,
+      ariaLabel: EditorStrings.gutterDecorationOnLine(decoration.type[0].toUpperCase() + decoration.type.slice(1), lineNumber),
       childCount: 0,
       className: MergeClassNames.mergeClassNames(
         'EditorGutterDecoration',
         `EditorGutterDecoration${decoration.type[0].toUpperCase()}${decoration.type.slice(1)}`,
       ),
-      title: `${decoration.type[0].toUpperCase()}${decoration.type.slice(1)} line ${lineNumber}`,
+      title: EditorStrings.gutterDecorationOnLine(decoration.type[0].toUpperCase() + decoration.type.slice(1), lineNumber),
       type: VirtualDomElements.Span,
     })),
     text(isMergeConflictActions || isLightBulb ? '' : isBreakpoint ? '●' : showLineNumber ? lineNumber : ''),

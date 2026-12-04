@@ -16,10 +16,10 @@ export interface EmbeddedEditor {
 const reservedIds = new Set<number>()
 
 /**
- * Creates an editor owned by the caller, without starting a worker or installing
- * message listeners. The host initializes the shared rpc-registry connections.
- * Commands use document coordinates; the host owns display coordinate mapping.
- */
+Creates an editor owned by the caller, without starting a worker or installing
+message listeners. The host initializes the shared rpc-registry connections.
+Commands use document coordinates; the host owns display coordinate mapping.
+*/
 export const createEmbeddedEditor = async (options: StandaloneEditorOptions): Promise<EmbeddedEditor> => {
   const { id } = options
   if (reservedIds.has(id) || EditorStates.get(id)) {

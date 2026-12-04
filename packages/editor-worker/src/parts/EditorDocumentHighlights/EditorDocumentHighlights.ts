@@ -92,10 +92,12 @@ const request = async (uid: number): Promise<void> => {
 
 export const cancel = (uid: number): void => {
   const timeout = timeouts.get(uid)
-  if (timeout !== undefined) {
-    clearTimeout(timeout)
-    timeouts.delete(uid)
+  if (timeout === undefined) {
+    return
   }
+
+  clearTimeout(timeout)
+  timeouts.delete(uid)
 }
 
 export const scheduleIfChanged = (oldState: EditorState, newState: EditorState): void => {

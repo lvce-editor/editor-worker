@@ -86,5 +86,5 @@ export const insertLineBreak = async (editor: any) => {
   const { lines, selections } = editor
   const languageConfiguration = await Languages.getLanguageConfiguration(editor)
   const { changes, selectionChanges } = getChanges(lines, selections, languageConfiguration, getIndentString(editor))
-  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, selectionChanges)
+  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, { selectionChanges })
 }

@@ -27,26 +27,24 @@ const renderLines = {
     const { diagnostics, differences, endOfLineDecorations, textInfos } = newState
     newState.differences = differences
     const { highlightedLine, visibleLineIndices, visibleViewLineIndices } = newState
-    const dom = GetEditorRowsVirtualDom.getEditorRowsVirtualDom(
-      textInfos,
-      differences,
-      true,
-      highlightedLine,
-      visibleLineIndices,
+    const dom = GetEditorRowsVirtualDom.getEditorRowsVirtualDom(textInfos, differences, {
+      charWidth: newState.charWidth,
+      codeLensRows: newState.codeLensRows,
+      deltaX: newState.deltaX,
+      diagnostics: diagnostics || [],
       endOfLineDecorations,
+      highlightedLine,
+      horizontalVirtualizationThreshold: newState.horizontalVirtualizationThreshold,
+      horizontalVisibleRanges: newState.horizontalVisibleRanges,
+      lineNumbers: true,
+      lines: newState.lines,
+      problemsHighlightedRow: newState.problemsHighlightedRow,
+      rtl: newState.rtl,
+      tabSize: newState.tabSize,
+      visibleLineIndices,
       visibleViewLineIndices,
-      newState.problemsHighlightedRow,
-      diagnostics || [],
-      newState.deltaX,
-      newState.width,
-      newState.charWidth,
-      newState.tabSize,
-      newState.lines,
-      newState.horizontalVirtualizationThreshold,
-      newState.horizontalVisibleRanges,
-      newState.rtl,
-      newState.codeLensRows,
-    )
+      width: newState.width,
+    })
     return [/* method */ 'setText', dom]
   },
   isEqual: (oldState: EditorState, newState: EditorState) =>
@@ -147,7 +145,7 @@ const renderGutterInfo = {
       visibleLineIndices,
       visibleViewLineIndices = [],
     } = newState
-    if (!lineNumbers && breakPoints.length === 0 && lightBulbRowIndex === -1 && gutterDecorations.length === 0) {
+    if (!lineNumbers && lightBulbRowIndex === -1 && breakPoints.length === 0 && gutterDecorations.length === 0) {
       return ['renderGutter', []]
     }
     const gutterLineIndices = visibleViewLineIndices.length > 0 ? visibleViewLineIndices : visibleLineIndices

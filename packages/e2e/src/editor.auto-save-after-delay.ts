@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.editor-auto-save-after-delay'
+export const name = 'editor.auto-save-after-delay'
 
 const waitForAutoSave = async (): Promise<void> => {
   await new Promise((resolve) => setTimeout(resolve, 1200))
@@ -11,7 +11,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, 
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/auto-save-after-delay.txt`
   await FileSystem.writeFile(filePath, 'abc')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(filePath)
   await Editor.setCursor(0, 3)
 

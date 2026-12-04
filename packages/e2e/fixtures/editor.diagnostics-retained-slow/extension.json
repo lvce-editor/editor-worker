@@ -8,11 +8,15 @@
       "languageId": "retained-diagnostics"
     }
   ],
-  "activation": ["onDiagnostic:retained-diagnostics", "onCommand:retainedDiagnostics.pendingCount", "onCommand:retainedDiagnostics.resolveSlow"],
+  "activation": [
+    "onDiagnostic:retained-diagnostics",
+    "onCommand:retainedDiagnostics.waitForPendingRequest",
+    "onCommand:retainedDiagnostics.resolveSlow"
+  ],
   "commands": [
     {
-      "id": "retainedDiagnostics.pendingCount",
-      "label": "Get Pending Diagnostics Count"
+      "id": "retainedDiagnostics.waitForPendingRequest",
+      "label": "Wait for Pending Diagnostics"
     },
     {
       "id": "retainedDiagnostics.resolveSlow",

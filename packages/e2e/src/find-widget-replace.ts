@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, FindWidget, Main
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, `a`)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   // Start a fresh find session; opening a file can restore its find widget.
   await Command.execute('Editor.closeFind')

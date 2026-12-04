@@ -58,7 +58,7 @@ jobs:
         with:
           name: direct-editor-events-${{ matrix.os }}
           path: .tmp/direct-editor-events
-          if-no-files-found: warn
+          if-no-files-found: error
       - name: Run owned integration tests
         shell: bash
         working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests

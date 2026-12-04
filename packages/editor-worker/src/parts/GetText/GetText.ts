@@ -4,7 +4,6 @@ import * as GetEditor from '../GetEditor/GetEditor.ts'
 
 export const getText = (editorUid: number) => {
   Assert.number(editorUid)
-  const editor = GetEditor.getEditor(editorUid)
-  const { lines } = editor
+  const { lines } = GetEditor.getEditor(editorUid)
   return lines.join(Character.NewLine)
 }

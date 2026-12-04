@@ -1,7 +1,7 @@
 import { activate as activateExtensionApi, registerCommand, registerDiagnosticProvider } from '@lvce-editor/api'
 
 const pendingRequests = []
-let resolvedCount = 0
+const waitingForRequest = []
 
 const diagnosticProvider = {
   id: 'diagnostics-scroll-race',
@@ -9,6 +9,9 @@ const diagnosticProvider = {
   provideDiagnostics() {
     const result = Promise.withResolvers()
     pendingRequests.push(result)
+    for (const resolve of waitingForRequest.splice(0)) {
+      resolve()
+    }
     return result.promise
   },
 }
@@ -21,21 +24,19 @@ const resolvePending = (diagnostics) => {
   for (const request of requests) {
     request.resolve(diagnostics)
   }
-  resolvedCount += requests.length
 }
 
 await activateExtensionApi()
 registerDiagnosticProvider(diagnosticProvider)
 registerCommand({
-  id: 'diagnosticsScroll.pendingCount',
-  execute() {
-    return pendingRequests.length
-  },
-})
-registerCommand({
-  id: 'diagnosticsScroll.resolvedCount',
-  execute() {
-    return resolvedCount
+  id: 'diagnosticsScroll.waitForPendingRequest',
+  async execute() {
+    if (pendingRequests.length > 0) {
+      return
+    }
+    const { promise, resolve } = Promise.withResolvers()
+    waitingForRequest.push(resolve)
+    await promise
   },
 })
 registerCommand({

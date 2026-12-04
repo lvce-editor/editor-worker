@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, ContextMenu, expect, FileSystem, Loc
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.css`, ':root { --color: red; }\nh1 { color: var(--color); }')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.css`)
 
   // act

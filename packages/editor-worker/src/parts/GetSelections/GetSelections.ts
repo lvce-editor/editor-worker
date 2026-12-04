@@ -1,7 +1,6 @@
 import * as GetEditor from '../GetEditor/GetEditor.ts'
 
 export const getSelections = (editorUid: number) => {
-  const editor = GetEditor.getEditor(editorUid)
-  const { selections } = editor
+  const { selections } = GetEditor.getEditor(editorUid)
   return selections
 }

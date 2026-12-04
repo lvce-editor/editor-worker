@@ -10,7 +10,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   const secondFile = `${tmpDir}/second.xyz`
   await FileSystem.writeFile(firstFile, 'content 1')
   await FileSystem.writeFile(secondFile, 'content 2')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(firstFile)
   await Editor.setCursor(0, 0)
 

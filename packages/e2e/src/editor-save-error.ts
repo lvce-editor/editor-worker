@@ -1,7 +1,8 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.main-area-open-file-error'
+export const name = 'editor-save-error'
 
+// Requires the integrated editor and extension host to load the provider fixture.
 export const skip = 1
 
 export const test: Test = async ({ Editor, expect, Extension, Locator, Main, Workspace }) => {
@@ -9,7 +10,7 @@ export const test: Test = async ({ Editor, expect, Extension, Locator, Main, Wor
   const extensionUri = import.meta.resolve('../fixtures/write-file-error')
   await Extension.addWebExtension(extensionUri)
   const prefix = 'extension-host://xyz://'
-  await Workspace.setPath(prefix)
+  await Workspace.setUri(prefix)
   const errorFile = `${prefix}/test.txt`
   await Main.openUri(errorFile)
   const tab = Locator('.MainTab[title$="test.txt"]')

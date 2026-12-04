@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace 
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/text-drag-backward.txt`
   await FileSystem.writeFile(filePath, 'alpha beta gamma')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(filePath)
   await Editor.setSelections(new Uint32Array([0, 6, 0, 10]))
 

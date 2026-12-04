@@ -11,7 +11,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, FindWidget, Main
 CONTENT 2
 content 3`,
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setSelections(new Uint32Array([0, 0, 0, 7]))
   await Editor.openFind()

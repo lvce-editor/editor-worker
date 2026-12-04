@@ -9,7 +9,7 @@ export const test: Test = async ({ Command, Editor, Extension, FileSystem, Main,
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/main.rename-test`
   await FileSystem.writeFile(uri, 'const alpha = 1\n')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Editor.setCursor(0, 8)
 

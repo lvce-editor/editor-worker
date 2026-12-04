@@ -14,17 +14,18 @@ export const refreshGutterDecorations = async (editor: EditorState): Promise<Edi
 export const refreshGutterDecorationsAll = async (): Promise<void> => {
   for (const key of EditorStates.getKeys()) {
     const editor = EditorStates.get(Number(key))?.newState
-    if (editor) {
-      const refreshedEditor = await refreshGutterDecorations(editor)
-      const latest = EditorStates.get(editor.id)
-      if (!latest) {
-        continue
-      }
-      EditorStates.set(editor.id, latest.oldState, {
-        ...latest.newState,
-        gutterDecorations: refreshedEditor.gutterDecorations,
-      })
-      await RendererWorker.invoke('Editor.renderPending', editor.id)
+    if (!editor) {
+      continue
     }
+    const refreshedEditor = await refreshGutterDecorations(editor)
+    const latest = EditorStates.get(editor.id)
+    if (!latest) {
+      continue
+    }
+    EditorStates.set(editor.id, latest.oldState, {
+      ...latest.newState,
+      gutterDecorations: refreshedEditor.gutterDecorations,
+    })
+    await RendererWorker.invoke('Editor.renderPending', editor.id)
   }
 }

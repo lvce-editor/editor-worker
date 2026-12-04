@@ -16,7 +16,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
 </html>`
 
   await FileSystem.writeFile(htmlPath, htmlContent)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Main.openUri(htmlPath)
@@ -24,5 +24,6 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
   // assert
   const keywordToken = Locator('.Token.Keyword')
   await expect(keywordToken).toHaveCount(1)
-  await expect(keywordToken.first()).toContainText('const')
+  const firstKeywordToken = keywordToken.nth(0)
+  await expect(firstKeywordToken).toContainText('const')
 }

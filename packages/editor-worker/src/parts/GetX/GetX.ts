@@ -45,7 +45,7 @@ export const getX = async (
   const tabCount = GetTabCount.getTabCount(line.slice(0, column))
   const partialText = normalizedLine.slice(0, column + tabCount * (tabSize - 1))
   const textWidth =
-    column === line.length && measuredLineWidth !== undefined
+    measuredLineWidth !== undefined && column === line.length
       ? measuredLineWidth
       : await MeasureTextWidth.measureTextWidth(partialText, fontWeight, fontSize, fontFamily, letterSpacing, isMonospaceFont, averageCharWidth)
   return Math.min(width, textWidth - halfCursorWidth + difference)

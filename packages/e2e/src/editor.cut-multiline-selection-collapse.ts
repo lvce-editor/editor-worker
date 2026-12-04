@@ -6,7 +6,7 @@ export const test: Test = async ({ ClipBoard, Command, Editor, FileSystem, Main,
   await ClipBoard.enableMemoryClipBoard()
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, 'alpha\nbeta\ngamma')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setSelections(new Uint32Array([0, 2, 1, 2]))
 

@@ -9,10 +9,10 @@ interface ListenerRegistry {
 const state: ListenerRegistry = Object.create(null)
 
 /**
- * Register a listener for a specific event type
- * @param listenerType - The type of event to listen for
- * @param rpcId - The RPC ID of the listener
- */
+Register a listener for a specific event type
+@param listenerType - The type of event to listen for
+@param rpcId - The RPC ID of the listener
+*/
 export const registerListener = (listenerType: number, rpcId: number): void => {
   Assert.number(listenerType)
   Assert.number(rpcId)
@@ -28,10 +28,10 @@ export const registerListener = (listenerType: number, rpcId: number): void => {
 }
 
 /**
- * Unregister a listener for a specific event type
- * @param listenerType - The type of event to listen for
- * @param rpcId - The RPC ID of the listener
- */
+Unregister a listener for a specific event type
+@param listenerType - The type of event to listen for
+@param rpcId - The RPC ID of the listener
+*/
 export const unregisterListener = (listenerType: number, rpcId: number): void => {
   Assert.number(listenerType)
   Assert.number(rpcId)
@@ -39,28 +39,29 @@ export const unregisterListener = (listenerType: number, rpcId: number): void =>
   if (listenerType === ListenerType.EditorSelection) {
     EditorStatusDelivery.dispose(rpcId)
   }
-  if (Object.hasOwn(state, listenerType)) {
-    const index = state[listenerType].indexOf(rpcId)
-    if (index !== -1) {
-      state[listenerType].splice(index, 1)
-    }
+  if (!Object.hasOwn(state, listenerType)) {
+    return
+  }
+  const index = state[listenerType].indexOf(rpcId)
+  if (index !== -1) {
+    state[listenerType].splice(index, 1)
   }
 }
 
 /**
- * Get all registered listeners for a specific event type
- * @param listenerType - The type of event
- * @returns Array of RPC IDs
- */
+Get all registered listeners for a specific event type
+@param listenerType - The type of event
+@returns Array of RPC IDs
+*/
 export const getListeners = (listenerType: number): readonly number[] => {
   Assert.number(listenerType)
   return state[listenerType] || []
 }
 
 /**
- * Clear all listeners for a specific event type
- * @param listenerType - The type of event
- */
+Clear all listeners for a specific event type
+@param listenerType - The type of event
+*/
 export const clearListeners = (listenerType: number): void => {
   Assert.number(listenerType)
   if (listenerType === ListenerType.EditorSelection) {
@@ -70,8 +71,8 @@ export const clearListeners = (listenerType: number): void => {
 }
 
 /**
- * Clear all listeners
- */
+Clear all listeners
+*/
 export const clearAll = (): void => {
   EditorStatusDelivery.clear()
   for (const key of Object.keys(state)) {

@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const uri = `${tmpDir}/plain.txt`
   const lines = Array.from({ length: 200 }, (_, index) => `plain line ${index}`)
   await FileSystem.writeFile(uri, lines.join('\n'))
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Editor.setCursor(150, lines[150].length)
   await Editor.type('é🙂')

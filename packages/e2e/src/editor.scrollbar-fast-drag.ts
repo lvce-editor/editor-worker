@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const content = Array.from({ length: 500 }, (_, index) => `line ${String(index).padStart(3, '0')} ${'x'.repeat(80)}`).join('\n')
 
   await FileSystem.writeFile(filePath, content)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.closeAllEditors()
   await Main.openUri(filePath)
 

@@ -6,10 +6,7 @@ import { isDefaultPlainText } from '../IsDefaultPlainText/IsDefaultPlainText.ts'
 import * as SyntaxHighlightingWorker from '../SyntaxHighlightingWorker/SyntaxHighlightingWorker.ts'
 
 export const getIncrementalEdits = async (oldState: EditorState, newState: EditorState) => {
-  if (newState.lifecycle?.disposed || !newState.undoStack) {
-    return emptyIncrementalEdits
-  }
-  if (oldState.undoStack === newState.undoStack) {
+  if (newState.lifecycle?.disposed || !newState.undoStack || oldState.undoStack === newState.undoStack) {
     return emptyIncrementalEdits
   }
   const lastChanges = newState.undoStack.at(-1)

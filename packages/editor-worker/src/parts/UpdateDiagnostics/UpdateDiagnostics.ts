@@ -297,18 +297,20 @@ export const updateDiagnostics = async (editor: any, timeoutMs = 0): Promise<any
     if (finished) {
       return
     }
-    if (Array.isArray(response) && providerCount === -1) {
-      if (strict) {
-        throw new Error('Diagnostic provider does not support completion and error reporting')
-      }
-      providers.set('legacy', {
-        diagnostics: response,
-        providerIndex: 0,
-      })
-      await commitDiagnostics(editor, generation, response, () => saveProviderResults(editor, providers))
-      port1.close()
-      completed.resolve()
+    if (!(providerCount === -1 && Array.isArray(response))) {
+      return
     }
+
+    if (strict) {
+      throw new Error('Diagnostic provider does not support completion and error reporting')
+    }
+    providers.set('legacy', {
+      diagnostics: response,
+      providerIndex: 0,
+    })
+    await commitDiagnostics(editor, generation, response, () => saveProviderResults(editor, providers))
+    port1.close()
+    completed.resolve()
   }
   try {
     await Promise.all([request(), completed.promise])

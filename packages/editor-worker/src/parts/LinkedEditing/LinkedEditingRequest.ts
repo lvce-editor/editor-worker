@@ -86,9 +86,9 @@ const schedule = (uid: number): void => {
 }
 
 /**
- * Fetches linked editing ranges (debounced) after the cursor or the document changed,
- * unless the cursor is still inside the current linked ranges.
- */
+Fetches linked editing ranges (debounced) after the cursor or the document changed,
+unless the cursor is still inside the current linked ranges.
+*/
 export const requestIfChanged = (oldState: EditorState, newState: EditorState): void => {
   if (
     newState.linkedEditingEnabled !== true ||

@@ -11,10 +11,12 @@ export const cutLine = async (editor: any) => {
   const rows: number[] = []
   for (let i = 0; i < selections.length; i += 4) {
     const [startRowIndex] = GetSelectionPairs.getSelectionPairs(selections, i)
-    if (!seenRows.has(startRowIndex)) {
-      seenRows.add(startRowIndex)
-      rows.push(startRowIndex)
+    if (seenRows.has(startRowIndex)) {
+      continue
     }
+
+    seenRows.add(startRowIndex)
+    rows.push(startRowIndex)
   }
   rows.sort((a, b) => a - b)
   const ranges: number[][] = []
@@ -34,7 +36,7 @@ export const cutLine = async (editor: any) => {
     }
     const previous = ranges.at(-1)
     if (previous && (range[0] < previous[2] || (range[0] === previous[2] && range[1] <= previous[3]))) {
-      if (row === lines.length - 1 && line === '' && previous[0] > 0 && lines[previous[0]] === '') {
+      if (line === '' && row === lines.length - 1 && previous[0] > 0 && lines[previous[0]] === '') {
         previous[0]--
         previous[1] = lines[previous[0]].length
       }
@@ -71,5 +73,5 @@ export const cutLine = async (editor: any) => {
     selectionChanges[i * 4 + 2] = cursorRow
   }
   await Clipboard.writeText(JoinLines.joinLines(cutLines))
-  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, selectionChanges)
+  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, { selectionChanges })
 }

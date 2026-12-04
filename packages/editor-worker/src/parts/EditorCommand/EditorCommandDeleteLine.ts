@@ -13,7 +13,7 @@ const getDeleteLineOperations = (selections: Uint32Array): DeleteLineOperation[]
   const operations: DeleteLineOperation[] = []
   for (let i = 0; i < selections.length; i += 4) {
     const [startRowIndex, , selectionEndRowIndex, endColumnIndex] = GetSelectionPairs.getSelectionPairs(selections, i)
-    const endRowIndex = startRowIndex < selectionEndRowIndex && endColumnIndex === 0 ? selectionEndRowIndex - 1 : selectionEndRowIndex
+    const endRowIndex = endColumnIndex === 0 && startRowIndex < selectionEndRowIndex ? selectionEndRowIndex - 1 : selectionEndRowIndex
     operations.push({
       endRowIndex,
       positionColumnIndex: selections[i + 3],
@@ -85,5 +85,5 @@ export const deleteLine = async (editor: any) => {
     selectionChanges[offset + 3] = cursorColumnIndex
     linesDeleted += operation.endRowIndex - operation.startRowIndex + 1
   }
-  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, selectionChanges)
+  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, { selectionChanges })
 }

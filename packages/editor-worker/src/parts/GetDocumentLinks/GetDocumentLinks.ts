@@ -19,8 +19,8 @@ const isValidLink = (link: any, textLength: number): link is ProviderDocumentLin
   link.target.length > 0
 
 /**
- * Converts provider offsets (end exclusive) into row/column ranges in one pass over the lines.
- */
+Converts provider offsets (end exclusive) into row/column ranges in one pass over the lines.
+*/
 export const toDocumentLinks = (lines: readonly string[], result: unknown): readonly DocumentLink[] => {
   if (!Array.isArray(result) || result.length === 0) {
     return []

@@ -37,10 +37,10 @@ const flush = async (delivery: Delivery): Promise<void> => {
     }
     let update: Partial<EditorStatus> | undefined = status
     if (delivery.hasBaseline) {
-      if (!delivery.baseline && !status) {
+      if (!status && !delivery.baseline) {
         continue
       }
-      if (delivery.baseline && status) {
+      if (status && delivery.baseline) {
         const delta = getDelta(delivery.baseline, status)
         if (Object.keys(delta).length === 0) {
           continue
@@ -81,10 +81,12 @@ const start = (delivery: Delivery): Promise<void> => {
 
 export const dispose = (rpcId: number): void => {
   const delivery = deliveries.get(rpcId)
-  if (delivery) {
-    delivery.disposed = true
-    deliveries.delete(rpcId)
+  if (!delivery) {
+    return
   }
+
+  delivery.disposed = true
+  deliveries.delete(rpcId)
 }
 
 export const clear = (): void => {

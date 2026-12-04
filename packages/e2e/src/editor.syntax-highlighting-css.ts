@@ -11,7 +11,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
 }`
 
   await FileSystem.writeFile(cssPath, cssContent)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Main.openUri(cssPath)

@@ -49,8 +49,8 @@ const applyAutoClosingRangesEdit = (editor: any, changes: any[]) => {
     if (
       (changeEndRowIndex === autoEndRowIndex && changeEndColumnIndex === autoEndColumnIndex) ||
       (changeStartRowIndex === autoStartRowIndex &&
-        changeStartColumnIndex >= autoStartColumnIndex &&
         changeEndRowIndex === autoEndRowIndex &&
+        changeStartColumnIndex >= autoStartColumnIndex &&
         changeEndColumnIndex <= autoEndColumnIndex)
     ) {
       const delta = change.inserted[0].length - change.deleted[0].length
@@ -91,17 +91,19 @@ const updateLines = (editor: any, lines: readonly string[]) => {
 }
 
 /**
- * TODO make this synchronous maybe?
- * @param {any} editor
- * @param {any[]} changes
- * @param {Uint32Array|undefined} selectionChanges
- * @returns
- */
+TODO make this synchronous maybe?
+@param {any} editor
+@param {any[]} changes
+@param {Uint32Array|undefined} selectionChanges
+@returns
+*/
 export const scheduleDocumentAndCursorsSelections = async (
   editor: any,
   changes: any,
-  selectionChanges: any = undefined,
-  options: { notifyModifiedStatusChange?: boolean } = {},
+  {
+    options = {},
+    selectionChanges = undefined,
+  }: { readonly selectionChanges?: any; readonly options?: { notifyModifiedStatusChange?: boolean } } = {},
 ) => {
   Assert.object(editor)
   Assert.array(changes)
@@ -148,7 +150,7 @@ export const scheduleDocumentAndCursorsSelections = async (
   const previousGroup = editor.undoStack.at(-1)
   const previous = previousGroup?.[0]
   const mergedLinkedGroup =
-    linkedEdit && editor.canCoalesceTyping && canCoalesceTyping ? LinkedEditing.mergeTypingGroups(previousGroup, changes) : undefined
+    linkedEdit && canCoalesceTyping && editor.canCoalesceTyping ? LinkedEditing.mergeTypingGroups(previousGroup, changes) : undefined
   if (mergedLinkedGroup) {
     Object.defineProperty(mergedLinkedGroup, 'selectionHistory', {
       configurable: true,

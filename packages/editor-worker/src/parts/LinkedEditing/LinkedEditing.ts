@@ -9,7 +9,9 @@ export interface LinkedEditingRange {
 }
 
 export interface LinkedEditingState {
-  /** The ranges are only valid for exactly these lines. */
+  /**
+  The ranges are only valid for exactly these lines.
+  */
   readonly lines: readonly string[]
   readonly ranges: readonly LinkedEditingRange[]
   readonly wordPattern: RegExp
@@ -56,9 +58,9 @@ const matchesWordPattern = (value: string, wordPattern: RegExp): boolean => {
 const compareRanges = (a: LinkedEditingRange, b: LinkedEditingRange): number => a.rowIndex - b.rowIndex || a.startColumnIndex - b.startColumnIndex
 
 /**
- * Converts provider ranges (document offsets) to sorted single line ranges. Returns undefined
- * when the ranges are invalid or don't contain the given offset.
- */
+Converts provider ranges (document offsets) to sorted single line ranges. Returns undefined
+when the ranges are invalid or don't contain the given offset.
+*/
 export const toLinkedEditingRanges = (lines: readonly string[], ranges: unknown, offset: number): readonly LinkedEditingRange[] | undefined => {
   if (!Array.isArray(ranges) || ranges.length === 0 || lines.length === 0) {
     return undefined
@@ -110,15 +112,15 @@ const findRangeIndex = (ranges: readonly LinkedEditingRange[], rowIndex: number,
 
 const getActiveLinkedEditing = (editor: any): LinkedEditingState | undefined => {
   const { lines, linkedEditing, selections } = editor
-  if (!linkedEditing || !editor.linkedEditingEnabled || linkedEditing.lines !== lines || !selections || selections.length !== 4) {
+  if (!selections || !linkedEditing || !editor.linkedEditingEnabled || selections.length !== 4 || linkedEditing.lines !== lines) {
     return undefined
   }
   return linkedEditing
 }
 
 /**
- * Returns the linked ranges when they are still current and the single cursor (or selection) is inside one of them.
- */
+Returns the linked ranges when they are still current and the single cursor (or selection) is inside one of them.
+*/
 export const getActiveRanges = (editor: any): readonly LinkedEditingRange[] | undefined => {
   const linkedEditing = getActiveLinkedEditing(editor)
   if (!linkedEditing) {
@@ -135,9 +137,9 @@ const isTypingChange = (change: any): boolean =>
   change.origin === EditOrigin.EditorType && change.deleted.length === 1 && change.deleted[0] === '' && change.inserted[0].length > 0
 
 /**
- * Applies a single line edit inside one linked range to all other linked ranges.
- * Returns undefined when the edit can't be mirrored, which ends linked editing.
- */
+Applies a single line edit inside one linked range to all other linked ranges.
+Returns undefined when the edit can't be mirrored, which ends linked editing.
+*/
 export const getLinkedEdit = (editor: any, changes: readonly any[], selectionChanges?: Uint32Array): LinkedEdit | undefined => {
   const linkedEditing = getActiveLinkedEditing(editor)
   if (!linkedEditing || changes.length !== 1) {
@@ -211,8 +213,8 @@ export const getLinkedEdit = (editor: any, changes: readonly any[], selectionCha
 }
 
 /**
- * Merges consecutive linked typing edits into one undo step, like single cursor typing.
- */
+Merges consecutive linked typing edits into one undo step, like single cursor typing.
+*/
 export const mergeTypingGroups = (previous: readonly any[] | undefined, changes: readonly any[]): readonly any[] | undefined => {
   if (!previous || previous.length !== changes.length || previous.length < 2) {
     return undefined

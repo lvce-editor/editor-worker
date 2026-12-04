@@ -4,7 +4,7 @@ import * as GetSelectionPairs from '../GetSelectionPairs/GetSelectionPairs.ts'
 
 const getSelectedLineRange = (selections: Uint32Array, primarySelectionIndex: number) => {
   const [startRowIndex, , selectionEndRowIndex, endColumnIndex] = GetSelectionPairs.getSelectionPairs(selections, primarySelectionIndex)
-  const endRowIndex = startRowIndex < selectionEndRowIndex && endColumnIndex === 0 ? selectionEndRowIndex - 1 : selectionEndRowIndex
+  const endRowIndex = endColumnIndex === 0 && startRowIndex < selectionEndRowIndex ? selectionEndRowIndex - 1 : selectionEndRowIndex
   return {
     endRowIndex,
     startRowIndex,
@@ -37,7 +37,7 @@ export const moveLines = (editor: any, direction: number) => {
   const { lines, primarySelectionIndex = 0, selections } = editor
   const { endRowIndex, startRowIndex } = getSelectedLineRange(selections, primarySelectionIndex)
   const lastRowIndex = lines.length - 1
-  if ((direction < 0 && startRowIndex === 0) || (direction > 0 && endRowIndex === lastRowIndex)) {
+  if ((startRowIndex === 0 && direction < 0) || (endRowIndex === lastRowIndex && direction > 0)) {
     return editor
   }
   const editStartRowIndex = direction < 0 ? startRowIndex - 1 : startRowIndex
@@ -60,5 +60,5 @@ export const moveLines = (editor: any, direction: number) => {
     },
   ]
   const selectionChanges = getSelectionChanges(lines, selections, primarySelectionIndex, direction)
-  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, selectionChanges)
+  return Editor.scheduleDocumentAndCursorsSelections(editor, changes, { selectionChanges })
 }

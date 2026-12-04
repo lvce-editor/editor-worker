@@ -11,14 +11,14 @@ import * as EditorPosition from './EditorCommandPosition.ts'
 const defaultMessageDelay = 3000
 
 /**
- *
- * @param {any} editor
- * @param {number} rowIndex
- * @param {number} columnIndex
- * @param {string} message
- * @param {boolean} isError
- * @returns
- */
+
+@param {any} editor
+@param {number} rowIndex
+@param {number} columnIndex
+@param {string} message
+@param {boolean} isError
+@returns
+*/
 // @ts-ignore
 export const editorShowMessage = async (editor, rowIndex, columnIndex, message, _isError) => {
   Assert.object(editor)
@@ -64,13 +64,13 @@ export const editorShowMessage = async (editor, rowIndex, columnIndex, message, 
 }
 
 /**
- *
- * @param {any} editor
- * @param {number} rowIndex
- * @param {number} columnIndex
- * @param {string} message
- * @returns
- */
+
+@param {any} editor
+@param {number} rowIndex
+@param {number} columnIndex
+@param {string} message
+@returns
+*/
 // @ts-ignore
 export const showErrorMessage = async (editor, rowIndex, columnIndex, message) => {
   return await editorShowMessage(editor, rowIndex, columnIndex, message, true)
