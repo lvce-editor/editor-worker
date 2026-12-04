@@ -7,6 +7,7 @@ export const isEqual = (oldState: EditorState, newState: EditorState): boolean =
     oldState.breadcrumbsEnabled === newState.breadcrumbsEnabled &&
     oldState.breakPoints === newState.breakPoints &&
     oldState.bracketMatchInfos === newState.bracketMatchInfos &&
+    oldState.documentHighlightInfos === newState.documentHighlightInfos &&
     oldState.cursorInfos === newState.cursorInfos &&
     oldState.diagnostics === newState.diagnostics &&
     oldState.documentSymbols === newState.documentSymbols &&

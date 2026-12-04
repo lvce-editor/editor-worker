@@ -228,7 +228,7 @@ const scanLine = (line: string, row: number, stack: number[], ranges: FoldingRan
   state.escaped = false
 }
 
-export const findRange = (lines: readonly string[], rowIndex: number): FoldingRange | undefined => {
+export const findRanges = (lines: readonly string[]): readonly FoldingRange[] => {
   const stack: number[] = []
   const ranges: FoldingRange[] = []
   const state: ScannerState = {
@@ -239,5 +239,33 @@ export const findRange = (lines: readonly string[], rowIndex: number): FoldingRa
   for (let row = 0; row < lines.length; row++) {
     scanLine(lines[row], row, stack, ranges, state)
   }
-  return ranges.filter((range) => range.start <= rowIndex && rowIndex <= range.end).toSorted((a, b) => a.end - a.start - (b.end - b.start))[0]
+  return ranges
+}
+
+export const findInnermostRange = (ranges: readonly FoldingRange[], rowIndex: number): FoldingRange | undefined => {
+  let best: FoldingRange | undefined
+  for (const range of ranges) {
+    if (range.start <= rowIndex && rowIndex <= range.end && (!best || range.end - range.start < best.end - best.start)) {
+      best = range
+    }
+  }
+  return best
+}
+
+export const findRange = (lines: readonly string[], rowIndex: number): FoldingRange | undefined => {
+  return findInnermostRange(findRanges(lines), rowIndex)
+}
+
+// Nested folds are not supported by the layout, so folding everything keeps only the outermost ranges.
+export const getOutermostRanges = (ranges: readonly FoldingRange[]): readonly FoldingRange[] => {
+  const result: FoldingRange[] = []
+  let coveredUntil = -1
+  for (const range of getSortedRanges(ranges)) {
+    if (range.start <= coveredUntil) {
+      continue
+    }
+    result.push(range)
+    coveredUntil = range.end
+  }
+  return result
 }

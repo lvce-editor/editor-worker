@@ -1,0 +1,14 @@
+{
+  "id": "test.editor-fold-provider",
+  "name": "Fold Provider",
+  "description": "Test folding range provider",
+  "activation": ["onLanguage:foldtest"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "languages": [
+    {
+      "id": "foldtest",
+      "extensions": [".foldtest"]
+    }
+  ]
+}

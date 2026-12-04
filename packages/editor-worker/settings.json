@@ -168,6 +168,14 @@
   },
   {
     "category": "text-editor",
+    "description": "Controls whether editing a symbol, such as an HTML tag name, also edits its linked symbols, such as the matching closing tag",
+    "heading": "Linked Editing",
+    "id": "editor.linkedEditing",
+    "type": "boolean",
+    "value": true
+  },
+  {
+    "category": "text-editor",
     "description": "Controls whether actions for accepting merge conflict changes are shown in the editor",
     "heading": "Merge Conflict Actions",
     "id": "editor.mergeConflictActions",
@@ -542,11 +550,11 @@
   },
   {
     "category": "text-editor",
-    "description": "Controls whether the editor should highlight similar matches to the selection",
+    "description": "Controls whether the editor should highlight occurrences of the symbol at the cursor, such as matching HTML tags, using document highlights from extensions",
     "heading": "Occurrences Highlight",
     "id": "editor.occurrencesHighlight",
     "type": "boolean",
-    "value": "true"
+    "value": true
   },
   {
     "category": "text-editor",

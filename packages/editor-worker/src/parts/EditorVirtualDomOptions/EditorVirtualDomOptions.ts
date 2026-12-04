@@ -1,3 +1,4 @@
+import type { DocumentHighlightInfo } from '../DocumentHighlight/DocumentHighlight.ts'
 import type { DocumentSymbol } from '../DocumentSymbol/DocumentSymbol.ts'
 import type { CodeLensRows } from '../EditorCodeLens/EditorCodeLens.ts'
 import type { EditorGutterDecoration } from '../EditorGutterDecoration/EditorGutterDecoration.ts'
@@ -14,6 +15,7 @@ export interface EditorVirtualDomOptions {
   readonly deltaY?: number
   readonly diagnostics?: readonly any[]
   readonly differences: readonly number[]
+  readonly documentHighlightInfos?: readonly DocumentHighlightInfo[]
   readonly documentSymbols?: readonly DocumentSymbol[]
   readonly endOfLineDecorations?: readonly { readonly rowIndex: number; readonly text: string }[]
   readonly finalDeltaY?: number
