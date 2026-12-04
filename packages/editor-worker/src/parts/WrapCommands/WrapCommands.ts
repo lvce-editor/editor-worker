@@ -11,6 +11,7 @@ import { isUntitledFile } from '../EditorCommand/EditorCommandSave/isUntitledFil
 import * as EditorCommandQueue from '../EditorCommandQueue/EditorCommandQueue.ts'
 import { editorDiagnosticEffect } from '../EditorDiagnosticEffect/EditorDiagnosticEffect.ts'
 import * as EditorDocumentHighlights from '../EditorDocumentHighlights/EditorDocumentHighlights.ts'
+import * as EditorDocumentLinks from '../EditorDocumentLinks/EditorDocumentLinks.ts'
 import * as Editors from '../EditorStates/EditorStates.ts'
 import { emptyIncrementalEdits } from '../EmptyIncrementalEdits/EmptyIncrementalEdits.ts'
 import * as LinkedEditingRequest from '../LinkedEditing/LinkedEditingRequest.ts'
@@ -163,6 +164,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
         void editorDiagnosticEffect.apply(newEditorWithDerivedState)
       }
       EditorCodeLens.requestIfChanged(state, newEditorWithDerivedState)
+      EditorDocumentLinks.requestIfChanged(state, newEditorWithDerivedState)
       EditorDocumentHighlights.scheduleIfChanged(state, newEditorWithDerivedState)
       LinkedEditingRequest.requestIfChanged(state, newEditorWithDerivedState)
       const finalEditor = newEditorWithDerivedState
@@ -204,6 +206,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
               ...editor,
               decorations: finalEditor.decorations,
               diagnostics: finalEditor.diagnostics,
+              documentLinks: finalEditor.documentLinks ?? [],
               endOfLine: finalEditor.endOfLine,
               incrementalEdits: emptyIncrementalEdits,
               insertSpaces: finalEditor.insertSpaces,
@@ -222,6 +225,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
           }
           Editors.set(otherUid, latest.oldState, synchronizedEditor)
           EditorCodeLens.requestIfChanged(editor, synchronizedEditor)
+          EditorDocumentLinks.requestIfChanged(editor, synchronizedEditor)
           if (deferGutterDecorations) {
             ScheduleGutterDecorations.schedule(synchronizedEditor)
           }

@@ -346,9 +346,11 @@ export const loadContent = async (state: EditorState, savedState: unknown, large
       : newEditor3
 
   // Detect links and initialize decorations
-  const linkDecorations = LinkDetection.detectAllLinksAsDecorations(newEditor3WithScroll)
+  // Provider links of previously loaded content are stale; they are requested again after loading.
+  const editorWithoutDocumentLinks = newEditor3WithScroll.documentLinks ? { ...newEditor3WithScroll, documentLinks: [] } : newEditor3WithScroll
+  const linkDecorations = LinkDetection.detectAllLinksAsDecorations(editorWithoutDocumentLinks)
   const newEditor3WithLinks = {
-    ...newEditor3WithScroll,
+    ...editorWithoutDocumentLinks,
     decorations: linkDecorations,
   }
 

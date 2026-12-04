@@ -1,6 +1,7 @@
 import * as EditorGoToDefinition from '../EditorCommand/EditorCommandGoToDefinition.ts'
 import * as LinkDetection from '../LinkDetection/LinkDetection.ts'
 import * as TextDocument from '../TextDocument/TextDocument.ts'
+import { openDocumentLink } from './OpenDocumentLink.ts'
 import { openExternal } from './OpenExternal.ts'
 
 // TODO first change cursor position, then run go to definition
@@ -11,6 +12,11 @@ export const handleSingleClickWithAlt = async (editor: any, position: any) => {
 
   // Check if the click is on a link
   const offset = TextDocument.offsetAt(editor, rowIndex, columnIndex)
+  const documentLink = LinkDetection.getDocumentLinkAtOffset(editor, offset)
+  if (documentLink) {
+    await openDocumentLink(documentLink, platform)
+    return editor
+  }
   const url = LinkDetection.getUrlAtOffset(editor, offset)
 
   if (url) {
