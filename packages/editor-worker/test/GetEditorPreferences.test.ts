@@ -4,6 +4,21 @@ const getPreference = jest.fn<(key: string) => Promise<any>>()
 jest.unstable_mockModule('../src/parts/Preferences/Preferences.ts', () => ({ get: getPreference }))
 const { getEditorPreferences } = await import('../src/parts/GetEditorPreferences/GetEditorPreferences.ts')
 
+test.each([
+  [true, undefined, true],
+  [false, true, false],
+  [undefined, true, true],
+  [undefined, false, false],
+  [undefined, undefined, false],
+])('uses editor.codeLens %s and legacy editor.extensionCodeLens %s to produce %s', async (codeLens, legacyCodeLens, expected) => {
+  const preferences: Record<string, unknown> = {
+    'editor.codeLens': codeLens,
+    'editor.extensionCodeLens': legacyCodeLens,
+  }
+  getPreference.mockImplementation(async (key) => preferences[key])
+  expect((await getEditorPreferences()).codeLensEnabled).toBe(expected)
+})
+
 test('whitespace token combining defaults to enabled and respects explicit preferences', async () => {
   getPreference.mockResolvedValue(undefined)
   expect((await getEditorPreferences()).combineWhitespaceTokens).toBe(true)

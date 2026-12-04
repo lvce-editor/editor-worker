@@ -160,14 +160,6 @@
   },
   {
     "category": "text-editor",
-    "description": "Show information and actions above lines, including dependency version hints from Version Lens",
-    "heading": "Extension Code Lens",
-    "id": "editor.extensionCodeLens",
-    "type": "boolean",
-    "value": false
-  },
-  {
-    "category": "text-editor",
     "description": "Controls whether editing a symbol, such as an HTML tag name, also edits its linked symbols, such as the matching closing tag",
     "heading": "Linked Editing",
     "id": "editor.linkedEditing",
@@ -306,11 +298,11 @@
   },
   {
     "category": "text-editor",
-    "description": "Controls whether the editor shows CodeLens",
+    "description": "Show information and actions above lines, including dependency version hints from Version Lens",
     "heading": "Code Lens",
     "id": "editor.codeLens",
     "type": "boolean",
-    "value": "true"
+    "value": false
   },
   {
     "category": "text-editor",
