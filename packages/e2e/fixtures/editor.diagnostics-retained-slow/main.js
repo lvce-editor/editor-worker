@@ -50,7 +50,8 @@ registerCommand({
         endRowIndex: request.rowIndex,
         message: `Slow ${request.index}`,
         rowIndex: request.rowIndex,
-        type: 'error',
+        // Alternate severities so the test can wait for each result to render.
+        type: request.index % 2 === 0 ? 'warning' : 'error',
       },
     ])
   },
