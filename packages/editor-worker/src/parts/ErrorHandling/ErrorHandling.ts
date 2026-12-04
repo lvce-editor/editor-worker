@@ -1,7 +1,7 @@
 import { ErrorWorker } from '@lvce-editor/rpc-registry'
 
 const logError = async (error: unknown, prefix: string): Promise<void> => {
-  const prettyError = await ErrorWorker.invoke('Errors.prepare', error)
+  const prettyError = await ErrorWorker.prepare(error)
   await ErrorWorker.invoke('Errors.print', prettyError, prefix)
 }
 

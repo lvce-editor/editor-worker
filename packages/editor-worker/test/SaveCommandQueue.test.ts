@@ -17,6 +17,7 @@ const Editors = await import('../src/parts/EditorStates/EditorStates.ts')
 afterEach(() => Editors.dispose(1))
 
 test('untitled save can retarget through the real editor command queue', async () => {
+  jest.useFakeTimers()
   const destination = 'file:///tmp/saved.txt'
   const editor: any = { lines: ['exact content'], modified: true, platform: PlatformType.Web, uid: 1, uri: 'untitled:///1' }
   Editors.set(1, editor, editor)
@@ -33,7 +34,7 @@ test('untitled save can retarget through the real editor command queue', async (
   })
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    const result = await Promise.race([
+    const save = Promise.race([
       (async () => {
         await commandMap['Editor.save'](1)
         return 'saved'
@@ -42,9 +43,11 @@ test('untitled save can retarget through the real editor command queue', async (
         timer = setTimeout(resolve, 500, 'deadlocked')
       }),
     ])
-    expect(result).toBe('saved')
+    await jest.advanceTimersByTimeAsync(500)
+    await expect(save).resolves.toBe('saved')
   } finally {
     clearTimeout(timer)
+    jest.useRealTimers()
   }
   expect(Editors.get(1).newState).toMatchObject({ lines: ['exact content'], modified: false, uri: destination })
   expect(renderer.invocations).toContainEqual(['Main.handleUriChange', 'untitled:///1', destination])

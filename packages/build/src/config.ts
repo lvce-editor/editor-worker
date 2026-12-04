@@ -12,7 +12,8 @@ import { root } from './root.ts'
 // Folding range providers with fold all and unfold all: 1,193,124 -> 1,195,940 bytes (+0.24%).
 // Document highlights: 1,195,940 -> 1,201,524 bytes (+0.47%).
 // Document links: 1,201,524 -> 1,205,440 bytes (+0.33%).
-export const threshold = 1_206_440
+// Typed registry calls: Linux PR CI 1,206,316 -> 1,207,320 bytes (+0.08%).
+export const threshold = 1_207_700
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 

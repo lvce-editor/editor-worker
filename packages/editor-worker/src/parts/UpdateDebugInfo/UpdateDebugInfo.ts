@@ -21,5 +21,5 @@ export const updateDebugInfo = async (debugId: number): Promise<void> => {
   }
   Editors.set(key, oldState, newEditor)
   // @ts-ignore
-  await RendererWorker.invoke('Editor.rerender', key)
+  await RendererWorker.rerenderEditor(key)
 }

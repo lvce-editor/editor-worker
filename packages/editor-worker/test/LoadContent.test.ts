@@ -21,6 +21,7 @@ jest.unstable_mockModule('../src/parts/FileSystemWorker/FileSystemWorker.ts', ()
 jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({
   ErrorWorker: {
     invoke: jest.fn(),
+    prepare: jest.fn(),
   },
   ExtensionHost: {
     invoke: extensionHostInvoke,
@@ -41,8 +42,12 @@ jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({
     set: jest.fn(),
   },
   TextMeasurementWorker: {
-    invoke: jest.fn<(method: string, text: string) => Promise<number>>().mockImplementation(async (_method, text) => text.length * 8),
+    ensureFont: jest.fn(),
     invokeAndTransfer: jest.fn(),
+    measureTextWidth: jest.fn<(text: string) => Promise<number>>().mockImplementation(async (text) => text.length * 8),
+    measureTextWidths: jest
+      .fn<(texts: readonly string[]) => Promise<readonly number[]>>()
+      .mockImplementation(async (texts) => texts.map((text) => text.length * 8)),
     set: jest.fn(),
   },
 }))
@@ -168,7 +173,7 @@ test.each<[string, boolean, boolean]>([
   const editor = await LoadContent.loadContent(createState(), undefined)
 
   expect(editor.isMonospaceFont).toBe(expectedMonospace)
-  jest.mocked(TextMeasurementWorker.invoke).mockClear()
+  jest.mocked(TextMeasurementWorker.measureTextWidth).mockClear()
   const column = await getAccurateColumnIndex(
     editor.lines[0],
     editor.fontWeight,
@@ -181,7 +186,7 @@ test.each<[string, boolean, boolean]>([
     24,
   )
   expect(column).toBe(3)
-  expect(TextMeasurementWorker.invoke).toHaveBeenCalledTimes(expectedMonospace ? 0 : 1)
+  expect(TextMeasurementWorker.measureTextWidth).toHaveBeenCalledTimes(expectedMonospace ? 0 : 1)
 })
 
 test('loadContent returns error state when reading file fails', async () => {

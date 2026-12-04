@@ -1,7 +1,12 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
 
 const invoke = jest.fn<(method: string, text: string | readonly string[], ...options: readonly unknown[]) => Promise<number | readonly number[]>>()
-jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({ TextMeasurementWorker: { invoke } }))
+jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({
+  TextMeasurementWorker: {
+    measureTextWidth: (text: string, ...options: readonly unknown[]) => invoke('TextMeasurement.measureTextWidth', text, ...options),
+    measureTextWidths: (texts: readonly string[], ...options: readonly unknown[]) => invoke('TextMeasurement.measureTextWidths', texts, ...options),
+  },
+}))
 
 const { getVisible } = await import('../src/parts/EditorSelection/EditorSelection.ts')
 const { updateHorizontalLayout } = await import('../src/parts/UpdateHorizontalLayout/UpdateHorizontalLayout.ts')
