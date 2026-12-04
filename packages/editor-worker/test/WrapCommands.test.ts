@@ -113,6 +113,7 @@ beforeEach(() => {
 afterEach(() => {
   EditorStates.dispose(1)
   EditorStates.dispose(2)
+  jest.useRealTimers()
 })
 
 test('serializes concurrent commands for the same editor', async () => {
@@ -147,6 +148,7 @@ test('keeps the current editor internally when a command result is not returned'
 })
 
 test('formats a saved snapshot without blocking edits and skips stale formatter results', async () => {
+  jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate', 'clearImmediate'] })
   const started = Promise.withResolvers<void>()
   const { promise, resolve } = Promise.withResolvers<readonly unknown[]>()
   getFormattingEditsMock.mockImplementation(async () => {
@@ -168,12 +170,13 @@ test('formats a saved snapshot without blocking edits and skips stale formatter 
   EditorStates.set(1, state as any, state as any)
   const save = WrapCommands.wrapCommand((editor: any) => ({ ...editor, postSaveFormat: true }))
   await save(1)
+  await jest.advanceTimersByTimeAsync(0)
   await started.promise
 
   const edit = WrapCommands.wrapCommand((editor: any) => ({ ...editor, lines: ['newer edit'], modified: true }))
   await edit(1)
   resolve([{ endOffset: 6, inserted: 'formatted', startOffset: 0 }])
-  await new Promise((resolveTask) => setTimeout(resolveTask, 0))
+  await jest.advanceTimersByTimeAsync(0)
 
   expect(EditorStates.get(1).newState.lines).toEqual(['newer edit'])
   expect(EditorStates.get(1).newState.modified).toBe(true)
@@ -182,6 +185,7 @@ test('formats a saved snapshot without blocking edits and skips stale formatter 
 })
 
 test('persists changed post-save formatting and does not save when formatting is unchanged', async () => {
+  jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate', 'clearImmediate'] })
   const lifecycle = {}
   const state = {
     applicationId: 'source',
@@ -200,7 +204,7 @@ test('persists changed post-save formatting and does not save when formatting is
   applyDocumentEditsMock.mockImplementation((editor: any) => ({ ...editor, lines: ['after'], modified: true }))
   const save = WrapCommands.wrapCommand((editor: any) => ({ ...editor, postSaveFormat: true }))
   await save(1)
-  await new Promise((resolveTask) => setTimeout(resolveTask, 0))
+  await jest.advanceTimersByTimeAsync(0)
   expect(saveMock).toHaveBeenCalledTimes(1)
   expect((saveMock.mock.calls[0][0] as any).lines).toEqual(['after'])
   expect(applyDocumentEditsMock).toHaveBeenCalledWith(state, [{ endOffset: 6, inserted: 'after', startOffset: 0 }], {
@@ -211,11 +215,12 @@ test('persists changed post-save formatting and does not save when formatting is
   getFormattingEditsMock.mockResolvedValue([])
   saveMock.mockClear()
   await save(1)
-  await new Promise((resolveTask) => setTimeout(resolveTask, 0))
+  await jest.advanceTimersByTimeAsync(0)
   expect(saveMock).not.toHaveBeenCalled()
 })
 
 test('shows the tab as modified when saving post-save formatting fails', async () => {
+  jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate', 'clearImmediate'] })
   const lifecycle = {}
   const state = {
     applicationId: 'source',
@@ -236,7 +241,7 @@ test('shows the tab as modified when saving post-save formatting fails', async (
   const save = WrapCommands.wrapCommand((editor: any) => ({ ...editor, postSaveFormat: true }))
 
   await save(1)
-  await new Promise((resolveTask) => setTimeout(resolveTask, 0))
+  await jest.advanceTimersByTimeAsync(0)
 
   expect(saveMock).toHaveBeenCalledTimes(1)
   expect(notifyTabModifiedStatusChangeMock).toHaveBeenCalledWith('file:///sample.ts', true, 'source')
@@ -838,6 +843,7 @@ test('keeps a new editor focus event queued after a blur', async () => {
 })
 
 test('deferred provider work does not block editing and cannot overwrite an intervening edit', async () => {
+  jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate', 'clearImmediate'] })
   const started = Promise.withResolvers<void>()
   const provider = Promise.withResolvers<void>()
   const hover = WrapCommands.wrapDeferredCommand(async (state: any) => {
@@ -850,12 +856,18 @@ test('deferred provider work does not block editing and cannot overwrite an inte
   let timeout: ReturnType<typeof setTimeout> | undefined
   try {
     const edit = WrapCommands.wrapCommand((state: any) => ({ ...state, text: 'typed' }))
-    await Promise.race([
-      edit(1),
-      new Promise<never>((_resolve, reject) => {
-        timeout = setTimeout(() => reject(new Error('Hover blocked editing')), 1000)
+    const performEdit = async (): Promise<true> => {
+      await edit(1)
+      return true
+    }
+    const edited = Promise.race([
+      performEdit(),
+      new Promise<false>((resolve) => {
+        timeout = setTimeout(resolve, 1000, false)
       }),
     ])
+    await jest.advanceTimersByTimeAsync(1000)
+    await expect(edited).resolves.toBe(true)
     expect((EditorStates.get(1).newState as any).text).toBe('typed')
   } finally {
     clearTimeout(timeout)

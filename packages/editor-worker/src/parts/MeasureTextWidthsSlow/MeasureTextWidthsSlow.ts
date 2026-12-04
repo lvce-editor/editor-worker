@@ -9,14 +9,5 @@ export const measureTextWidthsSlow = async (
   isMonoSpaceFont: boolean,
   charWidth: number,
 ): Promise<readonly number[]> => {
-  return (await TextMeasurementWorker.invoke(
-    'TextMeasurement.measureTextWidths',
-    texts,
-    fontWeight,
-    fontSize,
-    fontFamily,
-    letterSpacing,
-    isMonoSpaceFont,
-    charWidth,
-  )) as readonly number[]
+  return await TextMeasurementWorker.measureTextWidths(texts, fontWeight, fontSize, fontFamily, letterSpacing, isMonoSpaceFont, charWidth)
 }

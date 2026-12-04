@@ -4,7 +4,7 @@ export const setFocus = async (focusKey: number) => {
   if (!focusKey) {
     return
   }
-  await RendererWorker.invoke('Focus.setFocus', focusKey)
+  await RendererWorker.setFocus(focusKey)
 }
 
 export const unsetAdditionalFocus = async (focusKey: number) => {
