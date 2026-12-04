@@ -1,7 +1,11 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
 
 const invoke = jest.fn<(method: string, text: string, ...args: readonly unknown[]) => Promise<number>>()
-jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({ TextMeasurementWorker: { invoke } }))
+jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({
+  TextMeasurementWorker: {
+    measureTextWidth: (text: string, ...args: readonly unknown[]) => invoke('TextMeasurement.measureTextWidth', text, ...args),
+  },
+}))
 const { getX } = await import('../src/parts/GetX/GetX.ts')
 const { getAccurateColumnIndex } = await import('../src/parts/GetAccurateColumnIndex/GetAccurateColumnIndex.ts')
 const { getVisible } = await import('../src/parts/EditorSelection/EditorSelection.ts')
