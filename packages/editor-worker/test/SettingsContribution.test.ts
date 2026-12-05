@@ -26,7 +26,7 @@ test('multi cursor modifier default matches its supported select options', () =>
   expect(multiCursorModifier?.options?.map((option) => option.id)).toEqual(['alt', 'ctrlCmd'])
 })
 
-test('declares Extension Code Lens separately from the existing Code Lens setting', () => {
-  expect(settings.filter(({ id }) => id === 'editor.codeLens')).toHaveLength(1)
-  expect(settings.filter(({ id }) => id === 'editor.extensionCodeLens')).toEqual([expect.objectContaining({ type: 'boolean', value: false })])
+test('declares one Code Lens setting with a boolean opt-in default', () => {
+  expect(settings.filter(({ id }) => id === 'editor.codeLens')).toEqual([expect.objectContaining({ type: 'boolean', value: false })])
+  expect(settings.some(({ id }) => id === 'editor.extensionCodeLens')).toBe(false)
 })
