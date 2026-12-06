@@ -13,7 +13,8 @@ import { root } from './root.ts'
 // Document highlights: 1,195,940 -> 1,201,524 bytes (+0.47%).
 // Document links: 1,201,524 -> 1,205,440 bytes (+0.33%).
 // Typed registry calls: Linux PR CI 1,206,316 -> 1,207,320 bytes (+0.08%).
-export const threshold = 1_207_700
+// Source control ignored diagnostics: Linux PR CI 1,206,380 -> 1,209,516 bytes (+0.26%).
+export const threshold = 1_210_800
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
