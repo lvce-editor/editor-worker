@@ -5,6 +5,7 @@ import * as EditorState from '../EditorStates/EditorStates.ts'
 import * as ErrorHandling from '../ErrorHandling/ErrorHandling.ts'
 import * as ExtensionHostDiagnostic from '../ExtensionHostDiagnostic/ExtensionHostDiagnostic.ts'
 import * as GetVisibleDiagnostics from '../GetVisibleDiagnostics/GetVisibleDiagnostics.ts'
+import * as IsSourceControlIgnored from '../IsSourceControlIgnored/IsSourceControlIgnored.ts'
 import * as RendererWorker from '../RendererWorker/RendererWorker.ts'
 import * as TransformDiagnostics from '../TransformDiagnostics/TransformDiagnostics.ts'
 import * as UpdateDiagnosticsWithLinks from './UpdateDiagnosticsWithLinks.ts'
@@ -189,6 +190,19 @@ const saveProviderResults = (editor: any, providers: ReadonlyMap<string, Provide
   })
 }
 
+const updateIgnoredDiagnostics = async (editor: any, generation: number, strict: boolean): Promise<any> => {
+  previousProviderResults.delete(editor.id)
+  await commitDiagnostics(editor, generation, [])
+  const latest = EditorState.get(editor.id)
+  if (isApplicable(latest, editor, generation)) {
+    return latest.newState
+  }
+  if (strict) {
+    throw new Error('Editor changed or closed while waiting for diagnostics')
+  }
+  return editor
+}
+
 export const updateDiagnostics = async (editor: any, timeoutMs = 0): Promise<any> => {
   const strict = timeoutMs > 0
   if (strict && editor.loadError) {
@@ -200,6 +214,10 @@ export const updateDiagnostics = async (editor: any, timeoutMs = 0): Promise<any
   const generation = (requestGenerations.get(editor.id) ?? 0) + 1
   requestGenerations.set(editor.id, generation)
   requestDiagnosticSnapshots.set(editor.id, EditorState.get(editor.id)?.newState.diagnostics ?? editor.diagnostics)
+  // Files ignored by source control (for example build output) get no diagnostics, without querying extensions.
+  if (await IsSourceControlIgnored.isSourceControlIgnored(editor)) {
+    return updateIgnoredDiagnostics(editor, generation, strict)
+  }
   const providers = new Map<string, ProviderDiagnostics>()
   const previous = previousProviderResults.get(editor.id)
   if (previous && previous.languageId === editor.languageId && previous.uri === editor.uri) {
@@ -341,6 +359,7 @@ export const requestDiagnostics = (editor: any): any => {
 }
 
 export const clearDiagnosticRequestState = (editorId: number): void => {
+  IsSourceControlIgnored.clearSourceControlIgnoredState(editorId)
   requestGenerations.delete(editorId)
   requestDiagnosticSnapshots.delete(editorId)
   previousProviderResults.delete(editorId)

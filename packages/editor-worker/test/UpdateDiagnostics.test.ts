@@ -97,8 +97,10 @@ test('updateDiagnosticsAll refreshes every open editor', async () => {
     },
   ])
   expect(rendererWorkerRpc.invocations).toEqual([
+    ['Workspace.getPath'],
     ['Editor.renderPending', 1],
     ['Layout.handleDiagnosticsChange', 'file:///first.js'],
+    ['Workspace.getPath'],
     ['Editor.renderPending', 2],
     ['Layout.handleDiagnosticsChange', 'file:///second.ts'],
   ])
@@ -163,10 +165,7 @@ test('updateDiagnostics preserves unnecessary tags from extension providers', as
     visibleViewLineIndices: [],
   })
   expect(rows.some((node) => node.className === 'Token TokenVariable EditorTokenUnnecessary')).toBe(true)
-  expect(rendererWorkerRpc.invocations).toEqual([
-    ['Editor.renderPending', 1],
-    ['Layout.handleDiagnosticsChange', '/test.ts'],
-  ])
+  expect(rendererWorkerRpc.invocations).toEqual([['Workspace.getPath'], ['Editor.renderPending', 1], ['Layout.handleDiagnosticsChange', '/test.ts']])
 })
 
 test('updateDiagnostics applies a completed provider before slower providers finish and preserves both results', async () => {
@@ -245,6 +244,7 @@ test('updateDiagnostics applies a completed provider before slower providers fin
   expect(EditorStates.get(1)?.newState.diagnostics).toEqual([fastDiagnostic, slowDiagnostic])
   expect(extensionManagementWorkerRpc.invocations).toHaveLength(1)
   expect(rendererWorkerRpc.invocations).toEqual([
+    ['Workspace.getPath'],
     ['Editor.renderPending', 1],
     ['Layout.handleDiagnosticsChange', '/test.ts'],
     ['Editor.renderPending', 1],
@@ -559,6 +559,7 @@ test.each(['stale response finishes first', 'fresh response finishes first'])(
     expect(diagnosticsAfterStaleResponse).toBe(expectedDiagnosticsAfterStaleResponse)
     expect(EditorStates.get(1)?.newState.diagnostics).toEqual(currentDiagnostics)
     expect(rendererWorkerRpc.invocations).toEqual([
+      ['Workspace.getPath'],
       ['Editor.renderPending', 1],
       ['Layout.handleDiagnosticsChange', '/test.ts'],
     ])
@@ -629,7 +630,7 @@ test('updateDiagnostics preserves scrolling and skips rendering for unchanged em
 
   expect(extensionManagementWorkerRpc.invocations).toHaveLength(1)
   expect(EditorStates.get(1)?.newState.deltaY).toBe(100)
-  expect(rendererWorkerRpc.invocations).toEqual([])
+  expect(rendererWorkerRpc.invocations).toEqual([['Workspace.getPath']])
 })
 
 test('updateDiagnostics preserves scrolling while diagnostic decorations are calculated', async () => {
@@ -698,6 +699,7 @@ test('updateDiagnostics preserves scrolling while diagnostic decorations are cal
   expect(textMeasurementWorkerRpc.invocations).toHaveLength(4)
   expect(EditorStates.get(1)?.newState.deltaY).toBe(100)
   expect(rendererWorkerRpc.invocations).toEqual([
+    ['Workspace.getPath'],
     ['Editor.renderPending', 1],
     ['Layout.handleDiagnosticsChange', 'file:///test.ts'],
   ])
@@ -778,8 +780,122 @@ test('updateDiagnostics notifies Problems when an edit already cleared the cache
   await updateDiagnostics(edited)
   await updateDiagnostics(EditorStates.get(901).newState)
   expect(rendererRpc.invocations).toEqual([
+    ['Workspace.getPath'],
     ['Editor.renderPending', 901],
     ['Layout.handleDiagnosticsChange', '/test.ts'],
     ['Layout.handleDiagnosticsChange', '/test.ts'],
   ])
+})
+
+const registerIgnoredSourceControlMockRpc = (ignoredUris: readonly string[]): any => {
+  return RendererWorker.registerMockRpc({
+    'Editor.renderPending': async () => undefined,
+    'ExtensionHostSourceControl.getEnabledProviderIds': async () => ['git'],
+    'ExtensionHostSourceControl.getFileDecorations': async (_providerId: string, uris: readonly string[]) =>
+      uris.filter((uri) => ignoredUris.includes(uri)).map((uri) => ({ decoration: 'ignore', uri })),
+    'Layout.handleDiagnosticsChange': async () => undefined,
+    'Workspace.getPath': async () => '/repo',
+  })
+}
+
+test('updateDiagnostics clears diagnostics of files ignored by source control without querying diagnostic providers', async () => {
+  using extensionManagementWorkerRpc = registerExtensionManagementWorkerMockRpc({
+    'Extensions.streamDiagnosticProvider': async () => {
+      throw new Error('diagnostic providers must not be queried for ignored files')
+    },
+  })
+  using rendererWorkerRpc = registerIgnoredSourceControlMockRpc(['/repo/.tmp/dist/main.js'])
+  const editor = {
+    diagnostics: [getDiagnostic('unused variable')],
+    diagnosticsEnabled: true,
+    id: 1,
+    languageId: 'javascript',
+    lines: ['let value = 1'],
+    uri: '/repo/.tmp/dist/main.js',
+  }
+  EditorStates.set(1, editor as any, editor as any)
+
+  await updateDiagnostics(editor)
+  await updateDiagnostics(EditorStates.get(1).newState)
+
+  expect(extensionManagementWorkerRpc.invocations).toEqual([])
+  expect(EditorStates.get(1).newState.diagnostics).toEqual([])
+  expect(rendererWorkerRpc.invocations).toEqual([
+    ['Workspace.getPath'],
+    ['ExtensionHostSourceControl.getEnabledProviderIds', '', '/repo'],
+    ['ExtensionHostSourceControl.getFileDecorations', 'git', ['/repo/.tmp/dist/main.js']],
+    ['Editor.renderPending', 1],
+    ['Layout.handleDiagnosticsChange', '/repo/.tmp/dist/main.js'],
+  ])
+})
+
+test('updateDiagnostics waits successfully for files ignored by source control', async () => {
+  using extensionManagementWorkerRpc = registerExtensionManagementWorkerMockRpc({})
+  using _rendererWorkerRpc = registerIgnoredSourceControlMockRpc(['file:///repo/dist/main.js'])
+  const editor = {
+    diagnostics: [],
+    diagnosticsEnabled: true,
+    id: 1,
+    languageId: 'javascript',
+    lines: ['let value = 1'],
+    uri: 'file:///repo/dist/main.js',
+  }
+  EditorStates.set(1, editor as any, editor as any)
+
+  await expect(updateDiagnostics(editor, 1000)).resolves.toBe(editor)
+  expect(extensionManagementWorkerRpc.invocations).toEqual([])
+})
+
+test('updateDiagnostics queries diagnostic providers for files not ignored by source control', async () => {
+  using extensionManagementWorkerRpc = registerExtensionManagementWorkerMockRpc({
+    'Extensions.streamDiagnosticProvider': async () => [getDiagnostic('unused variable')],
+  })
+  using rendererWorkerRpc = registerIgnoredSourceControlMockRpc(['/repo/.tmp/dist/main.js'])
+  const editor = {
+    diagnostics: [],
+    diagnosticsEnabled: true,
+    id: 1,
+    languageId: 'typescript',
+    lines: ['let value = 1'],
+    uri: '/repo/src/main.ts',
+  }
+  EditorStates.set(1, editor as any, editor as any)
+
+  await updateDiagnostics(editor)
+
+  expect(extensionManagementWorkerRpc.invocations).toHaveLength(1)
+  expect(EditorStates.get(1).newState.diagnostics).toEqual([getDiagnostic('unused variable')])
+  expect(rendererWorkerRpc.invocations.slice(0, 3)).toEqual([
+    ['Workspace.getPath'],
+    ['ExtensionHostSourceControl.getEnabledProviderIds', '', '/repo'],
+    ['ExtensionHostSourceControl.getFileDecorations', 'git', ['/repo/src/main.ts']],
+  ])
+})
+
+test('updateDiagnostics queries diagnostic providers when source control fails', async () => {
+  using extensionManagementWorkerRpc = registerExtensionManagementWorkerMockRpc({
+    'Extensions.streamDiagnosticProvider': async () => [getDiagnostic('unused variable')],
+  })
+  using _rendererWorkerRpc = RendererWorker.registerMockRpc({
+    'Editor.renderPending': async () => undefined,
+    'ExtensionHostSourceControl.getEnabledProviderIds': async () => {
+      throw new Error('source control unavailable')
+    },
+    'Layout.handleDiagnosticsChange': async () => undefined,
+    'Workspace.getPath': async () => '/repo',
+  })
+  const editor = {
+    diagnostics: [],
+    diagnosticsEnabled: true,
+    id: 1,
+    languageId: 'typescript',
+    lines: ['let value = 1'],
+    uri: '/repo/src/main.ts',
+  }
+  EditorStates.set(1, editor as any, editor as any)
+
+  await updateDiagnostics(editor)
+
+  expect(extensionManagementWorkerRpc.invocations).toHaveLength(1)
+  expect(EditorStates.get(1).newState.diagnostics).toEqual([getDiagnostic('unused variable')])
 })
