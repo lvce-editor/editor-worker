@@ -1,0 +1,22 @@
+{
+  "browser": "dist/main.js",
+  "isolated": true,
+  "diagnosticProviders": [
+    {
+      "id": "source-control-ignored-diagnostics",
+      "languageId": "source-control-ignored"
+    }
+  ],
+  "sourceControlProviders": [
+    {
+      "id": "source-control-ignored"
+    }
+  ],
+  "activation": ["onDiagnostic:source-control-ignored", "onSourceControl:source-control-ignored"],
+  "languages": [
+    {
+      "id": "source-control-ignored",
+      "extensions": [".scignored"]
+    }
+  ]
+}
