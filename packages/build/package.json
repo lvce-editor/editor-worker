@@ -17,7 +17,7 @@
   "devDependencies": {
     "@babel/preset-typescript": "^7.29.7",
     "@lvce-editor/completion-worker": "4.27.2",
-    "@lvce-editor/extension-management-worker": "4.83.0",
+    "@lvce-editor/extension-management-worker": "4.99.0",
     "@lvce-editor/find-widget-worker": "3.17.0",
     "@lvce-editor/measure-memory": "^3.11.0",
     "@lvce-editor/shared-process": "0.124.21",

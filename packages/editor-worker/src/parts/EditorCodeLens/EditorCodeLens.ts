@@ -48,19 +48,34 @@ const toRows = (result: readonly ProviderResult[], lineCount: number): CodeLensR
   return rows
 }
 
-const request = async (editor: EditorState): Promise<void> => {
+const isEligible = (editor: EditorState): boolean => {
+  return editor.codeLensEnabled === true && !editor.initial && !editor.largeFile && !editor.loadError
+}
+
+// `force` is used by explicit refreshes (for example after an extension is disabled).
+// Those must replace stale rows, including with an empty result. Ordinary document
+// requests keep the previous rows on an empty result to avoid flicker while typing.
+const request = async (editor: EditorState, force = false): Promise<void> => {
   try {
     const result = await ApplicationExtensionRpc.invoke(editor.applicationId, 'Extensions.executeCodeLensProviders', getDocument(editor))
-    if (!Array.isArray(result) || result.length === 0) {
+    if (!Array.isArray(result)) {
+      return
+    }
+    if (!force && result.length === 0) {
       return
     }
     const codeLensRows = toRows(result, editor.lines.length)
-    if (Object.keys(codeLensRows).length === 0) {
+    if (!force && Object.keys(codeLensRows).length === 0) {
       return
     }
+    const hasRows = Object.keys(codeLensRows).length > 0
     const committed = await EditorCommandQueue.enqueue(editor.uid, async () => {
       const current = EditorStates.get(editor.uid)
       if (!current?.newState.codeLensEnabled || !sameDocument(editor, current.newState)) {
+        return false
+      }
+      // Nothing is displayed and nothing needs clearing, so avoid a needless render.
+      if (!hasRows && Object.keys(current.newState.codeLensRows ?? {}).length === 0) {
         return false
       }
       const nextState = await UpdateDerivedState.updateDerivedState(current.newState, { ...current.newState, codeLensRows })
@@ -80,13 +95,19 @@ const request = async (editor: EditorState): Promise<void> => {
 }
 
 export const requestIfChanged = (oldState: EditorState, newState: EditorState): void => {
-  if (
-    newState.codeLensEnabled &&
-    !newState.initial &&
-    !newState.largeFile &&
-    !newState.loadError &&
-    (oldState.initial || !oldState.codeLensEnabled || !sameDocument(oldState, newState))
-  ) {
+  if (isEligible(newState) && (oldState.initial || !oldState.codeLensEnabled || !sameDocument(oldState, newState))) {
     void request(newState)
+  }
+}
+
+// Re-queries providers for every open editor. Called when extensions are enabled or disabled
+// so lenses from disabled extensions disappear without reopening the document.
+export const refreshCodeLensAll = async (): Promise<void> => {
+  for (const key of EditorStates.getKeys()) {
+    const editor = EditorStates.get(Number(key))?.newState
+    if (!editor || !isEligible(editor)) {
+      continue
+    }
+    await request(editor, true)
   }
 }

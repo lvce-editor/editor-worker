@@ -13,6 +13,7 @@ import { diff2 } from '../Diff2/Diff2.ts'
 import * as DisposeEditor from '../DisposeEditor/DisposeEditor.ts'
 import { updateAutomaticCompletion } from '../EditorAutomaticCompletion/EditorAutomaticCompletion.ts'
 import { activateCodeLens } from '../EditorCodeLens/ActivateCodeLens.ts'
+import * as EditorCodeLens from '../EditorCodeLens/EditorCodeLens.ts'
 import * as EditorCommandAcceptMergeConflict from '../EditorCommand/EditorCommandAcceptMergeConflict.ts'
 import * as AddCursorAbove from '../EditorCommand/EditorCommandAddCursorAbove.ts'
 import * as AddCursorBelow from '../EditorCommand/EditorCommandAddCursorBelow.ts'
@@ -478,6 +479,7 @@ export const commandMap = {
   'Editor.pasteText': wrapCommand(PasteText.pasteText),
   'Editor.previousDiagnostic': wrapCommand(EditorCommandNavigateDiagnostic.previousDiagnostic),
   'Editor.redo': wrapCommand(EditorRedo.redo),
+  'Editor.refreshCodeLensAll': EditorCodeLens.refreshCodeLensAll,
   'Editor.refreshGutterDecorations': wrapCommand(RefreshGutterDecorations.refreshGutterDecorations),
   'Editor.refreshGutterDecorationsAll': RefreshGutterDecorations.refreshGutterDecorationsAll,
   'Editor.refreshTextDecorations': wrapCommand(refreshTextDecorations),

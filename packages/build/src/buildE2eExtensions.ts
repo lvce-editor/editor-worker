@@ -6,6 +6,7 @@ import { root } from './root.ts'
 const extensionNames = [
   'editor.alt-hover-backlog',
   'editor.alt-hover-definition-link',
+  'editor.code-lens-disable',
   'editor.completion-click',
   'editor.completion-close-on-type-space',
   'editor.completion-diagnostic-refresh',
