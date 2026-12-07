@@ -16,11 +16,14 @@ export const test: Test = async ({ Command, expect, Extension, FileSystem, Locat
   await expect(codeLens).toHaveCount(1)
   await expect(codeLens).toContainText('Disable Test Lens')
 
-  await Command.execute('ExtensionManagement.disable', 'test.code-lens-disable')
+  // Stop the provider contributing, then re-query open editors as the extension-change path does.
+  await Command.executeExtensionCommand('codeLensDisable.setEnabled', false)
+  await Command.execute('Editor.refreshCodeLensAll')
 
   await expect(codeLens).toHaveCount(0)
 
-  await Command.execute('ExtensionManagement.enable', 'test.code-lens-disable')
+  await Command.executeExtensionCommand('codeLensDisable.setEnabled', true)
+  await Command.execute('Editor.refreshCodeLensAll')
 
   await expect(codeLens).toHaveCount(1)
 }

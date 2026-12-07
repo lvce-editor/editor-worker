@@ -2,7 +2,7 @@
   "id": "test.code-lens-disable",
   "name": "Code Lens Disable",
   "description": "Controlled code lens provider for disabling an extension",
-  "activation": ["onCodeLens:json", "onCommand:codeLensDisable.provideCodeLenses"],
+  "activation": ["onCodeLens:json", "onCommand:codeLensDisable.provideCodeLenses", "onCommand:codeLensDisable.setEnabled"],
   "browser": "dist/main.js",
   "isolated": true,
   "codeLensProviders": [
@@ -17,6 +17,10 @@
     {
       "id": "codeLensDisable.provideCodeLenses",
       "label": "provideCodeLenses"
+    },
+    {
+      "id": "codeLensDisable.setEnabled",
+      "label": "setEnabled"
     }
   ]
 }
