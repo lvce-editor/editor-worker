@@ -56,7 +56,12 @@ test('renderCss', () => {
   height: var(--EditorRowHeight);
   line-height: var(--EditorRowHeight);
 }
-.Editor[data-uid="1"] .EditorCodeLenses,
+.Editor[data-uid="1"] .EditorCodeLenses {
+  align-items: center;
+  display: flex;
+  user-select: none;
+  white-space: pre;
+}
 .Editor[data-uid="1"] .MergeConflictActions {
   align-items: center;
   display: flex;
@@ -64,7 +69,30 @@ test('renderCss', () => {
   padding-left: 4px;
   user-select: none;
 }
+.Editor[data-uid="1"] .EditorCodeLens,
 .Editor[data-uid="1"] .EditorCodeLensAction,
+.Editor[data-uid="1"] .EditorCodeLensSeparator {
+  color: var(--EditorCodeLensForeground, #999999);
+  font-family: system-ui, sans-serif;
+  font-size: 90%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+.Editor[data-uid="1"] .EditorCodeLensAction {
+  appearance: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.Editor[data-uid="1"] .EditorCodeLensAction:hover,
+.Editor[data-uid="1"] .EditorCodeLensAction:focus-visible {
+  color: var(--TextLinkActiveForeground, #4daafc);
+  outline: none;
+  text-decoration: underline;
+}
 .Editor[data-uid="1"] .MergeConflictAction {
   appearance: none;
   background: none;
@@ -74,8 +102,6 @@ test('renderCss', () => {
   font: inherit;
   padding: 0;
 }
-.Editor[data-uid="1"] .EditorCodeLensAction:hover,
-.Editor[data-uid="1"] .EditorCodeLensAction:focus-visible,
 .Editor[data-uid="1"] .MergeConflictAction:hover,
 .Editor[data-uid="1"] .MergeConflictAction:focus-visible {
   color: var(--TextLinkActiveForeground, #4daafc);

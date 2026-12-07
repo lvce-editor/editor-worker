@@ -150,3 +150,57 @@ test('bidi layout bypasses a previously cached left-to-right row', () => {
   })
   expect(bidi.some((node) => node.className?.includes('EditorBidiRun'))).toBe(true)
 })
+
+test('renders code lenses indented to the line below, with separators between lenses', () => {
+  const codeLensViewRow = -0x1_00_00_00_00
+  const dom = getEditorRowsVirtualDom([['"dependencies": {', 'Token']], [0], {
+    codeLensRows: {
+      0: [
+        { action: 'run', extensionId: 'ext', id: 1, label: 'Run', providerId: 'provider' },
+        { extensionId: 'ext', id: 2, label: 'Show references', providerId: 'provider' },
+      ],
+    },
+    lines: ['\t\t"dependencies": {'],
+    tabSize: 2,
+    visibleViewLineIndices: [codeLensViewRow, 0],
+  })
+
+  expect(dom[0]).toEqual({
+    childCount: 4,
+    className: 'EditorCodeLenses',
+    onMouseDown: DomEventListenerFunctions.HandleHoverMouseDown,
+    onPointerDown: DomEventListenerFunctions.HandleCodeLensPointerDown,
+    type: VirtualDomElements.Div,
+  })
+  expect(dom.filter((node) => node.className?.startsWith('EditorCodeLens')).map((node) => node.className)).toEqual([
+    'EditorCodeLenses',
+    'EditorCodeLensIndentation',
+    'EditorCodeLensAction',
+    'EditorCodeLensSeparator',
+    'EditorCodeLens',
+  ])
+  expect(dom.filter((node) => node.type === VirtualDomElements.Text).map((node) => node.text)).toEqual([
+    ' '.repeat(4),
+    'Run',
+    ' | ',
+    'Show references',
+    '"dependencies": {',
+  ])
+  expect(dom.find((node) => node.className === 'EditorCodeLensAction')).toEqual(
+    expect.objectContaining({ 'data-action': '1', 'data-rowIndex': 0, onClick: DomEventListenerFunctions.HandleCodeLensClick }),
+  )
+  expect(dom.find((node) => node.className === 'EditorCodeLens')).toEqual(expect.objectContaining({ title: 'Show references' }))
+  expect(dom.find((node) => node.className === 'EditorCodeLens')?.onClick).toBeUndefined()
+})
+
+test('omits indentation for unindented lines and separators for a single code lens', () => {
+  const codeLensViewRow = -0x1_00_00_00_00
+  const dom = getEditorRowsVirtualDom([['key', 'Token']], [0], {
+    codeLensRows: { 0: [{ extensionId: 'ext', id: 1, label: 'Only', providerId: 'provider' }] },
+    lines: ['key'],
+    visibleViewLineIndices: [codeLensViewRow, 0],
+  })
+
+  expect(dom[0]).toEqual(expect.objectContaining({ childCount: 1, className: 'EditorCodeLenses' }))
+  expect(dom.some((node) => node.className === 'EditorCodeLensIndentation' || node.className === 'EditorCodeLensSeparator')).toBe(false)
+})
