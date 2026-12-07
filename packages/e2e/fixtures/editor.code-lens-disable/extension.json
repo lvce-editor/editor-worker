@@ -1,0 +1,16 @@
+{
+  "id": "test.code-lens-disable",
+  "name": "Code Lens Disable",
+  "description": "Controlled code lens provider for disabling an extension",
+  "activation": ["onCodeLens:json"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "codeLensProviders": [
+    {
+      "id": "test.code-lens-disable.provider",
+      "languageId": "json",
+      "fileNames": ["package.json"],
+      "provideCommand": "codeLensDisable.provideCodeLenses"
+    }
+  ]
+}
