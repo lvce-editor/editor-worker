@@ -19,6 +19,18 @@ const editorLineDecorationNode: VirtualDomNode = {
   type: VirtualDomElements.Span,
 }
 
+const codeLensIndentationNode: VirtualDomNode = {
+  childCount: 1,
+  className: 'EditorCodeLensIndentation',
+  type: VirtualDomElements.Span,
+}
+
+const codeLensSeparatorNode: VirtualDomNode = {
+  childCount: 1,
+  className: 'EditorCodeLensSeparator',
+  type: VirtualDomElements.Span,
+}
+
 const mergeConflictActions = [
   { action: 'current', label: 'Accept Current Change' },
   { action: 'incoming', label: 'Accept Incoming Change' },
@@ -123,16 +135,33 @@ const addMergeConflictActions = (dom: VirtualDomNode[], rowIndex: number): void 
   }
 }
 
-const addCodeLenses = (dom: VirtualDomNode[], codeLensRows: CodeLensRows, rowIndex: number): void => {
+// Indentation is rendered as spaces in the editor's monospace font so it lines up with the code below, expanding tabs to tab stops.
+const getCodeLensIndentation = (line: string | undefined, tabSize: number): string => {
+  const whitespace = line?.match(/^[ \t]*/)?.[0] ?? ''
+  let indentation = ''
+  for (const character of whitespace) {
+    indentation += character === '\t' ? ' '.repeat(tabSize - (indentation.length % tabSize)) : ' '
+  }
+  return indentation
+}
+
+const addCodeLenses = (dom: VirtualDomNode[], codeLensRows: CodeLensRows, rowIndex: number, line: string | undefined, tabSize: number): void => {
   const lenses = codeLensRows[rowIndex] ?? []
+  const indentation = getCodeLensIndentation(line, tabSize)
   dom.push({
-    childCount: lenses.length,
+    childCount: lenses.length + Math.max(0, lenses.length - 1) + (indentation ? 1 : 0),
     className: 'EditorCodeLenses',
     onMouseDown: DomEventListenerFunctions.HandleHoverMouseDown,
     onPointerDown: DomEventListenerFunctions.HandleCodeLensPointerDown,
     type: VirtualDomElements.Div,
   })
-  for (const { action, id, label } of lenses) {
+  if (indentation) {
+    dom.push(codeLensIndentationNode, text(indentation))
+  }
+  for (const [index, { action, id, label }] of lenses.entries()) {
+    if (index > 0) {
+      dom.push(codeLensSeparatorNode, text(' | '))
+    }
     dom.push(
       action
         ? {
@@ -144,7 +173,7 @@ const addCodeLenses = (dom: VirtualDomNode[], codeLensRows: CodeLensRows, rowInd
             title: label,
             type: VirtualDomElements.Button,
           }
-        : { childCount: 1, title: label, type: VirtualDomElements.Span },
+        : { childCount: 1, className: 'EditorCodeLens', title: label, type: VirtualDomElements.Span },
       text(label),
     )
   }
@@ -204,7 +233,8 @@ export const getEditorRowsVirtualDom = (
   let textInfoIndex = 0
   for (const viewRow of actualViewRows) {
     if (EditorViewRows.isCodeLensRow(viewRow)) {
-      addCodeLenses(dom, codeLensRows, EditorViewRows.getCodeLensRowIndex(viewRow))
+      const codeLensRowIndex = EditorViewRows.getCodeLensRowIndex(viewRow)
+      addCodeLenses(dom, codeLensRows, codeLensRowIndex, lines[codeLensRowIndex], tabSize)
       continue
     }
     if (EditorViewRows.isMergeConflictActionsRow(viewRow)) {
