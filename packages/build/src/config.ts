@@ -14,7 +14,8 @@ import { root } from './root.ts'
 // Document links: 1,201,524 -> 1,205,440 bytes (+0.33%).
 // Typed registry calls: Linux PR CI 1,206,316 -> 1,207,320 bytes (+0.08%).
 // Source control ignored diagnostics: Linux PR CI 1,206,380 -> 1,209,516 bytes (+0.26%).
-export const threshold = 1_210_800
+// Code lens refresh and disabled-extension e2e fixture: baseline 1,209,516; candidate PR CI 1,213,892 (local 1,212,664) bytes (+4,376 bytes, +0.36%). Keep ~1,100 bytes of headroom.
+export const threshold = 1_215_000
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
