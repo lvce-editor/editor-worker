@@ -100,3 +100,59 @@ test('unregister cancels pending work without affecting a new connection', async
   expect(first.changed).not.toHaveBeenCalled()
   expect(second.changed).toHaveBeenCalledWith(status)
 })
+
+const setupWithApplications = () => {
+  const changed = jest.fn<(update: unknown, applicationId?: string) => Promise<void>>().mockResolvedValue(undefined)
+  const rpc = createMockRpc({
+    commandMap: {
+      'StatusBar.handleEditorStatusChanged': changed,
+      'StatusBar.supportsApplicationEditorStatus': async () => true,
+      'StatusBar.supportsEditorStatusDeltas': async () => true,
+    },
+  })
+  return { changed, rpc }
+}
+
+test('sends the application id and keeps an independent baseline per application', async () => {
+  const { changed, rpc } = setupWithApplications()
+  await EditorStatusDelivery.send(1, rpc, status, 'app-a')
+  await EditorStatusDelivery.send(1, rpc, { ...status, column: 3 }, 'app-b')
+  await EditorStatusDelivery.send(1, rpc, { ...status, column: 7 }, 'app-a')
+  await EditorStatusDelivery.send(1, rpc, { ...status, column: 3 }, 'app-b')
+  await EditorStatusDelivery.send(1, rpc, undefined, 'app-a')
+  await EditorStatusDelivery.send(1, rpc, { ...status, column: 4 }, 'app-b')
+  await EditorStatusDelivery.send(1, rpc, status)
+  expect(changed.mock.calls).toEqual([
+    [status, 'app-a'],
+    [{ ...status, column: 3 }, 'app-b'],
+    [{ column: 7 }, 'app-a'],
+    [undefined, 'app-a'],
+    [{ column: 4 }, 'app-b'],
+    [status, undefined],
+  ])
+})
+
+test('delivers pending updates of every application while a delivery is in flight', async () => {
+  const { changed, rpc } = setupWithApplications()
+  await EditorStatusDelivery.send(1, rpc, status, 'app-a')
+  const gate = Promise.withResolvers<void>()
+  changed.mockReturnValueOnce(gate.promise)
+  const first = EditorStatusDelivery.send(1, rpc, { ...status, column: 2 }, 'app-a')
+  const second = EditorStatusDelivery.send(1, rpc, { ...status, column: 5 }, 'app-b')
+  const third = EditorStatusDelivery.send(1, rpc, { ...status, column: 3 }, 'app-a')
+  gate.resolve()
+  await Promise.all([first, second, third])
+  expect(changed.mock.calls).toEqual([
+    [status, 'app-a'],
+    [{ column: 2 }, 'app-a'],
+    [{ ...status, column: 5 }, 'app-b'],
+    [{ column: 3 }, 'app-a'],
+  ])
+})
+
+test('older status bar workers receive the latest status without an application id', async () => {
+  const { changed, rpc } = setup()
+  await EditorStatusDelivery.send(1, rpc, status, 'app-a')
+  await EditorStatusDelivery.send(1, rpc, { ...status, column: 3 }, 'app-b')
+  expect(changed.mock.calls).toEqual([[status], [{ column: 3 }]])
+})

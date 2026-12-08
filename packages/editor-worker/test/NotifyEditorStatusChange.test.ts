@@ -37,6 +37,7 @@ const setup = () => {
 afterEach(() => {
   EditorListeners.clearAll()
   EditorStates.dispose(900)
+  EditorStates.dispose(901)
 })
 
 test('registration initializes status from the active editor and cursor changes send deltas', async () => {
@@ -80,4 +81,26 @@ test('unregister discards the baseline and registration sends a full status agai
   expect(changed.mock.calls[1]).toEqual(changed.mock.calls[0])
   await notifyEditorStatusCleared()
   expect(changed).toHaveBeenLastCalledWith(undefined)
+})
+
+test('status changes and clears carry the application id of the editor', async () => {
+  const changed = jest.fn<(update: unknown, applicationId?: string) => Promise<void>>().mockResolvedValue(undefined)
+  RpcRegistry.set(
+    900,
+    createMockRpc({
+      commandMap: {
+        'StatusBar.handleEditorStatusChanged': changed,
+        'StatusBar.supportsApplicationEditorStatus': () => true,
+        'StatusBar.supportsEditorStatusDeltas': () => true,
+      },
+    }),
+  )
+  const editor = createEditor({ applicationId: 'app-a' })
+  EditorStates.set(900, editor, editor)
+  await registerListener(2, 900)
+  expect(changed.mock.calls[0][1]).toBe('app-a')
+  await notifyEditorStatusChange(editor, createEditor({ applicationId: 'app-b', uid: 901 }))
+  expect(changed.mock.calls[1]).toEqual([expect.objectContaining({ column: 1, line: 1 }), 'app-b'])
+  await notifyEditorStatusCleared('app-a')
+  expect(changed).toHaveBeenLastCalledWith(undefined, 'app-a')
 })
