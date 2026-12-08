@@ -82,3 +82,39 @@ test('releases the closed editor rendered DOM and preserves other editors', asyn
   expect(RenderedDoms.get(900_006)).toBe(otherDom)
   RenderedDoms.clear()
 })
+
+test('clears editor status only for the application whose last editor closed', async () => {
+  const { createMockRpc } = await import('@lvce-editor/rpc')
+  const EditorListeners = await import('../src/parts/EditorListeners/EditorListeners.ts')
+  const RpcRegistry = await import('../src/parts/RpcRegistry/RpcRegistry.ts')
+  const changed = jest.fn<(update: unknown, applicationId?: string) => Promise<void>>().mockResolvedValue(undefined)
+  RpcRegistry.set(
+    900_020,
+    createMockRpc({
+      commandMap: {
+        'StatusBar.handleEditorStatusChanged': changed,
+        'StatusBar.supportsApplicationEditorStatus': () => true,
+        'StatusBar.supportsEditorStatusDeltas': () => true,
+      },
+    }),
+  )
+  EditorListeners.registerListener(2, 900_020)
+  using _rendererWorkerRpc = RendererWorker.registerMockRpc({
+    'Application.execute': async () => {},
+  })
+  const first = { applicationId: 'app-a', id: 900_021, uid: 900_021, uri: 'memfs:///a.txt', widgets: [] }
+  const second = { applicationId: 'app-b', id: 900_022, uid: 900_022, uri: 'memfs:///b.txt', widgets: [] }
+  const third = { applicationId: 'app-b', id: 900_023, uid: 900_023, uri: 'memfs:///c.txt', widgets: [] }
+  for (const editor of [first, second, third]) {
+    EditorStates.set(editor.uid, editor as any, editor as any)
+  }
+  try {
+    await DisposeEditor.disposeEditor(second.uid)
+    expect(changed).not.toHaveBeenCalled()
+    await DisposeEditor.disposeEditor(first.uid)
+    expect(changed.mock.calls).toEqual([[undefined, 'app-a']])
+  } finally {
+    EditorStates.dispose(third.uid)
+    EditorListeners.clearAll()
+  }
+})

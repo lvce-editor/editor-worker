@@ -57,8 +57,10 @@ export const disposeEditor = async (editorUid: number): Promise<readonly any[]> 
   })
   pending.push(RenameWorker.dispose())
   await Promise.all(pending)
-  if (EditorStates.getKeys().length === 0) {
-    await notifyEditorStatusCleared()
+  const { applicationId } = editor
+  const hasApplicationEditor = EditorStates.getKeys().some((uid) => EditorStates.get(Number(uid))?.newState.applicationId === applicationId)
+  if (!hasApplicationEditor) {
+    await notifyEditorStatusCleared(applicationId)
   }
   return commands
 }
