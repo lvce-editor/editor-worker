@@ -218,6 +218,7 @@ import { setComponentState } from '../SetComponentState/SetComponentState.ts'
 import * as SetDebugEnabled from '../SetDebugEnabled/SetDebugEnabled.ts'
 import { shouldOpenAutomaticCompletion } from '../ShouldOpenAutomaticCompletion/ShouldOpenAutomaticCompletion.ts'
 import * as TextDocument from '../TextDocument/TextDocument.ts'
+import * as ToggleBreadcrumbs from '../ToggleBreadcrumbs/ToggleBreadcrumbs.ts'
 import * as ToggleMinimap from '../ToggleMinimap/ToggleMinimap.ts'
 import { trackStateCommands } from '../TrackStateCommands/TrackStateCommands.ts'
 import * as UnregisterListener from '../UnregisterListener/UnregisterListener.ts'
@@ -536,6 +537,7 @@ export const commandMap = {
   'Editor.tabCompletion': wrapCommand(EditorTabCompletion.tabCompletion),
   'Editor.terminate': terminate,
   'Editor.toggleBlockComment': wrapCommand(EditorToggleBlockComment.toggleBlockComment),
+  'Editor.toggleBreadcrumbs': ToggleBreadcrumbs.toggleBreadcrumbs,
   'Editor.toggleBreakpoint': wrapCommand(toggleBreakpoint),
   'Editor.toggleComment': wrapCommand(EditorToggleComment.toggleComment),
   'Editor.toggleCompletion': wrapDeferredCommand(EditorCommandToggleCompletion.toggleCompletion),

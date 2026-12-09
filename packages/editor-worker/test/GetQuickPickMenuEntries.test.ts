@@ -101,6 +101,13 @@ test('includes Toggle Minimap', () => {
   })
 })
 
+test('includes Toggle Breadcrumbs', () => {
+  expect(getQuickPickMenuEntries()).toContainEqual({
+    id: 'Editor.toggleBreadcrumbs',
+    label: 'View: Toggle Breadcrumbs',
+  })
+})
+
 test('includes Toggle Suggest Widget', () => {
   expect(getQuickPickMenuEntries()).toContainEqual({
     id: 'Editor.toggleCompletion',

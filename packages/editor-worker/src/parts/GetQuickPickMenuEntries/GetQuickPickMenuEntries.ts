@@ -162,6 +162,10 @@ export const getQuickPickMenuEntries = (): readonly QuickPickMenuEntry[] => {
       label: EditorStrings.viewToggleMinimap(),
     },
     {
+      id: 'Editor.toggleBreadcrumbs',
+      label: EditorStrings.viewToggleBreadcrumbs(),
+    },
+    {
       id: 'Editor.toggleCompletion',
       label: EditorStrings.editorToggleSuggestWidget(),
     },
