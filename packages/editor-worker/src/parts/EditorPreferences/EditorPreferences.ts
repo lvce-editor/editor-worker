@@ -17,6 +17,7 @@ const kAutoClosingQuotes = 'editor.autoClosingQuotes'
 const kAutoClosingBrackets = 'editor.autoClosingBrackets'
 const kFontWeight = 'editor.fontWeight'
 const kMinimapEnabled = 'editor.minimap.enabled'
+const kBreadcrumbsEnabled = 'breadcrumbs.enabled'
 const kMergeConflictActions = 'editor.mergeConflictActions'
 const kMinFontSize = 10
 const kMaxFontSize = 100
@@ -120,6 +121,10 @@ export const getFontWeight = async (applicationId?: string) => {
 
 export const getMinimapEnabled = async (applicationId?: string) => {
   return (await getPreference(kMinimapEnabled, applicationId)) ?? false
+}
+
+export const getBreadcrumbsEnabled = async (applicationId?: string) => {
+  return (await getPreference(kBreadcrumbsEnabled, applicationId)) ?? false
 }
 
 export const getMergeConflictActionsEnabled = async (applicationId?: string) => {

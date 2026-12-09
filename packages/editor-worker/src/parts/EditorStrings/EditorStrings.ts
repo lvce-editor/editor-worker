@@ -257,6 +257,10 @@ export const viewToggleMinimap = () => {
   return I18nString.i18nString(UiStrings.ViewToggleMinimap)
 }
 
+export const viewToggleBreadcrumbs = () => {
+  return I18nString.i18nString(UiStrings.ViewToggleBreadcrumbs)
+}
+
 export const editorCopyLineDown = () => {
   return I18nString.i18nString(UiStrings.EditorCopyLineDown)
 }
