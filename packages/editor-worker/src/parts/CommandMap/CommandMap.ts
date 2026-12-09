@@ -176,6 +176,7 @@ import * as ExternalGetPositionAtCursor from '../ExternalGetPositionAtCursor/Ext
 import * as FindWidget from '../FindWidgetFunctions/FindWidgetFunctions.ts'
 import * as Font from '../Font/Font.ts'
 import { getComponentState } from '../GetComponentState/GetComponentState.ts'
+import * as GetDocumentInfo from '../GetDocumentInfo/GetDocumentInfo.ts'
 import { refreshTextDecorations } from '../GetEditorTextDecorations/GetEditorTextDecorations.ts'
 import * as GetHoverInfo from '../GetHoverInfo/GetHoverInfo.ts'
 import * as GetKeyBindings from '../GetKeyBindings/GetKeyBindings.ts'
@@ -390,6 +391,7 @@ export const commandMap = {
   'Editor.getCompletionContext': ExternalGetPositionAtCursor.getCompletionContext,
   'Editor.getComponentState': getComponentState,
   'Editor.getDiagnostics': ExternalGetPositionAtCursor.getDiagnostics,
+  'Editor.getDocumentInfo': GetDocumentInfo.getDocumentInfo,
   'Editor.getKeyBindings': GetKeyBindings.getKeyBindings,
   'Editor.getKeys': GetKeys.getKeys,
   'Editor.getLanguageId': ExternalGetPositionAtCursor.getLanguageId,
