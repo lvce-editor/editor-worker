@@ -106,6 +106,11 @@ export const getQuickPickMenuEntries = (): readonly QuickPickMenuEntry[] => {
       label: EditorStrings.editorUnindent(),
     },
     {
+      aliases: ['Developer: Inspect Editor Tokens', 'Inspect Tokens', 'Inspect Syntax Highlighting'],
+      id: 'Editor.inspectTokens',
+      label: EditorStrings.editorInspectTokens(),
+    },
+    {
       id: 'Editor.sortLinesAscending',
       label: EditorStrings.editorSortLinesAscending(),
     },
