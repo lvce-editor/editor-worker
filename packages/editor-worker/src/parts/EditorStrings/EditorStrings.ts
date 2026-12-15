@@ -213,6 +213,10 @@ export const editorUnindent = () => {
   return I18nString.i18nString(UiStrings.EditorUnindent)
 }
 
+export const editorInspectTokens = () => {
+  return I18nString.i18nString(UiStrings.EditorInspectTokens)
+}
+
 export const editorSortLinesAscending = () => {
   return I18nString.i18nString(UiStrings.EditorSortLinesAscending)
 }

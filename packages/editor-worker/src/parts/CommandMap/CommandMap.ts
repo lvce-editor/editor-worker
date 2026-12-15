@@ -100,6 +100,7 @@ import * as HandleWheel from '../EditorCommand/EditorCommandHandleWheel.ts'
 import * as IndentLess from '../EditorCommand/EditorCommandIndentLess.ts'
 import * as IndentMore from '../EditorCommand/EditorCommandIndentMore.ts'
 import * as InsertLineBreak from '../EditorCommand/EditorCommandInsertLineBreak.ts'
+import * as InspectTokens from '../EditorCommand/EditorCommandInspectTokens.ts'
 import * as MoveRectangleSelection from '../EditorCommand/EditorCommandMoveRectangleSelection.ts'
 import * as MoveRectangleSelectionPx from '../EditorCommand/EditorCommandMoveRectangleSelectionPx.ts'
 import * as EditorMoveSelection from '../EditorCommand/EditorCommandMoveSelection.ts'
@@ -462,6 +463,7 @@ export const commandMap = {
   'Editor.indentLess': wrapCommand(IndentLess.indentLess),
   'Editor.indentMore': wrapCommand(IndentMore.indentMore),
   'Editor.insertLineBreak': wrapCommand(InsertLineBreak.insertLineBreak),
+  'Editor.inspectTokens': wrapCommand(InspectTokens.inspectTokens),
   'Editor.loadContent': wrapCommand(loadContent),
   'Editor.moveLineDown': wrapCommand(MoveLineDown.moveLineDown),
   'Editor.moveLineUp': wrapCommand(MoveLineUp.moveLineUp),
