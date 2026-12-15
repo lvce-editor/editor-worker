@@ -17,7 +17,8 @@ import { root } from './root.ts'
 // Code lens styling (indentation, separators, muted UI font): Linux PR CI 1,209,516 -> 1,210,924 bytes (+0.12%); keep 1,000 bytes of headroom.
 // Code lens refresh and disabled-extension e2e fixture (merged with code lens styling): baseline 1,210,924; candidate 1,213,892 bytes (+2,968 bytes, +0.25%). Keep ~1,100 bytes of headroom.
 // Toggle Breadcrumbs quick pick command: baseline 1,214,724; candidate 1,215,724 bytes (+1,000 bytes, +0.08%). Keep ~1,300 bytes of headroom.
-export const threshold = 1_217_000
+// Editor: Inspect Tokens command: baseline 1,216,264; candidate 1,217,840 bytes (+1,576 bytes, +0.13%). Minified: 1,167,772 -> 1,169,348 (+1,576). Keep ~1,160 bytes of headroom.
+export const threshold = 1_219_000
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
