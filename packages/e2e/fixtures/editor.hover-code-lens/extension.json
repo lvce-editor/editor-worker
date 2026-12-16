@@ -1,0 +1,22 @@
+{
+  "id": "test.hover-code-lens",
+  "name": "Hover Code Lens",
+  "description": "Code lens provider for testing that hover ignores code lens rows",
+  "activation": ["onCodeLens:json", "onCommand:hoverCodeLens.provideCodeLenses"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "codeLensProviders": [
+    {
+      "id": "test.hover-code-lens.provider",
+      "languageId": "json",
+      "fileNames": ["hover-code-lens.json"],
+      "provideCommand": "hoverCodeLens.provideCodeLenses"
+    }
+  ],
+  "commands": [
+    {
+      "id": "hoverCodeLens.provideCodeLenses",
+      "label": "provideCodeLenses"
+    }
+  ]
+}

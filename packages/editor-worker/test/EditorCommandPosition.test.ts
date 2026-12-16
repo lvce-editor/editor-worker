@@ -121,3 +121,28 @@ test('at - clicking left of the text clamps to the start of the line', async () 
   }
   expect(await EditorCommandPosition.at(editor, 100, 55)).toEqual({ columnIndex: 0, rowIndex: 0 })
 })
+
+test('isCodeLensAt - detects the code lens view row above a document row', () => {
+  const codeLensRow = -0x1_00_00_00_00 - 1
+  const editor = {
+    deltaY: 0,
+    rowHeight: 20,
+    viewLineIndices: [0, codeLensRow, 1, 2],
+    y: 50,
+  }
+  expect(EditorCommandPosition.isCodeLensAt(editor, 55)).toBe(false)
+  expect(EditorCommandPosition.isCodeLensAt(editor, 75)).toBe(true)
+  expect(EditorCommandPosition.isCodeLensAt(editor, 95)).toBe(false)
+  expect(EditorCommandPosition.isCodeLensAt(editor, 10)).toBe(false)
+  expect(EditorCommandPosition.isCodeLensAt(editor, 500)).toBe(false)
+  expect(EditorCommandPosition.isCodeLensAt({ ...editor, deltaY: 20 }, 55)).toBe(true)
+})
+
+test('isCodeLensAt - returns false without synthetic view rows', () => {
+  const editor = {
+    deltaY: 0,
+    rowHeight: 20,
+    y: 0,
+  }
+  expect(EditorCommandPosition.isCodeLensAt(editor, 25)).toBe(false)
+})
