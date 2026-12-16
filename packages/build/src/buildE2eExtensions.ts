@@ -25,6 +25,7 @@ const extensionNames = [
   'editor.fold-provider',
   'editor.format-on-save',
   'editor.gutter-decoration-provider',
+  'editor.hover-code-lens',
   'editor.hover-show',
   'editor.hover-pending',
   'editor.linked-editing',

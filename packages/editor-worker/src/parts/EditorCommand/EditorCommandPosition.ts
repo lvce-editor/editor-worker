@@ -5,6 +5,20 @@ import * as EditorViewRows from '../EditorViewRows/EditorViewRows.ts'
 import * as GetAccurateColumnIndex from '../GetAccurateColumnIndex/GetAccurateColumnIndex.ts'
 import * as GetX from '../GetX/GetX.ts'
 
+const getVisualRowIndex = (editor: any, eventY: number): number => {
+  const { deltaY, rowHeight, y } = editor
+  return Math.floor((eventY - y + deltaY) / rowHeight)
+}
+
+export const isCodeLensAt = (editor: any, eventY: number): boolean => {
+  const { viewLineIndices } = editor
+  if (!viewLineIndices) {
+    return false
+  }
+  const viewRow = viewLineIndices[getVisualRowIndex(editor, eventY)]
+  return typeof viewRow === 'number' && EditorViewRows.isCodeLensRow(viewRow)
+}
+
 export const at = async (editor: any, eventX: number, eventY: number) => {
   Assert.object(editor)
   Assert.number(eventX)
@@ -12,7 +26,6 @@ export const at = async (editor: any, eventX: number, eventY: number) => {
   const {
     charWidth,
     deltaX,
-    deltaY,
     foldingRanges = [],
     fontFamily,
     fontSize,
@@ -21,13 +34,11 @@ export const at = async (editor: any, eventX: number, eventY: number) => {
     isMonospaceFont,
     letterSpacing,
     lines,
-    rowHeight,
     tabSize,
     viewLineIndices,
     x,
-    y,
   } = editor
-  const visualRowIndex = Math.floor((eventY - y + deltaY) / rowHeight)
+  const visualRowIndex = getVisualRowIndex(editor, eventY)
   if (visualRowIndex < 0) {
     return {
       columnIndex: 0,

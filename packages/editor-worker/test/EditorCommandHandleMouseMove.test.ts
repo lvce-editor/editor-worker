@@ -1,4 +1,5 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
+import { WidgetId } from '@lvce-editor/constants'
 import { ExtensionManagementWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import * as DecorationType from '../src/parts/DecorationType/DecorationType.ts'
 import * as Editors from '../src/parts/EditorStates/EditorStates.ts'
@@ -185,4 +186,56 @@ test('handleMouseMove - commits hover removal after moving away', async () => {
   await jest.advanceTimersByTimeAsync(200)
 
   expect(Editors.get(editor.uid).newState.widgets).toEqual([])
+})
+
+const codeLensViewRow = -0x1_00_00_00_00
+
+test('handleMouseMove - does not open hover over a code lens', async () => {
+  jest.useFakeTimers()
+  const editorWithCodeLens = {
+    ...editor,
+    codeLensRows: { 0: [{ extensionId: 'test', id: 1, label: 'lens', providerId: 'test' }] },
+    hoverEnabled: true,
+    viewLineIndices: [codeLensViewRow, 0],
+  }
+  Editors.set(editor.uid, editorWithCodeLens as any, editorWithCodeLens as any)
+  const renderPending = jest.fn()
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'Editor.renderPending': renderPending,
+  })
+
+  await EditorCommandHandleMouseMove.handleMouseMove(editorWithCodeLens, 25, 10, false)
+  await jest.advanceTimersByTimeAsync(200)
+
+  expect(showHover).not.toHaveBeenCalled()
+  expect(renderPending).not.toHaveBeenCalled()
+  expect(Editors.get(editor.uid).newState).toBe(editorWithCodeLens)
+
+  await EditorCommandHandleMouseMove.handleMouseMove(editorWithCodeLens, 25, 30, false)
+  await jest.advanceTimersByTimeAsync(200)
+
+  expect(showHover).toHaveBeenCalledWith(editorWithCodeLens, expect.objectContaining({ rowIndex: 0 }))
+})
+
+test('handleMouseMove - dismisses an open hover after moving onto a code lens', async () => {
+  jest.useFakeTimers()
+  const editorWithHover = {
+    ...editor,
+    codeLensRows: { 0: [{ extensionId: 'test', id: 1, label: 'lens', providerId: 'test' }] },
+    hoverEnabled: true,
+    viewLineIndices: [codeLensViewRow, 0],
+    widgets: [{ id: WidgetId.Hover }, { id: 'other' }],
+  }
+  Editors.set(editor.uid, editorWithHover as any, editorWithHover as any)
+  const renderPending = jest.fn()
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'Editor.renderPending': renderPending,
+  })
+
+  await EditorCommandHandleMouseMove.handleMouseMove(editorWithHover, 25, 10, false)
+  await jest.advanceTimersByTimeAsync(200)
+
+  expect(showHover).not.toHaveBeenCalled()
+  expect(Editors.get(editor.uid).newState.widgets).toEqual([{ id: 'other' }])
+  expect(renderPending).toHaveBeenCalledWith(editor.uid)
 })
