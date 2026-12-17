@@ -25,9 +25,12 @@ export const test: Test = async ({ Editor, expect, FileSystem, KeyBoard, Layout,
   await expect(explorerItems).toBeFocused()
   await expect(selection).toHaveAttribute('class', 'EditorSelection SelectionUnfocused')
   await expect(cursors).toHaveCount(0)
+  const editorRows = Locator('.EditorRow')
+  await expect(editorRows).toHaveCount(2)
+  const firstEditorRow = editorRows.nth(0)
   // No test page object exposes editor DOM focus without changing the document.
   // eslint-disable-next-line e2e/no-direct-click
-  await Locator('.EditorRow').nth(0).click()
+  await firstEditorRow.click()
   await new Promise((resolve) => setTimeout(resolve, 100))
   await expect(cursors).toHaveCount(1)
 }

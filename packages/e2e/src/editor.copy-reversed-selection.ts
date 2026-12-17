@@ -11,6 +11,7 @@ export const test: Test = async ({ ClipBoard, Command, Editor, FileSystem, Main,
   await Main.openUri(filePath)
   await Editor.setSelections(new Uint32Array([2, 3, 0, 2]))
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Editor.copy')
 
   await ClipBoard.shouldHaveText('pha beta\ngamma delta\neps')

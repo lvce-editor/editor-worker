@@ -20,9 +20,9 @@ const getDeleteLineOperations = (selections: Uint32Array): DeleteLineOperation[]
       startRowIndex,
     })
   }
-  operations.sort((a, b) => a.startRowIndex - b.startRowIndex || a.endRowIndex - b.endRowIndex)
+  const sortedOperations = operations.toSorted((a, b) => a.startRowIndex - b.startRowIndex || a.endRowIndex - b.endRowIndex)
   const mergedOperations: DeleteLineOperation[] = []
-  for (const operation of operations) {
+  for (const operation of sortedOperations) {
     const previous = mergedOperations.at(-1)
     if (previous && previous.endRowIndex + 1 >= operation.startRowIndex) {
       mergedOperations[mergedOperations.length - 1] = {

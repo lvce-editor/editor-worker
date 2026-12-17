@@ -3,10 +3,9 @@ import * as GetWidgetHotReloadDescriptor from '../GetWidgetHotReloadDescriptor/G
 import * as IsPersistentWidget from '../IsPersistentWidget/IsPersistentWidget.ts'
 
 export const saveState = async (state: EditorState, hotReload: unknown): Promise<any> => {
-  const { deltaY, endOfLine, explicitLanguageId, largeFile, lines, modified, redoStack, selections, undoStack, widgets: stateWidgets } = state
+  const { deltaY, endOfLine, explicitLanguageId, largeFile, lines, modified, redoStack, selections, undoStack, widgets: stateWidgets = [] } = state
   const widgets = []
-  const widgetsToSave = stateWidgets || []
-  for (const widget of widgetsToSave) {
+  for (const widget of stateWidgets) {
     if (!widget?.newState || !IsPersistentWidget.isPersistentWidget(widget.id)) {
       continue
     }

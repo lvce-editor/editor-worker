@@ -83,6 +83,7 @@ export const updateHorizontalLayout = async (state: EditorState): Promise<Editor
   const gutterWidth = showGutter ? Math.max(30, widths.get(gutterText)! + 1) : 0
   caches.set(owner, { font, widths })
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
     ...state,
     deltaX: clamp(deltaX, 0, Math.max(0, longestLineWidth - Math.max(0, width - gutterWidth))),
     gutterWidth,

@@ -8,8 +8,8 @@ export const test: Test = async ({ Command, expect, Extension, FileSystem, Locat
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/hover-code-lens.json`
   await FileSystem.writeFile(uri, '{\n  "name": "sample"\n}')
-  await Workspace.setUri(tmpDir)
   await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.hover-code-lens'))
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   const codeLens = Locator('.EditorCodeLenses')
   await expect(codeLens).toHaveCount(1)

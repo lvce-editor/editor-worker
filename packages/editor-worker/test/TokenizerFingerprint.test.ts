@@ -40,10 +40,10 @@ test('cycles, escaped import specifiers and literal dynamic imports are handled'
 })
 
 test('unavailable sources, unknown dynamic dependencies, import maps and resource imports are rejected', async () => {
-  await expect(getFingerprint(['/missing.js'])).rejects.toThrow()
+  await expect(getFingerprint(['/missing.js'])).rejects.toThrow('Cannot read tokenizer source')
   for (const source of ['import(name)', 'import(`./${name}.js`)', "import 'mapped-package'", 'console.log(import.meta.url)']) {
     sources.set('https://example.test/a.js', source)
-    await expect(getFingerprint(['/a.js'])).rejects.toThrow()
+    await expect(getFingerprint(['/a.js'])).rejects.toThrow(/^Tokenizer (has an unresolved dependency|uses import\.meta)$/)
   }
 })
 

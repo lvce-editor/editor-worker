@@ -9,8 +9,8 @@ export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main,
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.xyz`, `abcdefgh`)
-  await Workspace.setUri(tmpDir)
   await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/test.xyz`)
 
   // act

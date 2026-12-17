@@ -11,6 +11,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace 
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setCursor(0, 5)
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Editor.pasteText', `\n${pastedText}`)
 
   await Editor.shouldHaveText(`start\n${pastedText}\nend`)

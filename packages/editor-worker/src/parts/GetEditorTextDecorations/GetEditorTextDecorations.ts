@@ -58,6 +58,7 @@ export const getEditorTextDecorations = async (editor: EditorState): Promise<rea
 }
 
 export const refreshTextDecorations = async (editor: EditorState): Promise<EditorState> => ({
+  // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
   ...editor,
   textDecorations: await getEditorTextDecorations(editor),
 })

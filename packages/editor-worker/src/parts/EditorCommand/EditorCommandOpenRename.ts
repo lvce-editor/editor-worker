@@ -19,6 +19,7 @@ const newStateGenerator = async (state: RenameState, parentUid: number): Promise
   const diff = await RenameWorker.invoke('Rename.diff2', uid)
   const commands = await RenameWorker.invoke('Rename.render2', uid, diff)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
     ...state,
     commands,
   }

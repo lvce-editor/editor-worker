@@ -10,9 +10,8 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
 
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  const id = Date.now()
-  const firstName = `switch-tabs-first-${id}.txt`
-  const secondName = `switch-tabs-second-${id}.txt`
+  const firstName = 'switch-tabs-first.txt'
+  const secondName = 'switch-tabs-second.txt'
   const firstFile = `${tmpDir}/${firstName}`
   const secondFile = `${tmpDir}/${secondName}`
   await FileSystem.writeFile(firstFile, 'first file content')

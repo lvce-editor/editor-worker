@@ -149,10 +149,8 @@ export const detectAllLinksAsDecorations = (editor: any): number[] => {
     offset += line.length + 1 // +1 for newline
   }
 
-  if (providerRanges.length > 0) {
-    ranges.sort((a, b) => a.offset - b.offset)
-  }
-  for (const range of ranges) {
+  const sortedRanges = providerRanges.length > 0 ? ranges.toSorted((a, b) => a.offset - b.offset) : ranges
+  for (const range of sortedRanges) {
     // Add link decoration: offset, length, type, modifiers
     decorations.push(range.offset, range.length, DecorationType.Link, 0)
   }

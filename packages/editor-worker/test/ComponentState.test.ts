@@ -11,6 +11,7 @@ const { setComponentState } = await import('../src/parts/SetComponentState/SetCo
 const { commandMap } = await import('../src/parts/CommandMap/CommandMap.ts')
 
 beforeEach(() => {
+  EditorStates.clear()
   createEditor2(101, 'file:///test.txt', 0, 0, 800, 600, 0, '')
   updateDerivedState.mockClear()
 })

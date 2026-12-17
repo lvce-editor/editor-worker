@@ -52,6 +52,7 @@ export const handleSettingsChanged = async (state: EditorState, firaCodeFontUrl?
   ])
   const isMonospaceFont = !editorPreferences.disableMonospaceOptimizations && isFiraCode
   const editorWithUpdatedSettings: EditorState = {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
     ...state,
     ...editorPreferences,
     charWidth,

@@ -42,13 +42,16 @@ eventX five`
   await Editor.shouldHaveSelections(new Uint32Array([4, 0, 4, 6]))
   await Editor.shouldHaveText(text)
 
-  const editorRow = Locator('.EditorRow').nth(0)
+  const editorRows = Locator('.EditorRow')
+  await expect(editorRows).toHaveCount(5)
+  const editorRow = editorRows.nth(0)
   const editorInput = Locator('.EditorInput textarea')
   // No test page object exposes editor DOM focus without changing the document.
   // eslint-disable-next-line e2e/no-direct-click
   await editorRow.click()
   await expect(editorInput).toBeFocused()
   // Native focus precedes the asynchronous editor focus/keybinding update.
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Editor.handleFocus')
   await KeyBoard.press('Control+f')
   await expect(findWidgetInput).toBeFocused()

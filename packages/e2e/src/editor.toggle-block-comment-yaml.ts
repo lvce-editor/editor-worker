@@ -11,9 +11,11 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace 
   await Main.openUri(`${tmpDir}/test.yaml`)
   await Editor.setSelections(new Uint32Array([1, 0, 2, 17]))
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Editor.toggleBlockComment')
   await Editor.shouldHaveText('steps:\n  # run: test\n  # env: production')
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Editor.toggleBlockComment')
   await Editor.shouldHaveText(original)
 }

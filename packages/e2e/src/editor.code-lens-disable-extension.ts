@@ -7,8 +7,8 @@ export const test: Test = async ({ Command, expect, Extension, FileSystem, Locat
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/package.json`
   await FileSystem.writeFile(filePath, '{\n  "name": "sample"\n}')
-  await Workspace.setUri(tmpDir)
   await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.code-lens-disable'))
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(filePath)
 

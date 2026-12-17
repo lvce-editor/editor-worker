@@ -44,4 +44,5 @@ export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, Locat
   await expect(useRegularExpressionButton).toBeFocused()
 
   await FindWidget.focusNextElement()
+  await expect(findWidgetInput).toBeVisible()
 }

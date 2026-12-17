@@ -2,6 +2,8 @@ import { expect, test } from '@jest/globals'
 import * as Bidi from '../src/parts/Bidi/Bidi.ts'
 import { moveBidiCharacter } from '../src/parts/MoveBidiCharacter/MoveBidiCharacter.ts'
 
+const hebrewPointSheva = '\u{5B0}'
+
 const measure = async (text: string): Promise<number> => text.replaceAll('\t', '  ').length * 10
 
 test('ASCII and disabled text bypass bidi', () => {
@@ -30,7 +32,7 @@ test('canonical visual columns traverse both mixed boundaries in each direction'
 
 test('RTL graphemes, Arabic numbers, punctuation, and tabs retain logical offsets', async () => {
   expect(Bidi.getVisualColumns('אבג')).toEqual([3, 2, 1, 0])
-  expect(Bidi.getVisualColumns('א\u{5B0}ב')).toEqual([3, 2, 0])
+  expect(Bidi.getVisualColumns(`א${hebrewPointSheva}ב`)).toEqual([3, 2, 0])
   for (const line of ['שלום 123 עולם', 'مرحبا 123 عالم', "'א' => value,", '\tabג', 'a😀אבz']) {
     const columns = Bidi.getVisualColumns(line)
     expect(new Set(columns).size).toBe(columns.length)

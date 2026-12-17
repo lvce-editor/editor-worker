@@ -35,6 +35,7 @@ const newStateGenerator = async (
   const diff = await CompletionWorker.invoke('Completions.diff2', uid)
   const commands = await CompletionWorker.invoke('Completions.render2', uid, diff)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
     ...state,
     automatic,
     commands,

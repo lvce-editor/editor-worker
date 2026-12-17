@@ -1,6 +1,7 @@
 import type { EditorState } from '../State/State.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import * as EditorCommandSave from '../EditorCommand/EditorCommandSave.ts'
+import * as EditorStates from '../EditorStates/EditorStates.ts'
 import * as WrapCommands from '../WrapCommands/WrapCommands.ts'
 
 export const save = async (uid: number, skipFormatting = false): Promise<void> => {
@@ -21,6 +22,11 @@ export const save = async (uid: number, skipFormatting = false): Promise<void> =
     await ApplicationRpc.invoke(savedFrom.applicationId, 'Main.handleUriChange', savedFrom.uri, saved.uri)
   }
   if (saved && postSaveSnapshot) {
-    setTimeout(() => void WrapCommands.formatAfterSave(uid, saved), 0)
+    setTimeout(() => {
+      if (!EditorStates.get(uid)) {
+        return
+      }
+      void WrapCommands.formatAfterSave(uid, saved)
+    }, 0)
   }
 }

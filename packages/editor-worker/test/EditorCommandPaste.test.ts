@@ -24,10 +24,14 @@ jest.unstable_mockModule('../src/parts/EditorCommand/EditorCommandPasteText.ts',
 }))
 
 const { RendererWorker } = await import('@lvce-editor/rpc-registry')
+
 const ApplicationRpc = await import('../src/parts/ApplicationRpc/ApplicationRpc.ts')
 const EditorStates = await import('../src/parts/EditorStates/EditorStates.ts')
 const EditorPasteText = await import('../src/parts/EditorCommand/EditorCommandPasteText.ts')
 const EditorPaste = await import('../src/parts/EditorCommand/EditorCommandPaste.ts')
+
+const nullCharacter = '\u{0}'
+const latinSmallLetterYWithDiaeresis = '\u{FF}'
 
 test('paste image into markdown document', async () => {
   const image = new Blob([new Uint8Array([0, 255, 42])], { type: 'image/png' })
@@ -42,7 +46,7 @@ test('paste image into markdown document', async () => {
   }
   // @ts-ignore
   EditorStates.get.mockReturnValue({ newState: editor })
-  const binaryContent = '\u{0}\u{FF}*'
+  const binaryContent = `${nullCharacter}${latinSmallLetterYWithDiaeresis}*`
 
   await EditorPaste.paste(editor)
 

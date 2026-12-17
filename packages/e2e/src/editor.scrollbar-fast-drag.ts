@@ -32,4 +32,5 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(editorRows).toContainText('line 3')
 
   await Command.execute('Editor.handlePointerUp')
+  await expect(editorRows).toContainText('line 3')
 }

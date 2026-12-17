@@ -8,6 +8,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard
   await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setCursor(0, 0)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Editor.handleFocus')
   await Editor.shouldHaveSelections(new Uint32Array([0, 0, 0, 0]))
   const editorInput = Locator('.EditorInput textarea')

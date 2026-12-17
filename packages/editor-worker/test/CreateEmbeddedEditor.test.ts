@@ -97,7 +97,7 @@ test('rejects global and unknown commands without poisoning the queue', async ()
 test('a failed command does not prevent subsequent edits', async () => {
   const editor = await createEmbeddedEditor(options)
   try {
-    await expect(editor.execute('selectWord', 99, 0)).rejects.toThrow()
+    await expect(editor.execute('selectWord', 99, 0)).rejects.toThrow(TypeError)
     await editor.execute('copyLineDown')
     expect(editor.getState().lines).toEqual(['hello', 'hello', 'world'])
   } finally {

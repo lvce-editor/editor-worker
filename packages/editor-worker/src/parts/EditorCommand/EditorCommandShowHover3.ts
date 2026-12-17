@@ -15,6 +15,7 @@ const newStateGenerator = async (state: HoverState, parentUid: number): Promise<
   const diff = await HoverWorker.invoke('Hover.diff2', uid)
   const commands = await HoverWorker.invoke('Hover.render2', uid, diff)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
     ...state,
     commands,
   }

@@ -22,7 +22,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   const tmpDir = await FileSystem.getTmpDir()
   await Workspace.setUri(tmpDir)
   for (let cycle = 0; cycle < 3; cycle++) {
-    const uri = `${tmpDir}/target-${Date.now()}-${cycle}.pending-hover`
+    const uri = `${tmpDir}/target-${cycle}.pending-hover`
     await FileSystem.writeFile(uri, 'hover target')
     await Main.closeAllEditors()
     await Main.openUri(uri)

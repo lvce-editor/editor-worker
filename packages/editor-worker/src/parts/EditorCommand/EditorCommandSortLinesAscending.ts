@@ -4,9 +4,7 @@ import * as TextDocument from '../TextDocument/TextDocument.ts'
 
 // @ts-ignore
 const getSortedLines = (lines) => {
-  const newLines = [...lines]
-  newLines.sort(Compare.compareString)
-  return newLines
+  return [...lines].toSorted(Compare.compareString)
 }
 
 const origin = 'sort-lines-ascending'

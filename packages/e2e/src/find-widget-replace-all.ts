@@ -13,8 +13,10 @@ export const test: Test = async ({ Command, Editor, FileSystem, Locator, Main, W
 
   await Editor.openFind()
   await Locator('.FindWidget .MultilineInputBox').type('beta')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('FindWidget.toggleReplace')
   await Locator('.FindWidgetReplace .MultilineInputBox').type('delta')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('FindWidget.replaceAll')
 
   await Editor.shouldHaveText('alpha delta\ndelta gamma')

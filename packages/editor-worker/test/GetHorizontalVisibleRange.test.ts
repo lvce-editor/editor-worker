@@ -1,6 +1,9 @@
 import { expect, jest, test } from '@jest/globals'
 import * as GetHorizontalVisibleRange from '../src/parts/GetHorizontalVisibleRange/GetHorizontalVisibleRange.ts'
 
+const combiningAcuteAccent = '\u{301}'
+const womanTechnologist = '\u{1F469}\u{200D}\u{1F4BB}'
+
 test('does not segment short rows or the start of a line while rendering selections', () => {
   const segmenter = jest.spyOn(Intl, 'Segmenter').mockImplementation(() => {
     throw new Error('unexpected grapheme segmentation')
@@ -30,13 +33,13 @@ test('clips long lines around the horizontally scrolled viewport with overscan',
 })
 
 test('never splits a combining sequence or a multi-code-point emoji', () => {
-  const line = 'ae\u{301}b👩‍💻cdef'
+  const line = `ae${combiningAcuteAccent}b👩‍💻cdef`
   const { end, start } = GetHorizontalVisibleRange.getHorizontalVisibleRange(line, 2, 1, 1, 2, 5)
   expect(line.slice(start, end)).toBe('b👩‍💻')
 })
 
 test('uses supplied worker grapheme boundaries for display columns and ranges', () => {
-  const line = 'a\u{301}\u{1F469}\u{200D}\u{1F4BB}bcdef'
+  const line = `a${combiningAcuteAccent}${womanTechnologist}bcdef`
   const segments = [0, 2, 7, 8, 9, 10, 11, 12]
   expect(GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, 7, 2, segments)).toBe(7)
   expect(GetHorizontalVisibleRange.getHorizontalVisibleRange(line, 2, 1, 1, 2, 5, segments)).toEqual({
@@ -54,7 +57,7 @@ test('uses measured prefix widths for proportional text and partial tokens', asy
 })
 
 test('keeps worker grapheme boundaries when measuring long rows', async () => {
-  const line = 'a\u{301}\u{1F469}\u{200D}\u{1F4BB}bcdef'
+  const line = `a${combiningAcuteAccent}${womanTechnologist}bcdef`
   const segments = [0, 2, 7, 8, 9, 10, 11, 12]
   const [range] = await GetHorizontalVisibleRange.getHorizontalVisibleRangesMeasured(
     [{ averageCharWidth: 1, deltaX: 2, line, segments, tabSize: 2, threshold: 5, width: 1 }],
@@ -140,15 +143,19 @@ test('ASCII horizontal ranges do not initialize ICU grapheme segmentation', asyn
   }
 })
 
-test.each(['', '\t', 'hello world', Array.from({ length: 95 }, (_, index) => String.fromCodePoint(index + 32)).join(''), 'a\r\nb', 'a\u{301}👩‍💻'])(
-  'preserves grapheme display columns for %p',
-  (line) => {
-    const segments = Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(line), ({ index }) => index)
-    segments.push(line.length)
-    for (let index = 0; index <= line.length; index++) {
-      expect(GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, index, 4)).toBe(
-        GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, index, 4, segments),
-      )
-    }
-  },
-)
+test.each([
+  '',
+  '\t',
+  'hello world',
+  Array.from({ length: 95 }, (_, index) => String.fromCodePoint(index + 32)).join(''),
+  'a\r\nb',
+  `a${combiningAcuteAccent}👩‍💻`,
+])('preserves grapheme display columns for %p', (line) => {
+  const segments = Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(line), ({ index }) => index)
+  segments.push(line.length)
+  for (let index = 0; index <= line.length; index++) {
+    expect(GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, index, 4)).toBe(
+      GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, index, 4, segments),
+    )
+  }
+})

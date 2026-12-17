@@ -1,4 +1,4 @@
-import { expect, test } from '@jest/globals'
+import { beforeEach, expect, test } from '@jest/globals'
 import { MockRpc } from '@lvce-editor/rpc'
 import { ExtensionHost, RendererWorker, SyntaxHighlightingWorker, TextMeasurementWorker } from '@lvce-editor/rpc-registry'
 
@@ -12,6 +12,10 @@ SyntaxHighlightingWorker.set(MockRpc.create({ commandMap: {}, invoke: async () =
 import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 import * as EditorStates from '../src/parts/EditorStates/EditorStates.ts'
 import { emptyEditor } from '../src/parts/EmptyEditor/EmptyEditor.ts'
+
+beforeEach(() => {
+  EditorStates.clear()
+})
 
 test('editor mutation RPC acknowledges completion without returning document history', async () => {
   const uid = 71

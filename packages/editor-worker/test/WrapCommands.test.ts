@@ -257,6 +257,7 @@ test('mouse moves skip superseded queued work and never commit an obsolete resul
       started.resolve()
       await active.promise
     }
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
     return { ...state, text: String(offset) }
   })
   const first = command(1, 0)
@@ -383,6 +384,7 @@ test('serializes commands for editors showing the same uri', async () => {
     await Promise.resolve()
     order.push(`end-${label}`)
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
       ...state,
       text: state.text + label,
     }
@@ -785,6 +787,7 @@ test('ignores editor focus events queued while a rename widget is opening', asyn
     started.resolve()
     await finish.promise
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
       ...state,
       focus: WhenExpression.FocusEditorRename,
       focused: false,
@@ -849,6 +852,7 @@ test('deferred provider work does not block editing and cannot overwrite an inte
   const hover = WrapCommands.wrapDeferredCommand(async (state: any) => {
     started.resolve()
     await provider.promise
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
     return { ...state, text: 'stale hover state' }
   })
   const pendingHover = hover(1)
@@ -909,6 +913,7 @@ test.each([false, true])('does not apply deferred results after disposal (recrea
   const command = WrapCommands.wrapDeferredCommand(async (state: any) => {
     started.resolve()
     await provider.promise
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
     return { ...state, text: 'stale' }
   })
   const pending = command(1)
@@ -1033,6 +1038,7 @@ test('does not restore an editor disposed while its command is awaiting work', a
   const command = WrapCommands.wrapCommand(async (state: any) => {
     await Promise.resolve()
     EditorStates.dispose(1)
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
     return { ...state, text: 'stale' }
   })
   await command(1)
@@ -1059,6 +1065,7 @@ test.each([false, true])('does not overwrite a replacement editor after pending 
     original.lifecycle.disposed = true
     EditorStates.dispose(1)
     EditorStates.set(1, replacement, replacement)
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
     return { ...state, text: 'stale' }
   }
   if (derived) {

@@ -235,7 +235,12 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
         }
       }
       if (shouldFormatAfterSave) {
-        setTimeout(() => void formatAfterSave(uid, finalEditor), 0)
+        setTimeout(() => {
+          if (!Editors.get(uid)) {
+            return
+          }
+          void formatAfterSave(uid, finalEditor)
+        }, 0)
       }
       if (lines !== finalEditor.lines && !isUntitledFile(finalEditor.uri)) {
         AutoSave.schedule(uid, (token) => saveAfterDelay(uid, token))

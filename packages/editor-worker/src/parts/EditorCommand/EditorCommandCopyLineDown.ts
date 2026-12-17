@@ -16,9 +16,9 @@ const getCopyLineOperations = (selections: Uint32Array): CopyLineOperation[] => 
       startRowIndex,
     })
   }
-  operations.sort((a, b) => a.startRowIndex - b.startRowIndex || a.endRowIndex - b.endRowIndex)
+  const sortedOperations = operations.toSorted((a, b) => a.startRowIndex - b.startRowIndex || a.endRowIndex - b.endRowIndex)
   const mergedOperations: CopyLineOperation[] = []
-  for (const operation of operations) {
+  for (const operation of sortedOperations) {
     const previous = mergedOperations.at(-1)
     if (previous && previous.endRowIndex >= operation.startRowIndex) {
       mergedOperations[mergedOperations.length - 1] = {

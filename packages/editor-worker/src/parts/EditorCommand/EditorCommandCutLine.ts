@@ -8,7 +8,7 @@ import * as EditorCommandReplaceRange from './EditorCommandReplaceRange.ts'
 export const cutLine = async (editor: any) => {
   const { lines, selections } = editor
   const seenRows = new Set<number>()
-  const rows: number[] = []
+  const unsortedRows: number[] = []
   for (let i = 0; i < selections.length; i += 4) {
     const [startRowIndex] = GetSelectionPairs.getSelectionPairs(selections, i)
     if (seenRows.has(startRowIndex)) {
@@ -16,9 +16,9 @@ export const cutLine = async (editor: any) => {
     }
 
     seenRows.add(startRowIndex)
-    rows.push(startRowIndex)
+    unsortedRows.push(startRowIndex)
   }
-  rows.sort((a, b) => a - b)
+  const rows = unsortedRows.toSorted((a, b) => a - b)
   const ranges: number[][] = []
   const cutLines: string[] = []
   const removedRows: number[] = []

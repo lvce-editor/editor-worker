@@ -34,7 +34,7 @@ test('expired, truncated and wrong-format entries are misses', () => {
 
 test('unsupported token values cannot be persisted', () => {
   for (const tokens of [[1], [1, -1], [NaN, 1], [2 ** 32, 1], [1, 1.5]]) {
-    expect(() => encode({ embeddedResults: [], tokenizersToLoad: [], tokens: [{ tokens }] }, now + 1000)).toThrow()
+    expect(() => encode({ embeddedResults: [], tokenizersToLoad: [], tokens: [{ tokens }] }, now + 1000)).toThrow('Invalid token array')
   }
   expect(encode({ ...viewport, tokenizersToLoad: ['javascript'] }, now + 1000)).toBeUndefined()
 })

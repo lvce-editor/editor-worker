@@ -51,6 +51,7 @@ export const showDiagnostic = async (editor: any, diagnostic: any): Promise<any>
   const newStateGenerator = async (state: HoverState): Promise<HoverState> => {
     const hoverInfo = await GetDiagnosticHoverInfo.getDiagnosticHoverInfo(editor, diagnostic)
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
       ...state,
       ...hoverInfo,
     }

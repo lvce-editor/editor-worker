@@ -24,14 +24,13 @@ const renderLines = {
     if (incrementalEdits !== emptyIncrementalEdits) {
       return [/* method */ 'setIncrementalEdits', /* incrementalEdits */ incrementalEdits]
     }
-    const { diagnostics, differences, endOfLineDecorations, textInfos } = newState
-    newState.differences = differences
+    const { diagnostics = [], differences, endOfLineDecorations, textInfos } = newState
     const { highlightedLine, visibleLineIndices, visibleViewLineIndices } = newState
     const dom = GetEditorRowsVirtualDom.getEditorRowsVirtualDom(textInfos, differences, {
       charWidth: newState.charWidth,
       codeLensRows: newState.codeLensRows,
       deltaX: newState.deltaX,
-      diagnostics: diagnostics || [],
+      diagnostics,
       endOfLineDecorations,
       highlightedLine,
       horizontalVirtualizationThreshold: newState.horizontalVirtualizationThreshold,
