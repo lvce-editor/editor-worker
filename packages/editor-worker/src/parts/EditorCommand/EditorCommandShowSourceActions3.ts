@@ -15,6 +15,7 @@ const newStateGenerator = async (state: SourceActionState, parentUid: number): P
   const diff = await SourceActionWorker.invoke('SourceActions.diff2', uid)
   const commands = await SourceActionWorker.invoke('SourceActions.render2', uid, diff)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
     ...state,
     commands,
   }

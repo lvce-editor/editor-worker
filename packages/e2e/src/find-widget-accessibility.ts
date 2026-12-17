@@ -61,4 +61,5 @@ content 2`,
   const findWidgetButtonClose = Locator('.FindWidget [name="Close"]')
   await expect(findWidgetButtonClose).toHaveAttribute('title', 'Close')
   await FindWidget.close()
+  await expect(findWidgetInput).toBeHidden()
 }

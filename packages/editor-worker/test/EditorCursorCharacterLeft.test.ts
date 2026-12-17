@@ -2,6 +2,8 @@ import { expect, test } from '@jest/globals'
 import * as EditorCursorLeft from '../src/parts/EditorCommand/EditorCommandCursorCharacterLeft.ts'
 import * as EditorSelection from '../src/parts/EditorSelection/EditorSelection.ts'
 
+const zeroWidthSpace = '\u{200B}'
+
 test('editorCursorCharacterLeft - at start', () => {
   const editor = {
     lineCache: [],
@@ -91,7 +93,7 @@ test('editorCursorCharacterLeft - emoji - 👮🏽‍♀️', () => {
 test('editorCursorCharacterLeft - unicode - zero width space', () => {
   const editor = {
     lineCache: [],
-    lines: ['\u{200B}'],
+    lines: [zeroWidthSpace],
     primarySelectionIndex: 0,
     selections: EditorSelection.fromRange(0, 0, 0, 0),
   }

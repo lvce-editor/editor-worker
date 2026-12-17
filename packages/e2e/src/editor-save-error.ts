@@ -21,5 +21,6 @@ export const test: Test = async ({ Editor, expect, Extension, Locator, Main, Wor
   await Main.save()
 
   // assert
+  await Editor.shouldHaveText('Hello World')
   // TODO should probably show a notification or modal with the error message
 }

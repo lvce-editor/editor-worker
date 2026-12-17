@@ -36,7 +36,7 @@ export const test: Test = async ({
   const tmpDir = await FileSystem.getTmpDir()
   await Workspace.setUri(tmpDir)
   for (let cycle = 0; cycle < 3; cycle++) {
-    const uri = `${tmpDir}/target-${Date.now()}-${cycle}.pending-hover`
+    const uri = `${tmpDir}/target-${cycle}.pending-hover`
     const otherUri = `${tmpDir}/other-${cycle}.txt`
     await FileSystem.writeFile(uri, 'hover target')
     await FileSystem.writeFile(otherUri, 'other file')

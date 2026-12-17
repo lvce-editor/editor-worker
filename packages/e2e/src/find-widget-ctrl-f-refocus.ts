@@ -19,7 +19,9 @@ export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, KeyBo
   await expect(findWidgetMatchCount).toHaveText('1 of 6')
 
   const editorInput = Locator('[name="editor"]')
-  const editorRow = Locator('.EditorRow').nth(0)
+  const editorRows = Locator('.EditorRow')
+  await expect(editorRows).toHaveCount(2)
+  const editorRow = editorRows.nth(0)
   // No test page object exposes editor DOM focus without changing the document.
   // eslint-disable-next-line e2e/no-direct-click
   await editorRow.click()

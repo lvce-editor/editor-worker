@@ -9,6 +9,7 @@ import * as WidgetRegistry from '../src/parts/WidgetRegistry/WidgetRegistry.ts'
 import * as WidgetRevision from '../src/parts/WidgetRevision/WidgetRevision.ts'
 
 beforeEach(() => {
+  EditorStates.clear()
   WidgetRevision.reset()
 })
 
@@ -55,6 +56,7 @@ test('addWidgetToEditor stages full-focus widget before async load resolves', as
     async (state: any) => {
       await deferred.promise
       return {
+        // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
         ...state,
         loaded: true,
       }
@@ -118,6 +120,7 @@ test('addWidgetToEditor hydrates full-focus widget against latest state after an
     async (state: any) => {
       await deferred.promise
       return {
+        // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
         ...state,
         loaded: true,
       }
@@ -157,6 +160,7 @@ test('addWidgetToEditor does not resurrect full-focus widget removed during asyn
     async (state: any) => {
       await deferred.promise
       return {
+        // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
         ...state,
         loaded: true,
       }
@@ -191,6 +195,7 @@ test('addWidgetToEditor restores staged full-focus widget after a stale editor u
     async (state: any) => {
       await deferred.promise
       return {
+        // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- the test command deliberately returns state captured before the await to exercise stale-result handling
         ...state,
         loaded: true,
       }

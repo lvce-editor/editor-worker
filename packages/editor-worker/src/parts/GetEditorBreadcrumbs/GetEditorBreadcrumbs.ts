@@ -57,7 +57,7 @@ const getSymbolBreadcrumbs = (symbols: readonly DocumentSymbol[], offset: number
 }
 
 export const getEditorBreadcrumbs = (state: EditorBreadcrumbState): readonly EditorBreadcrumb[] => {
-  const { breadcrumbsEnabled, documentSymbols, lines, primarySelectionIndex, selections, uri, workspaceUri = '' } = state
+  const { breadcrumbsEnabled, documentSymbols = [], lines, primarySelectionIndex, selections, uri, workspaceUri = '' } = state
   if (!breadcrumbsEnabled) {
     return []
   }
@@ -65,5 +65,5 @@ export const getEditorBreadcrumbs = (state: EditorBreadcrumbState): readonly Edi
   const rowIndex = selections[selectionIndex + 2] ?? selections[selectionIndex] ?? 0
   const columnIndex = selections[selectionIndex + 3] ?? selections[selectionIndex + 1] ?? 0
   const offset = TextDocument.offsetAt({ lines }, rowIndex, columnIndex)
-  return [...getFileBreadcrumbs(uri, workspaceUri), ...getSymbolBreadcrumbs(documentSymbols || [], offset)]
+  return [...getFileBreadcrumbs(uri, workspaceUri), ...getSymbolBreadcrumbs(documentSymbols, offset)]
 }

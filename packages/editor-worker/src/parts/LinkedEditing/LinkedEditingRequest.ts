@@ -72,6 +72,11 @@ const request = async (uid: number): Promise<void> => {
   }
 }
 
+export const dispose = (uid: number): void => {
+  clearTimeout(timeouts.get(uid))
+  timeouts.delete(uid)
+}
+
 const schedule = (uid: number): void => {
   clearTimeout(timeouts.get(uid))
   timeouts.set(

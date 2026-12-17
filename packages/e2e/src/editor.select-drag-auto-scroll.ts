@@ -22,4 +22,5 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(line100).toBeVisible()
   await Editor.shouldHaveSelections(new Uint32Array([1, 0, 99, 0]))
   await Command.execute('Editor.handlePointerUp')
+  await Editor.shouldHaveSelections(new Uint32Array([1, 0, 99, 0]))
 }

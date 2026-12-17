@@ -7,8 +7,8 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   const uri = `${tmpDir}/repeated-scroll-preserves-scroll.diagnostics-scroll`
   const content = Array.from({ length: 200 }, (_, index) => `é line ${index + 1}`).join('\n')
   await FileSystem.writeFile(uri, content)
-  await Workspace.setUri(tmpDir)
   await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.diagnostics-scroll-race'))
+  await Workspace.setUri(tmpDir)
   await Settings.update({ 'editor.diagnostics': true })
   await Main.openUri(uri)
   await Command.execute('Editor.resize', { height: 120, width: 800, x: 0, y: 0 }, 10)

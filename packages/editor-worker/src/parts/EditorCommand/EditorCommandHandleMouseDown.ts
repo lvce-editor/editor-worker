@@ -60,6 +60,7 @@ const startTextDrag = async (state: EditorState, x: number, y: number): Promise<
       text,
     })
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
       ...state,
       isSelecting: false,
       textDragDropPosition: position,

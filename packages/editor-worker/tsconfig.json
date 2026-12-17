@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "libReplacement": false,
+    "noFallthroughCasesInSwitch": true,
     "lib": ["esnext", "webworker"],
     "checkJs": true,
     "target": "esnext",

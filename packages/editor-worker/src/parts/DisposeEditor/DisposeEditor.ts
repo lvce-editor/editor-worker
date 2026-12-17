@@ -8,6 +8,7 @@ import * as EditorHoverDismissalState from '../EditorHoverDismissalState/EditorH
 import * as EditorHoverState from '../EditorHoverState/EditorHoverState.ts'
 import * as EditorMessageDismissalState from '../EditorMessageDismissalState/EditorMessageDismissalState.ts'
 import * as EditorStates from '../EditorStates/EditorStates.ts'
+import * as LinkedEditingRequest from '../LinkedEditing/LinkedEditingRequest.ts'
 import { notifyEditorStatusCleared } from '../NotifyEditorStatusChange/NotifyEditorStatusChange.ts'
 import * as RenameWorker from '../RenameWorker/RenameWorker.ts'
 import * as RenderedDoms from '../RenderedDoms/RenderedDoms.ts'
@@ -36,6 +37,7 @@ export const disposeEditor = async (editorUid: number): Promise<readonly any[]> 
   }
   RenderedDoms.dispose(editorUid)
   AutoSave.dispose(editorUid)
+  LinkedEditingRequest.dispose(editorUid)
   EditorDocumentLinks.clear(editorUid)
   EditorDocumentHighlights.cancel(editorUid)
   EditorHoverState.clear(editorUid)

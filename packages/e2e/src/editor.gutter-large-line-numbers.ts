@@ -20,5 +20,6 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
     await expect(secondLineNumber).toHaveText(String(rowIndex + 2))
     await expect(secondLineNumber).toHaveCSS('contain', 'content')
     await Editor.setDeltaY(-rowIndex * 20)
+    await expect(firstLineNumber).toHaveText('1')
   }
 }

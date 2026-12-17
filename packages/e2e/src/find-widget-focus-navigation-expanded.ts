@@ -22,6 +22,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, Locat
   await FindWidget.focusNextElement()
 
   // assert
+  await expect(findWidgetInput).toBeVisible()
 
   // TODO when navgating with replace expanded, after focusing the last
   // input button it should focus the replace element

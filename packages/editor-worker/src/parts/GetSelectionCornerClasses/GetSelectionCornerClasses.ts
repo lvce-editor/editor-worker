@@ -14,8 +14,9 @@ export const getSelectionCornerClasses = (selections: readonly number[]): readon
   }
   // Prefix maxima make overlapping intervals searchable in logarithmic time.
   for (const rows of edges) {
-    for (const row of rows.values()) {
-      row.sort((a, b) => a[0] - b[0])
+    for (const [key, unsortedRow] of rows) {
+      const row = unsortedRow.toSorted((a, b) => a[0] - b[0])
+      rows.set(key, row)
       for (let i = 1; i < row.length; i++) {
         row[i][1] = Math.max(row[i][1], row[i - 1][1])
       }

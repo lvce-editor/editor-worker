@@ -285,7 +285,12 @@ const wrapTypingCommand = (
         editor.widgets?.some((widget: any) => widget.id === WidgetId.Completion && widget.newState.automatic))
     ) {
       void updateAutomaticCompletionDeferred(uid)
-        .then(() => RendererWorker.invoke('Editor.renderPending', uid))
+        .then(async () => {
+          if (!Editors.get(uid)) {
+            return
+          }
+          await RendererWorker.invoke('Editor.renderPending', uid)
+        })
         .catch((error) => ErrorHandling.handleError(error, 'Failed to open completion widget: '))
     }
   }

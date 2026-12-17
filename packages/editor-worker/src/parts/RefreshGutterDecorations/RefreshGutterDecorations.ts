@@ -6,6 +6,7 @@ import { getEditorGutterDecorations } from '../GetEditorGutterDecorations/GetEdi
 export const refreshGutterDecorations = async (editor: EditorState): Promise<EditorState> => {
   const gutterDecorations = await getEditorGutterDecorations(editor)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
     ...editor,
     gutterDecorations,
   }

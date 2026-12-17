@@ -93,15 +93,15 @@ export const toLinkedEditingRanges = (lines: readonly string[], ranges: unknown,
     }
     result.push({ endColumnIndex, rowIndex, startColumnIndex })
   }
-  result.sort(compareRanges)
-  for (let i = 1; i < result.length; i++) {
-    const previous = result[i - 1]
-    const current = result[i]
+  const sortedResult = result.toSorted(compareRanges)
+  for (let i = 1; i < sortedResult.length; i++) {
+    const previous = sortedResult[i - 1]
+    const current = sortedResult[i]
     if (previous.rowIndex === current.rowIndex && previous.endColumnIndex > current.startColumnIndex) {
       return undefined
     }
   }
-  return containsOffset ? result : undefined
+  return containsOffset ? sortedResult : undefined
 }
 
 const findRangeIndex = (ranges: readonly LinkedEditingRange[], rowIndex: number, startColumnIndex: number, endColumnIndex: number): number => {

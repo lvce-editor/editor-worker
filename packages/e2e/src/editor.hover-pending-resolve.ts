@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.hover-pending'))
   const tmpDir = await FileSystem.getTmpDir()
   for (let cycle = 0; cycle < 3; cycle++) {
-    const uri = `${tmpDir}/resolve-${Date.now()}-${cycle}.pending-hover`
+    const uri = `${tmpDir}/resolve-${cycle}.pending-hover`
     await FileSystem.writeFile(uri, 'hover target')
     await Main.closeAllEditors()
     await Main.openUri(uri)

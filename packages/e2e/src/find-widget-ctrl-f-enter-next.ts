@@ -42,7 +42,9 @@ eventX five`
   await Editor.shouldHaveSelections(new Uint32Array([4, 0, 4, 6]))
   await Editor.shouldHaveText(text)
 
-  const editorRow = Locator('.EditorRow').nth(0)
+  const editorRows = Locator('.EditorRow')
+  await expect(editorRows).toHaveCount(5)
+  const editorRow = editorRows.nth(0)
   const editorInput = Locator('.EditorInput textarea')
   // No test page object exposes editor DOM focus without changing the document.
   // eslint-disable-next-line e2e/no-direct-click

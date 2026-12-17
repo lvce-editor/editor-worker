@@ -1,8 +1,12 @@
-import { expect, test } from '@jest/globals'
+import { beforeEach, expect, test } from '@jest/globals'
 import * as EditorStates from '../src/parts/EditorStates/EditorStates.ts'
 import { emptyIncrementalEdits } from '../src/parts/EmptyIncrementalEdits/EmptyIncrementalEdits.ts'
 import * as GetEditorRowsVirtualDom from '../src/parts/GetEditorRowsVirtualDom/GetEditorRowsVirtualDom.ts'
 import * as RenderEditor from '../src/parts/RenderEditor/RenderEditor.ts'
+
+beforeEach(() => {
+  EditorStates.clear()
+})
 
 test('renderEditor rerenders token classes when diagnostics change', async () => {
   const uid = 910_008

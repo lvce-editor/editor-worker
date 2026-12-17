@@ -1,7 +1,11 @@
-import { expect, test } from '@jest/globals'
+import { beforeEach, expect, test } from '@jest/globals'
 import * as EditorStates from '../src/parts/EditorStates/EditorStates.ts'
 import * as RenderEditor from '../src/parts/RenderEditor/RenderEditor.ts'
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
+
+beforeEach(() => {
+  EditorStates.clear()
+})
 
 test('renderEditor focuses the editor when pointer selection starts', async () => {
   const uid = 910_002
