@@ -11,7 +11,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace 
 
   await Command.execute('Editor.setIndentation', false)
   await Editor.setCursor(0, 0)
-  await Command.execute('Editor.handleTab')
+  await Editor.handleTab()
 
   await Editor.shouldHaveText('\tcontent')
 }

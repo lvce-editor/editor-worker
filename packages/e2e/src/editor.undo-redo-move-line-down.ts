@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace 
   await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setCursor(0, 0)
-  await Command.execute('Editor.moveLineDown')
+  await Editor.moveLineDown()
 
   await Command.execute('Editor.undo')
   await Command.execute('Editor.redo')

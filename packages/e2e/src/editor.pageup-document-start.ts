@@ -39,9 +39,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, KeyBoard, Locator
   if (repeatedPageUpSelections[0] !== 0 || repeatedPageUpSelections[1] !== 0) {
     throw new Error('Repeated PageUp moved the cursor away from document position 0/0')
   }
-  if ((await Editor.getText()) !== originalText) {
-    throw new Error('PageUp changed the document contents')
-  }
+  await Editor.shouldHaveText(originalText)
 
   const emptyFilePath = `${tmpDir}/empty.txt`
   await FileSystem.writeFile(emptyFilePath, '')

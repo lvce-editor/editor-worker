@@ -5,14 +5,14 @@ export const name = 'editor.handle-tab-insert-spaces'
 // Requires the full editor fixture to open a document and dispatch its editor actions.
 export const skip = 1
 
-export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace }) => {
+export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, 'ab')
   await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setCursor(0, 1)
 
-  await Command.execute('Editor.handleTab')
+  await Editor.handleTab()
 
   await Editor.shouldHaveText('a  b')
 }

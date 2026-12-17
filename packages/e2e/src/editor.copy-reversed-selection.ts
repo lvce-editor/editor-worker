@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'editor.copy-reversed-selection'
 
-export const test: Test = async ({ ClipBoard, Command, Editor, FileSystem, Main, Workspace }) => {
+export const test: Test = async ({ ClipBoard, Editor, FileSystem, Main, Workspace }) => {
   await ClipBoard.enableMemoryClipBoard()
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/file1.txt`
@@ -11,7 +11,7 @@ export const test: Test = async ({ ClipBoard, Command, Editor, FileSystem, Main,
   await Main.openUri(filePath)
   await Editor.setSelections(new Uint32Array([2, 3, 0, 2]))
 
-  await Command.execute('Editor.copy')
+  await Editor.copy()
 
   await ClipBoard.shouldHaveText('pha beta\ngamma delta\neps')
 }

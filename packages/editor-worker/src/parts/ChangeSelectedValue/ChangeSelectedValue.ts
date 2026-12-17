@@ -42,7 +42,7 @@ const adjustNumber = (value: string, delta: number): string => {
   const isNegative = nextUnits < 0
   const absoluteUnits = isNegative ? -nextUnits : nextUnits
   const minimumIntegerLength = Math.max(integerPart.length, 1)
-  const digits = absoluteUnits.toString().padStart(scale + minimumIntegerLength, '0')
+  const digits = String(absoluteUnits).padStart(scale + minimumIntegerLength, '0')
   const resultInteger = scale === 0 ? digits : digits.slice(0, -scale)
   const resultFraction = scale === 0 ? '' : digits.slice(-scale)
   const omitLeadingZero = integerPart === '' && resultInteger === '0'

@@ -10,7 +10,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace 
   await Editor.setCursor(1, 7)
 
   await Command.execute('Editor.handleMouseDown', 2, false, false, 0, 100, 1)
-  await Command.execute('Editor.pasteText', 'CTX')
+  await Editor.pasteText('CTX')
 
   await Editor.shouldHaveText('first line\nsecond line\nCTXfinal line')
 }
