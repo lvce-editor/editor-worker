@@ -5,7 +5,7 @@ export const name = 'viewlet.explorer-reveal-from-tab-context-menu'
 // Skip reason: this scenario requires the workspace explorer and main tab context menu integration.
 export const skip = 1
 
-export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, ContextMenu, expect, Explorer, FileSystem, Locator, Main, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   const firstFile = `${tmpDir}/a.txt`
@@ -27,7 +27,8 @@ export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Lo
   await expect(tab).toBeVisible()
 
   // act
-  await Main.handleTabContextMenu(0, 0, 0)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.handleTabContextMenu', 0, 0, 0)
   const closeMenuItem = Locator('.Menu .MenuItem').nth(0)
   await expect(closeMenuItem).toContainText('Close')
   await ContextMenu.selectItem('Reveal in Explorer View')

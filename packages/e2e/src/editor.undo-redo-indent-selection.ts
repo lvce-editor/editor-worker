@@ -5,13 +5,14 @@ export const name = 'editor.undo-redo-indent-selection'
 // Requires the full editor fixture to open a document and dispatch its editor actions.
 export const skip = 1
 
-export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
+export const test: Test = async ({ Command, Editor, FileSystem, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, 'one\ntwo\nthree')
   await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/file1.txt`)
   await Editor.setSelections(new Uint32Array([0, 0, 1, 3]))
-  await Editor.indentMore()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Editor.indentMore')
 
   await Editor.undo()
   await Editor.redo()
