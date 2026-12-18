@@ -22,7 +22,7 @@ export const getVisibleDiagnostics = async (editor: any, diagnostics: readonly D
   } = editor
   const startVisualRow = itemHeight ? Math.floor(deltaY / itemHeight) : editor.minLineY || 0
   for (const diagnostic of diagnostics) {
-    const { columnIndex, endColumnIndex, rowIndex } = diagnostic
+    const { columnIndex, endColumnIndex, endRowIndex, rowIndex } = diagnostic
     const endLineDifference = -deltaX
     const halfCursorWidth = 0
     const x = await GetX.getX(
@@ -39,9 +39,12 @@ export const getVisibleDiagnostics = async (editor: any, diagnostics: readonly D
       charWidth,
       endLineDifference,
     )
+    // endColumnIndex belongs to endRowIndex. A multi-row diagnostic is drawn on its start row,
+    // so extend it to the end of that row instead of measuring another line's column.
+    const endColumn = endRowIndex > rowIndex ? lines[rowIndex].length : endColumnIndex
     const endX = await GetX.getX(
       lines[rowIndex],
-      endColumnIndex,
+      endColumn,
       fontWeight,
       fontSize,
       fontFamily,

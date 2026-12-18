@@ -126,6 +126,45 @@ test('measures diagnostic width from the rendered text range', async () => {
   ])
 })
 
+test('extends a multi-row diagnostic to the end of its start row', async () => {
+  const editor = {
+    charWidth: 8,
+    fontFamily: 'monospace',
+    fontSize: 14,
+    fontWeight: 400,
+    isMonospaceFont: true,
+    letterSpacing: 0,
+    lines: ['await foo(', '  bar,', '}))'],
+    minLineY: 0,
+    rowHeight: 20,
+    tabSize: 2,
+    width: 800,
+  }
+  const diagnostics = [
+    {
+      code: 80_007,
+      columnIndex: 0,
+      endColumnIndex: 3,
+      endRowIndex: 2,
+      message: "'await' has no effect on the type of this expression.",
+      rowIndex: 0,
+      source: 'ts',
+      type: 'warning',
+      uri: '/test.ts',
+    },
+  ]
+
+  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toEqual([
+    {
+      height: 20,
+      type: 'warning',
+      width: 80,
+      x: 0,
+      y: 0,
+    },
+  ])
+})
+
 test('measures diagnostic width across tabs', async () => {
   const editor = {
     charWidth: 8,
