@@ -2,7 +2,7 @@ import pluginTypeScript from '@babel/preset-typescript'
 import { babel } from '@rollup/plugin-babel'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
 import { join, normalize } from 'path'
-import { rollup, type Plugin, type RollupOptions } from 'rollup'
+import { rollup, type Plugin, type RollupOptions, type RollupOutput } from 'rollup'
 import { root } from './root.ts'
 
 const options: RollupOptions = {
@@ -33,7 +33,24 @@ const options: RollupOptions = {
   ],
 }
 
-export const bundleJs = async (): Promise<void> => {
+const getRenderedModuleIds = ({ output }: RollupOutput): readonly string[] => {
+  const moduleIds: string[] = []
+  for (const item of output) {
+    if (item.type === 'chunk') {
+      for (const [moduleId, renderedModule] of Object.entries(item.modules)) {
+        if (renderedModule.renderedLength > 0) {
+          moduleIds.push(moduleId)
+        }
+      }
+    }
+  }
+  return moduleIds
+}
+
+/**
+ * Bundles the worker and the diff sdk and returns the ids of all modules whose code ended up in the output.
+ */
+export const bundleJs = async (): Promise<readonly string[]> => {
   const input = await rollup({
     ...options,
     plugins: [
@@ -50,8 +67,9 @@ export const bundleJs = async (): Promise<void> => {
     ],
   })
   const output = Array.isArray(options.output) ? options.output[0] : options.output
+  let moduleIds: readonly string[]
   try {
-    await input.write(output!)
+    moduleIds = getRenderedModuleIds(await input.write(output!))
   } finally {
     await input.close()
   }
@@ -61,8 +79,9 @@ export const bundleJs = async (): Promise<void> => {
     input: join(root, 'packages/editor-worker/src/diffSdk.ts'),
   })
   try {
-    await sdk.write({ ...output, entryFileNames: 'diff-sdk.js' })
+    moduleIds = [...moduleIds, ...getRenderedModuleIds(await sdk.write({ ...output, entryFileNames: 'diff-sdk.js' }))]
   } finally {
     await sdk.close()
   }
+  return moduleIds
 }

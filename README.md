@@ -180,3 +180,7 @@ left/right arrows (including Shift selections). Source-code paragraphs remain
 left-to-right. At a mixed-direction boundary the caret uses the higher embedding
 level, so each logical column has one visual position. The setting defaults to
 `false`; ASCII lines keep the existing fast path.
+
+## Bundled dependencies
+
+The published worker inlines third-party npm packages such as diff and bidi-js, so dependency scanners cannot see them in `package.json`. `npm run build` writes a CycloneDX SBOM of every bundled package to `dist/bundled-dependencies.cdx.json` in the published package, and the weekly `audit` workflow scans it with [osv-scanner](https://github.com/google/osv-scanner).

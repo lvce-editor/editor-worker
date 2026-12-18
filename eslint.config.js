@@ -80,6 +80,13 @@ export default defineConfig([
     },
   },
   {
+    // Advisories are published independently of commits, so the bundled dependency audit needs a schedule.
+    files: ['.github/workflows/audit.yml'],
+    rules: {
+      'github-actions/on': 'off',
+    },
+  },
+  {
     files: [
       'packages/editor-worker/src/parts/{ColorPickerWorker,EditorCommand,EditorCompletionDetailWidget,EditorFolding,EditorScrolling,EditorSourceActionFocusNext,HandleSettingsChanged,HandleWheel,HotReload,HoverWorker,LoadContent,LoadHoverContent,MeasureTextWidthState,RenameWorker,Resize,SafeTokenizeLine,SourceActionWorker,SyncIncremental,SyntaxHighlightingState,TextDocument,TokenizerState}/**/*.ts',
     ],

@@ -3,6 +3,7 @@ import { execa } from 'execa'
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { bundleJs } from './bundleJs.ts'
+import { writeBundledDependenciesSbom } from './bundledDependencies.ts'
 import { buildE2eExtensions } from './buildE2eExtensions.ts'
 import { root } from './root.ts'
 
@@ -54,7 +55,7 @@ const getVersion = async (): Promise<string> => {
 await rm(dist, { recursive: true, force: true })
 await mkdir(dist, { recursive: true })
 
-await bundleJs()
+const bundledModuleIds = await bundleJs()
 const [sdkTypes] = generateDtsBundle([{ filePath: join(root, 'packages/editor-worker/src/diffSdk.ts'), output: { noBanner: true } }], {
   preferredConfigPath: join(root, 'packages/editor-worker/tsconfig.json'),
 })
@@ -79,6 +80,12 @@ packageJson.version = version
 packageJson.main = 'dist/editorWorkerMain.js'
 
 await writeJson(join(dist, 'package.json'), packageJson)
+await writeBundledDependenciesSbom({
+  moduleIds: bundledModuleIds,
+  name: packageJson.name,
+  version,
+  outFile: join(dist, 'dist', 'bundled-dependencies.cdx.json'),
+})
 
 await cp(join(root, 'README.md'), join(dist, 'README.md'))
 await cp(join(root, 'LICENSE'), join(dist, 'LICENSE'))
