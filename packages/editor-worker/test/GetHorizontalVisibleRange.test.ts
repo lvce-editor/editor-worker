@@ -159,3 +159,81 @@ test.each([
     )
   }
 })
+
+const createRandom = (seed: number) => () => {
+  seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648
+  return seed / 2_147_483_648
+}
+
+// Brute force: measure every expanded prefix of the row.
+const getReferenceRange = (line: string, deltaX: number, width: number, charWidth: number, tabSize: number) => {
+  const widths = Array.from({ length: line.length + 1 }, (_, index) => line.slice(0, index).replaceAll('\t', ' '.repeat(tabSize)).length * charWidth)
+  let startBoundary = 0
+  while (startBoundary + 1 < widths.length && widths[startBoundary + 1] <= deltaX) {
+    startBoundary++
+  }
+  let endBoundary = 0
+  while (endBoundary < line.length && widths[endBoundary] < deltaX + width) {
+    endBoundary++
+  }
+  return {
+    difference: widths[startBoundary] - deltaX,
+    end: Math.min(line.length, endBoundary < line.length ? endBoundary + 1 : endBoundary),
+    start: startBoundary,
+  }
+}
+
+test('computes monospace ASCII and chunked measured ranges like measuring every prefix', async () => {
+  const random = createRandom(7)
+  const characters = 'abc \t{}'
+  const line = Array.from({ length: 3500 }, () => characters[Math.floor(random() * characters.length)]).join('')
+  const measureWidths = jest.fn(async (texts: readonly string[]) => texts.map((text) => text.length * 7))
+  for (const deltaX of [0, 1, 6.5, 700, 7168, 7175, 14_336.25, 20_000, 26_000, 1_000_000]) {
+    const expected = getReferenceRange(line, deltaX, 70, 7, 4)
+    const request = { averageCharWidth: 7, deltaX, line, tabSize: 4, threshold: 500, width: 70 }
+    const [fast] = await GetHorizontalVisibleRange.getHorizontalVisibleRangesMeasured([{ ...request, monospaceCharWidth: 7 }], async () => {
+      throw new Error('monospace ASCII does not need measurement')
+    })
+    expect(fast).toEqual(expected)
+    const [measured] = await GetHorizontalVisibleRange.getHorizontalVisibleRangesMeasured([request], measureWidths)
+    expect(measured).toEqual(expected)
+  }
+  for (const [texts] of measureWidths.mock.calls) {
+    for (const text of texts) {
+      // Rows are measured in chunks instead of ever longer prefixes.
+      expect(text.length).toBeLessThanOrEqual(1024 * 4)
+    }
+  }
+})
+
+test('reuses chunk and prefix measurements of long rows with the same cache key', async () => {
+  const line = 'é'.repeat(5000)
+  const measureWidths = jest.fn(async (texts: readonly string[]) => texts.map((text) => text.length * 2))
+  const request = { averageCharWidth: 2, cacheKey: 'reuse-test', deltaX: 6000, line, tabSize: 2, threshold: 500, width: 100 }
+  const [first] = await GetHorizontalVisibleRange.getHorizontalVisibleRangesMeasured([request], measureWidths)
+  expect(first).toEqual({ difference: 0, end: 3051, start: 3000 })
+  const callCount = measureWidths.mock.calls.length
+  const [second] = await GetHorizontalVisibleRange.getHorizontalVisibleRangesMeasured([request], measureWidths)
+  expect(second).toEqual(first)
+  expect(measureWidths.mock.calls).toHaveLength(callCount)
+  const [scrolled] = await GetHorizontalVisibleRange.getHorizontalVisibleRangesMeasured([{ ...request, deltaX: 6010 }], measureWidths)
+  expect(scrolled).toEqual({ difference: 0, end: 3056, start: 3005 })
+})
+
+test('falls back to approximate ranges when chunk measurement fails', async () => {
+  const line = 'é'.repeat(3000)
+  await expect(
+    GetHorizontalVisibleRange.getHorizontalVisibleRangesMeasured(
+      [{ averageCharWidth: 1, deltaX: 2500, line, tabSize: 2, threshold: 500, width: 10 }],
+      async () => {
+        throw new Error('worker unavailable')
+      },
+    ),
+  ).resolves.toEqual([{ difference: 0, end: 2511, start: 2500 }])
+})
+
+test('display columns of long ASCII rows count tabs without allocating boundaries', () => {
+  const line = 'ab\t'.repeat(2000)
+  expect(GetHorizontalVisibleRange.getHorizontalDisplayColumn(line, 3000, 4)).toBe(3000 + 3 * 1000)
+  expect(GetHorizontalVisibleRange.getHorizontalVisibleRange(line, 6000, 12, 1, 4, 500)).toEqual({ end: 3007, start: 3000 })
+})

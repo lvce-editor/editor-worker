@@ -5,6 +5,7 @@ import { getHorizontalScrollDimensions } from '../GetHorizontalScrollDimensions/
 import * as GetHorizontalVisibleRange from '../GetHorizontalVisibleRange/GetHorizontalVisibleRange.ts'
 import { getLargeFileVisible } from '../GetLargeFileVisible/GetLargeFileVisible.ts'
 import * as GetTokensViewport2 from '../GetTokensViewport2/GetTokensViewport2.ts'
+import * as HorizontalLineCache from '../HorizontalLineCache/HorizontalLineCache.ts'
 import * as LoadTokenizers from '../LoadTokenizers/LoadTokenizers.ts'
 import * as MeasureTextWidth from '../MeasureTextWidth/MeasureTextWidth.ts'
 import * as NormalizeText from '../NormalizeText/NormalizeText.ts'
@@ -13,15 +14,46 @@ import * as TokenMaps from '../TokenMaps/TokenMaps.ts'
 
 const maxTokenizerLoadPasses = 10
 
-const getGraphemeSegments = async (lines: readonly string[], threshold: number) => {
-  if (lines.every((line) => line.length <= threshold)) {
-    return undefined
+// Only long Unicode rows need worker grapheme boundaries: short rows render
+// completely and printable ASCII boundaries are known. Boundaries are cached
+// per line, so horizontal scrolling does not segment the same row again.
+const getGraphemeSegments = async (
+  lines: readonly string[],
+  threshold: number,
+  rtl: boolean,
+): Promise<readonly (readonly number[] | undefined)[]> => {
+  const segments: (readonly number[] | undefined)[] = []
+  const missingIndices: number[] = []
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (line.length <= threshold || Bidi.isBidi(line, rtl) || HorizontalLineCache.isSimpleAscii(line)) {
+      continue
+    }
+    const cached = HorizontalLineCache.getSegments(line)
+    if (cached) {
+      segments[i] = cached
+    } else {
+      missingIndices.push(i)
+    }
+  }
+  if (missingIndices.length === 0) {
+    return segments
   }
   try {
-    return await TextMeasurementWorker.invoke('TextMeasurement.getGraphemeSegments', lines)
+    const missingLines = missingIndices.map((index) => lines[index])
+    const result = await TextMeasurementWorker.invoke('TextMeasurement.getGraphemeSegments', missingLines)
+    for (let i = 0; i < missingIndices.length; i++) {
+      const lineSegments = result?.[i]
+      if (!lineSegments) {
+        continue
+      }
+      segments[missingIndices[i]] = lineSegments
+      HorizontalLineCache.setSegments(missingLines[i], lineSegments)
+    }
   } catch {
-    return undefined
+    // Fall back to local segmentation when the worker is unavailable.
   }
+  return segments
 }
 
 // const getTokens = (editor) => {
@@ -216,7 +248,6 @@ const getLineInfoEmbeddedFull = (
   const embeddedTokenMap = embeddedResult.TokenMap
   const tokensLength = embeddedTokens.length
   let { start, startIndex } = getStartDefaults(embeddedTokens, minOffset)
-  const difference = GetHorizontalVisibleRange.getHorizontalVisibleDifference(line, Math.max(start, minOffset), deltaX, averageCharWidth, tabSize)
 
   for (let i = startIndex; i < tokensLength; i += 2) {
     const tokenType = embeddedTokens[i]
@@ -281,7 +312,6 @@ const getLineInfoEmbeddedFull = (
   }
 
   return {
-    difference,
     lineInfo,
   }
 }
@@ -366,7 +396,6 @@ const getLineInfoDefault = (
 
   const { tokens } = tokenResults
   let { start, startIndex } = getStartDefaults(tokens, minOffset)
-  const difference = GetHorizontalVisibleRange.getHorizontalVisibleDifference(line, Math.max(start, minOffset), deltaX, averageCharWidth, tabSize)
   const tokensLength = tokens.length
 
   for (let i = startIndex; i < tokensLength; i += 2) {
@@ -432,7 +461,6 @@ const getLineInfoDefault = (
   }
 
   return {
-    difference,
     lineInfo,
   }
 }
@@ -527,13 +555,17 @@ const getLineInfosViewport = async (
   let offset = minLineOffset
   const tabSize = editor.tabSize ?? 2
   const visibleLines = lines.slice(minLineY, maxLineY)
-  const graphemeSegments = await getGraphemeSegments(visibleLines, horizontalVirtualizationThreshold)
+  const graphemeSegments = await getGraphemeSegments(visibleLines, horizontalVirtualizationThreshold, editor.rtl)
+  const cacheKey = `${editor.fontWeight}:${editor.fontSize}:${editor.fontFamily}:${editor.letterSpacing}:${editor.isMonospaceFont}:${editor.charWidth}:${tabSize}`
+  const monospaceCharWidth = editor.isMonospaceFont ? editor.charWidth : undefined
   const measuredRanges = await GetHorizontalVisibleRange.getHorizontalVisibleRangesMeasured(
     visibleLines.map((line: string, index: number) => ({
       averageCharWidth,
+      cacheKey,
       deltaX,
       line,
-      segments: graphemeSegments?.[index],
+      monospaceCharWidth,
+      segments: graphemeSegments[index],
       tabSize,
       threshold: Bidi.isBidi(line, editor.rtl) ? Infinity : horizontalVirtualizationThreshold,
       width,
@@ -551,7 +583,7 @@ const getLineInfosViewport = async (
   )
   for (let i = minLineY; i < maxLineY; i++) {
     const line = lines[i]
-    const normalize = NormalizeText.shouldNormalizeText(line)
+    const normalize = HorizontalLineCache.hasTabs(line)
     const measuredRange = measuredRanges[i - minLineY]
 
     // Use decorations that were pre-computed (includes links and diagnostics)
@@ -585,10 +617,11 @@ const getLineInfosViewport = async (
     )
     result.push(lineInfo)
     differences.push(measuredRange.difference)
+    const segments = graphemeSegments[i - minLineY]
     horizontalVisibleRanges.push({
       end: measuredRange.end,
       rowIndex: i,
-      segments: graphemeSegments?.[i - minLineY],
+      ...(segments && { segments }),
       start: measuredRange.start,
     })
     offset += line.length + 1
