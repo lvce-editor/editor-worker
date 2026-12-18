@@ -2,6 +2,7 @@ import { expect, jest, test } from '@jest/globals'
 import { TextMeasurementWorker } from '@lvce-editor/rpc-registry'
 import * as EditorText from '../src/parts/EditorText/EditorText.ts'
 import { getHorizontalVisibleRangesMeasured } from '../src/parts/GetHorizontalVisibleRange/GetHorizontalVisibleRange.ts'
+import * as HorizontalLineCache from '../src/parts/HorizontalLineCache/HorizontalLineCache.ts'
 import * as TokenizerMap from '../src/parts/TokenizerMap/TokenizerMap.ts'
 import * as TokenMaps from '../src/parts/TokenMaps/TokenMaps.ts'
 
@@ -53,12 +54,42 @@ test.each(['hello', '\t👩‍💻é', 'a'.repeat(500)])('renders the complete s
 })
 
 test('uses the configured threshold when deciding whether segmentation is needed', async () => {
+  HorizontalLineCache.clear()
   const segment = jest.fn(boundaries)
   using _rpc = TextMeasurementWorker.registerMockRpc({ 'TextMeasurement.getGraphemeSegments': segment })
-  await EditorText.getVisible(createEditor(['abcde'], 5), false)
+  await EditorText.getVisible(createEditor(['abcdé'], 5), false)
   expect(segment).not.toHaveBeenCalled()
-  await EditorText.getVisible(createEditor(['abcdef'], 5), false)
-  expect(segment).toHaveBeenCalledWith(['abcdef'])
+  await EditorText.getVisible(createEditor(['abcdéf'], 5), false)
+  expect(segment).toHaveBeenCalledWith(['abcdéf'])
+})
+
+test('does not segment long printable ASCII rows', async () => {
+  const segment = jest.fn(boundaries)
+  using _rpc = TextMeasurementWorker.registerMockRpc({ 'TextMeasurement.getGraphemeSegments': segment })
+  const line = 'a\tb'.repeat(1000)
+  const result = await EditorText.getVisible({ ...createEditor([line], 5), deltaX: 1000 }, false)
+  expect(segment).not.toHaveBeenCalled()
+  expect(result.horizontalVisibleRanges[0].start).toBeGreaterThan(0)
+})
+
+test('reuses worker grapheme boundaries of long Unicode rows across scroll frames', async () => {
+  HorizontalLineCache.clear()
+  const segment = jest.fn(boundaries)
+  const measure = jest.fn((texts: readonly string[]) => texts.map((text) => text.length / 5))
+  using _rpc = TextMeasurementWorker.registerMockRpc({
+    'TextMeasurement.getGraphemeSegments': segment,
+    'TextMeasurement.measureTextWidths': measure,
+  })
+  const line = '👩‍💻'.repeat(5000)
+  const first = await EditorText.getVisible({ ...createEditor([line]), deltaX: 3000 }, false)
+  const measuredFirst = measure.mock.calls.length
+  const second = await EditorText.getVisible({ ...createEditor([line]), deltaX: 3000 }, false)
+  expect(segment).toHaveBeenCalledTimes(1)
+  expect(measure.mock.calls).toHaveLength(measuredFirst)
+  expect(second.horizontalVisibleRanges).toEqual(first.horizontalVisibleRanges)
+  expect(second.differences).toEqual(first.differences)
+  expect(first.horizontalVisibleRanges[0].start).toBe(15_000)
+  expect(first.differences[0]).toBe(0)
 })
 
 test('preserves worker grapheme boundaries for mixed viewports with long Unicode lines', async () => {
@@ -69,7 +100,7 @@ test('preserves worker grapheme boundaries for mixed viewports with long Unicode
   })
   const line = '👩‍💻'.repeat(120)
   const result = await EditorText.getVisible({ ...createEditor(['short', line]), deltaX: 5 }, false)
-  expect(segment).toHaveBeenCalledWith(['short', line])
+  expect(segment).toHaveBeenCalledWith([line])
   const range = result.horizontalVisibleRanges[1]
   expect(range.start % 5).toBe(0)
   expect(range.end % 5).toBe(0)
