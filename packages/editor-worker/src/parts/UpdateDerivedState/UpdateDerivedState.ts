@@ -1,4 +1,5 @@
 import type { EditorState } from '../State/State.ts'
+import { areTextDecorationsEqual } from '../AreTextDecorationsEqual/AreTextDecorationsEqual.ts'
 import { emptyDocumentHighlights } from '../DocumentHighlight/DocumentHighlight.ts'
 import { sameDocument } from '../EditorCodeLens/CodeLensDocument.ts'
 import * as EditorFolding from '../EditorFolding/EditorFolding.ts'
@@ -183,7 +184,13 @@ export const updateDerivedState = async (oldState: EditorState, newState: Editor
     !codeLensRowsChanged && mergeConflictsEqual(oldState, layoutState) ? layoutState : { ...layoutState, incrementalEdits: emptyIncrementalEdits }
   let finalState = nextState
   if (oldState.lines !== nextState.lines || oldState.uri !== nextState.uri) {
-    finalState = { ...finalState, textDecorations: await getEditorTextDecorations(nextState) }
+    const textDecorations = await getEditorTextDecorations(nextState)
+    // Reuse the previous array when providers return equal decorations, so that
+    // the editor stylesheet is not replaced on every keystroke.
+    finalState = {
+      ...finalState,
+      textDecorations: areTextDecorationsEqual(nextState.textDecorations, textDecorations) ? nextState.textDecorations : textDecorations,
+    }
   }
   if (nextState.breadcrumbsEnabled && oldState.lines !== nextState.lines && oldState.documentSymbols === nextState.documentSymbols) {
     finalState = { ...finalState, documentSymbols: await getDocumentSymbols(nextState) }

@@ -17,6 +17,8 @@ test('executes input in the editor worker before requesting a foreground render'
   const order: string[] = []
   const input = jest.fn(async (..._args: readonly unknown[]) => {
     order.push('input')
+    const { newState, oldState } = Editors.get(101)
+    Editors.set(101, oldState, { ...newState, lines: ['a'] })
   })
   invoke.mockImplementation(async () => {
     order.push('render')
@@ -77,9 +79,82 @@ test('ignores disposed editors and commands finishing after recreation', async (
 })
 
 test('does not let a delayed blur render steal the next editor focus', async () => {
-  const blur = jest.fn(async (..._args: readonly unknown[]) => {})
+  const blur = jest.fn(async (..._args: readonly unknown[]) => {
+    const { newState, oldState } = Editors.get(101)
+    Editors.set(101, oldState, { ...newState, focused: false })
+  })
   const events = Events.createCommandMap({ 'Editor.handleBlur': blur })
   await events['Viewlet.executeViewletCommand'](101, 'handleBlur')
   expect(blur).toHaveBeenCalledWith(101)
   expect(invoke).toHaveBeenCalledWith('Viewlet.requestRender', 101, true)
+})
+
+test('does not request a render when an event leaves a fully rendered editor unchanged', async () => {
+  const keyUp = jest.fn(async (..._args: readonly unknown[]) => {})
+  const events = Events.createCommandMap({ 'Editor.handleKeyUp': keyUp })
+  await events['Viewlet.executeViewletCommand'](101, 'handleKeyUp', 'a')
+  expect(keyUp).toHaveBeenCalledWith(101, 'a')
+  expect(invoke).not.toHaveBeenCalled()
+})
+
+test('still requests a render for an unchanged event while another change is not rendered yet', async () => {
+  const rendered = Editors.get(101).newState
+  Editors.set(101, rendered, { ...rendered, lines: ['pending'] })
+  const keyUp = jest.fn(async (..._args: readonly unknown[]) => {})
+  const events = Events.createCommandMap({ 'Editor.handleKeyUp': keyUp })
+  await events['Viewlet.executeViewletCommand'](101, 'handleKeyUp', 'a')
+  expect(invoke).toHaveBeenCalledWith('Viewlet.requestRender', 101, false)
+})
+
+test('an unchanged event waits for an earlier render that has not run yet instead of requesting another', async () => {
+  const rendered = Editors.get(101).newState
+  const order: string[] = []
+  const { promise: renderDone, resolve: finishRender } = Promise.withResolvers<undefined>()
+  const { promise: renderRequested, resolve: markRequested } = Promise.withResolvers<undefined>()
+  invoke.mockImplementationOnce(async () => {
+    markRequested(undefined)
+    await renderDone
+    order.push('render')
+  })
+  const input = jest.fn(async (..._args: readonly unknown[]) => {
+    Editors.set(101, rendered, { ...rendered, lines: ['a'] })
+  })
+  const keyUp = jest.fn(async (..._args: readonly unknown[]) => {})
+  const events = Events.createCommandMap({ 'Editor.handleBeforeInput': input, 'Editor.handleKeyUp': keyUp })
+  const inputDone = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'a')
+  await renderRequested
+  const keyUpDone = (async () => {
+    await events['Viewlet.executeViewletCommand'](101, 'handleKeyUp', 'a')
+    order.push('keyUp')
+  })()
+  finishRender(undefined)
+  await Promise.all([inputDone, keyUpDone])
+  expect(keyUp).toHaveBeenCalledWith(101, 'a')
+  expect(invoke).toHaveBeenCalledTimes(1)
+  expect(order).toEqual(['render', 'keyUp'])
+})
+
+test('an unchanged event requests a render when the earlier render already ran before newer state arrived', async () => {
+  const rendered = Editors.get(101).newState
+  const { promise: renderDone, resolve: finishRender } = Promise.withResolvers<undefined>()
+  const { promise: renderRequested, resolve: markRequested } = Promise.withResolvers<undefined>()
+  invoke.mockImplementationOnce(async () => {
+    markRequested(undefined)
+    await renderDone
+  })
+  const input = jest.fn(async (..._args: readonly unknown[]) => {
+    Editors.set(101, rendered, { ...rendered, lines: ['a'] })
+  })
+  const keyUp = jest.fn(async (..._args: readonly unknown[]) => {})
+  const events = Events.createCommandMap({ 'Editor.handleBeforeInput': input, 'Editor.handleKeyUp': keyUp })
+  const inputDone = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'a')
+  await renderRequested
+  // The earlier render has advanced the baseline, then another worker stages state without rendering it.
+  const renderedInput = Editors.get(101).newState
+  Editors.set(101, renderedInput, { ...renderedInput, lines: ['from find widget'] })
+  await events['Viewlet.executeViewletCommand'](101, 'handleKeyUp', 'a')
+  expect(invoke).toHaveBeenCalledTimes(2)
+  expect(invoke).toHaveBeenLastCalledWith('Viewlet.requestRender', 101, false)
+  finishRender(undefined)
+  await inputDone
 })
