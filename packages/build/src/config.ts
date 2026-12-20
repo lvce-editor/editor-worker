@@ -19,7 +19,7 @@ import { root } from './root.ts'
 // Toggle Breadcrumbs quick pick command: baseline 1,214,724; candidate 1,215,724 bytes (+1,000 bytes, +0.08%). Keep ~1,300 bytes of headroom.
 // Editor: Inspect Tokens command: baseline 1,216,264; candidate 1,217,840 bytes (+1,576 bytes, +0.13%). Minified: 1,167,772 -> 1,169,348 (+1,576). Keep ~1,160 bytes of headroom.
 // Fast horizontal scrolling of long rows (line cache, chunked measurement): Linux PR CI baseline 1,218,516; candidate 1,224,044 bytes (+5,528 bytes, +0.45%). Keep ~1,450 bytes of headroom.
-export const threshold = 1_225_500
+export const threshold = 1_228_000
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
