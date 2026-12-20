@@ -6,9 +6,14 @@ import * as Editors from '../EditorStates/EditorStates.ts'
 import { getEditorGutterDecorations } from '../GetEditorGutterDecorations/GetEditorGutterDecorations.ts'
 import { updateDerivedState } from '../UpdateDerivedState/UpdateDerivedState.ts'
 
+// Gutter decorations (for example source control changes) are refreshed once
+// typing pauses instead of querying extensions on every keystroke.
+export const gutterDecorationsDelay = 250
+
 interface Refresh {
   pending: EditorState | undefined
   running: boolean
+  timeout: ReturnType<typeof setTimeout> | undefined
 }
 
 const refreshes = new WeakMap<EditorLifecycle, Refresh>()
@@ -27,7 +32,7 @@ const isCurrent = (editor: EditorState | undefined, snapshot: EditorState): edit
 
 const refresh = async (request: Refresh): Promise<void> => {
   try {
-    while (request.pending) {
+    while (request.pending && request.timeout === undefined) {
       const snapshot = request.pending
       request.pending = undefined
       if (snapshot.lifecycle?.disposed) {
@@ -62,28 +67,35 @@ const refresh = async (request: Refresh): Promise<void> => {
     console.warn('Failed to refresh gutter decorations:', error)
   } finally {
     request.running = false
-    if (request.pending) {
-      request.running = true
-      void refresh(request)
-    }
+    start(request)
   }
 }
 
-export const schedule = (editor: EditorState): void => {
+const start = (request: Refresh): void => {
+  if (request.running || !request.pending || request.timeout !== undefined) {
+    return
+  }
+  request.running = true
+  void refresh(request)
+}
+
+const handleTimeout = (request: Refresh): void => {
+  request.timeout = undefined
+  start(request)
+}
+
+export const schedule = (editor: EditorState, delay = gutterDecorationsDelay): void => {
   const { lifecycle } = editor
   if (!lifecycle || lifecycle.disposed) {
     return
   }
   let request = refreshes.get(lifecycle)
   if (!request) {
-    request = { pending: undefined, running: false }
+    request = { pending: undefined, running: false, timeout: undefined }
     refreshes.set(lifecycle, request)
   }
   request.pending = editor
-  if (request.running) {
-    return
-  }
-
-  request.running = true
-  void refresh(request)
+  clearTimeout(request.timeout)
+  request.timeout = delay > 0 ? setTimeout(handleTimeout, delay, request) : undefined
+  start(request)
 }

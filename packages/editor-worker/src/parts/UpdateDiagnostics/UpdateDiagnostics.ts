@@ -358,7 +358,49 @@ export const requestDiagnostics = (editor: any): any => {
   return editor
 }
 
+// Diagnostics are transformed locally on every edit, so providers only need
+// to run once typing pauses instead of once per keystroke.
+export const diagnosticsDelay = 250
+
+const scheduledRequests = new Map<number, ReturnType<typeof setTimeout>>()
+
+export const cancelScheduledDiagnostics = (editorId: number): void => {
+  const timeout = scheduledRequests.get(editorId)
+  if (timeout === undefined) {
+    return
+  }
+  clearTimeout(timeout)
+  scheduledRequests.delete(editorId)
+}
+
+const runScheduledDiagnostics = (editorId: number, lifecycle: unknown): void => {
+  scheduledRequests.delete(editorId)
+  const editor = EditorState.get(editorId)?.newState
+  if (!editor || editor.initial || editor.loadError || !editor.diagnosticsEnabled || editor.lifecycle !== lifecycle) {
+    return
+  }
+  void updateDiagnostics(editor)
+}
+
+/**
+Requests diagnostics for the latest state of an editor after typing pauses.
+Each call restarts the delay.
+*/
+export const scheduleDiagnostics = (editor: { readonly id: number; readonly lifecycle?: unknown }): void => {
+  const { id: editorId, lifecycle } = editor
+  cancelScheduledDiagnostics(editorId)
+  scheduledRequests.set(editorId, setTimeout(runScheduledDiagnostics, diagnosticsDelay, editorId, lifecycle))
+}
+
+// Diagnostics set explicitly after an edit replace the provider refresh scheduled for that edit,
+// like an in-flight refresh whose result is discarded once diagnostics change.
+export const setDiagnostics = async (editor: any, diagnostics: readonly Diagnostic[]): Promise<any> => {
+  cancelScheduledDiagnostics(editor.id)
+  return addDiagnostics(editor, diagnostics)
+}
+
 export const clearDiagnosticRequestState = (editorId: number): void => {
+  cancelScheduledDiagnostics(editorId)
   IsSourceControlIgnored.clearSourceControlIgnoredState(editorId)
   requestGenerations.delete(editorId)
   requestDiagnosticSnapshots.delete(editorId)
@@ -406,5 +448,7 @@ export const waitForDiagnostics = async (editorId: number, timeoutMs = 30_000): 
   if (!editor || editor.initial) {
     throw new Error(`Editor is not ready: ${editorId}`)
   }
+  // This request covers the latest text; a pending debounced request would only supersede it.
+  cancelScheduledDiagnostics(editorId)
   await updateDiagnostics(editor, timeoutMs)
 }

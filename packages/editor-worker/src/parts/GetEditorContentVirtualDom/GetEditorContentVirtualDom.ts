@@ -10,7 +10,6 @@ import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts
 const editorContentNode: VirtualDomNode = {
   childCount: 5,
   className: 'EditorContent',
-  onKeyUp: DomEventListenerFunctions.HandleKeyUp,
   onMouseMove: DomEventListenerFunctions.HandleMouseMove,
   onWheel: DomEventListenerFunctions.HandleWheel,
   type: VirtualDomElements.Div,
@@ -21,6 +20,8 @@ interface EditorContentVirtualDomOptions {
   readonly breadcrumbsEnabled?: boolean
   readonly codeLensRows?: CodeLensRows | undefined
   readonly cursorInfos?: readonly any[]
+  // Releasing Alt removes the definition link, so key up events are only needed while one is shown.
+  readonly definitionLinkActive?: boolean
   readonly deltaY?: number
   readonly diagnostics?: readonly any[]
   readonly differences: readonly number[]
@@ -58,6 +59,7 @@ export const getEditorContentVirtualDom = ({
   breadcrumbsEnabled = false,
   codeLensRows,
   cursorInfos = [],
+  definitionLinkActive = false,
   diagnostics = [],
   differences,
   endOfLineDecorations = [],
@@ -85,6 +87,8 @@ export const getEditorContentVirtualDom = ({
     {
       ...editorContentNode,
       className: breadcrumbsEnabled ? 'EditorContent EditorBreadcrumbsOffset' : 'EditorContent',
+      // Typing should not send a key up message to the editor worker for every key.
+      ...(definitionLinkActive && { onKeyUp: DomEventListenerFunctions.HandleKeyUp }),
     },
     ...GetEditorInputVirtualDom.getEditorInputVirtualDom(),
     ...GetEditorLayersVirtualDom.getEditorLayersVirtualDom(selectionInfos, textInfos, differences, {

@@ -9,7 +9,7 @@ jest.unstable_mockModule('../src/parts/UpdateDerivedState/UpdateDerivedState.ts'
 }))
 
 const { wrapCommand } = await import('../src/parts/WrapCommands/WrapCommands.ts')
-const { updateDiagnostics } = await import('../src/parts/UpdateDiagnostics/UpdateDiagnostics.ts')
+const { diagnosticsDelay, updateDiagnostics } = await import('../src/parts/UpdateDiagnostics/UpdateDiagnostics.ts')
 
 const registerExtensionManagementWorkerMockRpc = (commandMap: any): any => {
   const rpc = ExtensionManagementWorker.registerMockRpc(commandMap)
@@ -157,9 +157,15 @@ test('editing a shared document refreshes diagnostics in every editor showing it
   const sibling = { ...editor, id: 2, uid: 2 }
   EditorStates.set(1, editor as any, editor as any)
   EditorStates.set(2, sibling as any, sibling as any)
+  jest.useFakeTimers()
   try {
     const edit = wrapCommand((state: any) => ({ ...state, lines: ['return'] }))
     await edit(1)
+    await jest.advanceTimersByTimeAsync(0)
+    // Provider requests wait until typing pauses.
+    expect(checkedTexts).toEqual([])
+    await jest.advanceTimersByTimeAsync(diagnosticsDelay)
+    jest.useRealTimers()
     await new Promise<void>((resolve) => setImmediate(resolve))
 
     expect(checkedTexts).toContain('return')
@@ -167,6 +173,7 @@ test('editing a shared document refreshes diagnostics in every editor showing it
     expect(EditorStates.get(2).newState.lines).toEqual(['return'])
     expect(EditorStates.get(2).newState.diagnostics).toEqual([])
   } finally {
+    jest.useRealTimers()
     EditorStates.dispose(2)
   }
 })

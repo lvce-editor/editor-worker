@@ -528,7 +528,7 @@ export const commandMap = {
   'Editor.setDecorations': wrapCommand(SetDecorations.setDecorations),
   'Editor.setDelta': wrapCommand(SetDelta.setDelta),
   'Editor.setDeltaY': wrapCommand(SetDelta.setDeltaY),
-  'Editor.setDiagnostics': wrapCommand(UpdateDiagnostics.addDiagnostics),
+  'Editor.setDiagnostics': wrapCommand(UpdateDiagnostics.setDiagnostics),
   'Editor.setEndOfLine': wrapCommand(SetEndOfLine.setEndOfLine),
   'Editor.setIndentation': wrapCommand(SetIndentation.setIndentation),
   'Editor.setLanguageId': wrapCommand(SetLanguageId.setLanguageId),

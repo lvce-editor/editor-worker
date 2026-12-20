@@ -12,6 +12,7 @@ export interface EditorVirtualDomOptions {
   readonly codeLensRows?: CodeLensRows | undefined
   readonly combineWhitespaceTokens?: boolean
   readonly cursorInfos?: readonly any[]
+  readonly decorations?: readonly number[]
   readonly deltaY?: number
   readonly diagnostics?: readonly any[]
   readonly differences: readonly number[]
