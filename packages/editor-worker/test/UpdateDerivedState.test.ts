@@ -350,3 +350,64 @@ test('language changes refresh visible tokens even when the syntax worker shares
   expect(getVisibleTextMock).toHaveBeenCalledWith(newState, false)
   expect(result.textInfos).toEqual([['plain text']])
 })
+
+const createTypingState = (textDecorations: readonly any[] | undefined): any => ({
+  charWidth: 8,
+  cursorWidth: 2,
+  deltaX: 0,
+  deltaY: 0,
+  differences: [],
+  focused: true,
+  fontFamily: 'monospace',
+  fontSize: 14,
+  fontWeight: 400,
+  gutterDecorations: [],
+  isMonospaceFont: true,
+  languageId: 'plaintext',
+  letterSpacing: 0,
+  lines: ['before'],
+  maxLineY: 1,
+  minLineY: 0,
+  rowHeight: 20,
+  selections: new Uint32Array([0, 0, 0, 0]),
+  tabSize: 2,
+  textDecorations,
+  textInfos: [['before']],
+  uri: 'file:///workspace/file.txt',
+  width: 100,
+})
+
+test('keeps unchanged text decorations so that typing does not replace the editor stylesheet', async () => {
+  const decoration = { color: '#ff0000', endColumnIndex: 2, endRowIndex: 0, startColumnIndex: 1, startRowIndex: 0 }
+  using _rpc = ExtensionManagementWorker.registerMockRpc({
+    'Extensions.executeProvidersByEvent': (event: string) => (event === 'onEditorTextDecoration' ? [[{ ...decoration }]] : []),
+  })
+  getVisibleTextMock.mockResolvedValue({ differences: [], textInfos: [['after']] })
+  getVisibleSelectionsMock.mockResolvedValue({ cursorInfos: [], selectionInfos: [] })
+  const emptyState = createTypingState([])
+  const emptyResult = await UpdateDerivedState.updateDerivedState(emptyState, { ...emptyState, lines: ['after'] }, true)
+  expect(emptyResult.textDecorations).toEqual([decoration])
+
+  const decoratedState = createTypingState([decoration])
+  const result = await UpdateDerivedState.updateDerivedState(decoratedState, { ...decoratedState, lines: ['after'] }, true)
+  expect(result.textDecorations).toBe(decoratedState.textDecorations)
+})
+
+test('keeps an empty text decoration list between keystrokes and replaces changed decorations', async () => {
+  const decoration = { color: '#ff0000', endColumnIndex: 2, endRowIndex: 0, startColumnIndex: 1, startRowIndex: 0 }
+  let results: readonly unknown[] = []
+  using _rpc = ExtensionManagementWorker.registerMockRpc({
+    'Extensions.executeProvidersByEvent': (event: string) => (event === 'onEditorTextDecoration' ? results : []),
+  })
+  getVisibleTextMock.mockResolvedValue({ differences: [], textInfos: [['after']] })
+  getVisibleSelectionsMock.mockResolvedValue({ cursorInfos: [], selectionInfos: [] })
+  const emptyState = createTypingState([])
+  const unchanged = await UpdateDerivedState.updateDerivedState(emptyState, { ...emptyState, lines: ['after'] }, true)
+  expect(unchanged.textDecorations).toBe(emptyState.textDecorations)
+
+  results = [[{ ...decoration, color: '#00ff00' }]]
+  const decoratedState = createTypingState([decoration])
+  const changed = await UpdateDerivedState.updateDerivedState(decoratedState, { ...decoratedState, lines: ['after'] }, true)
+  expect(changed.textDecorations).not.toBe(decoratedState.textDecorations)
+  expect(changed.textDecorations).toEqual([{ ...decoration, color: '#00ff00' }])
+})
