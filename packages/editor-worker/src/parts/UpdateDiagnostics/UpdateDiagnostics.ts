@@ -392,6 +392,13 @@ export const scheduleDiagnostics = (editor: { readonly id: number; readonly life
   scheduledRequests.set(editorId, setTimeout(runScheduledDiagnostics, diagnosticsDelay, editorId, lifecycle))
 }
 
+// Diagnostics set explicitly after an edit replace the provider refresh scheduled for that edit,
+// like an in-flight refresh whose result is discarded once diagnostics change.
+export const setDiagnostics = async (editor: any, diagnostics: readonly Diagnostic[]): Promise<any> => {
+  cancelScheduledDiagnostics(editor.id)
+  return addDiagnostics(editor, diagnostics)
+}
+
 export const clearDiagnosticRequestState = (editorId: number): void => {
   cancelScheduledDiagnostics(editorId)
   IsSourceControlIgnored.clearSourceControlIgnoredState(editorId)

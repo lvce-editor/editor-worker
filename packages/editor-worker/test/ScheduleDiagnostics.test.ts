@@ -6,6 +6,7 @@ import {
   clearDiagnosticRequestState,
   diagnosticsDelay,
   scheduleDiagnostics,
+  setDiagnostics,
   waitForDiagnostics,
 } from '../src/parts/UpdateDiagnostics/UpdateDiagnostics.ts'
 
@@ -109,4 +110,14 @@ test('waiting for diagnostics is not superseded by a pending typing request', as
   await jest.advanceTimersByTimeAsync(diagnosticsDelay)
   await expect(waiting).resolves.toBeUndefined()
   expect(requestedTexts).toEqual(['a'])
+})
+
+test('explicitly set diagnostics cancel the request scheduled by typing', async () => {
+  const editor = createEditor('a')
+  EditorStates.set(1, editor, editor)
+  scheduleDiagnostics(editor)
+  const updated = await setDiagnostics(editor, [])
+  expect(updated.diagnostics).toEqual([])
+  await jest.advanceTimersByTimeAsync(diagnosticsDelay)
+  expect(requestedTexts).toEqual([])
 })
