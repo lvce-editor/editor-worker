@@ -161,7 +161,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
       Editors.set(uid, renderedState, newEditorWithDerivedState)
       await RenameWorker.dispose()
       if (editorDiagnosticEffect.isActive(state, newEditorWithDerivedState)) {
-        void editorDiagnosticEffect.apply(newEditorWithDerivedState)
+        editorDiagnosticEffect.schedule(state, newEditorWithDerivedState)
       }
       EditorCodeLens.requestIfChanged(state, newEditorWithDerivedState)
       EditorDocumentLinks.requestIfChanged(state, newEditorWithDerivedState)
@@ -230,7 +230,7 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
             ScheduleGutterDecorations.schedule(synchronizedEditor)
           }
           if (editorDiagnosticEffect.isActive(editor, synchronizedEditor)) {
-            void editorDiagnosticEffect.apply(synchronizedEditor)
+            editorDiagnosticEffect.schedule(editor, synchronizedEditor)
           }
         }
       }

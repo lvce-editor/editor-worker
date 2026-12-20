@@ -4,6 +4,7 @@ import * as AriaBoolean from '../AriaBoolean/AriaBoolean.ts'
 import * as AriaRoles from '../AriaRoles/AriaRoles.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import { combineWhitespaceTokens as combineTokens } from '../CombineWhitespaceTokens/CombineWhitespaceTokens.ts'
+import * as DefinitionLinkDecoration from '../DefinitionLinkDecoration/DefinitionLinkDecoration.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GetDocumentHighlightsVirtualDom from '../GetDocumentHighlightsVirtualDom/GetDocumentHighlightsVirtualDom.ts'
 import * as GetEditorBreadcrumbsVirtualDom from '../GetEditorBreadcrumbsVirtualDom/GetEditorBreadcrumbsVirtualDom.ts'
@@ -56,6 +57,7 @@ export const getEditorVirtualDom = (
     codeLensRows,
     combineWhitespaceTokens = false,
     cursorInfos = [],
+    decorations = [],
     diagnostics: fallbackDiagnostics = [],
     differences,
     documentHighlightInfos,
@@ -158,6 +160,7 @@ export const getEditorVirtualDom = (
       breadcrumbsEnabled,
       ...(codeLensRows && { codeLensRows }),
       cursorInfos,
+      definitionLinkActive: DefinitionLinkDecoration.has(decorations),
       diagnostics,
       differences,
       endOfLineDecorations,

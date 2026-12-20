@@ -21,7 +21,6 @@ test('getEditorContentVirtualDom', () => {
   expect(dom[0]).toEqual({
     childCount: 5,
     className: 'EditorContent',
-    onKeyUp: DomEventListenerFunctions.HandleKeyUp,
     onMouseMove: DomEventListenerFunctions.HandleMouseMove,
     onWheel: DomEventListenerFunctions.HandleWheel,
     type: VirtualDomElements.Div,
@@ -59,4 +58,13 @@ test('getEditorContentVirtualDom omits zero-size scrollbar thumbs and keeps empt
   expect(dom).not.toContainEqual(expect.objectContaining({ className: 'ScrollBarThumb ScrollBarThumbHorizontal' }))
   expect(dom).toContainEqual(expect.objectContaining({ childCount: 0, className: 'ScrollBar ScrollBarVertical' }))
   expect(dom).toContainEqual(expect.objectContaining({ childCount: 0, className: 'ScrollBar ScrollBarHorizontal' }))
+})
+
+test('listens for key up only while a definition link is shown', () => {
+  const options = { differences: [], textInfos: [] }
+
+  expect(GetEditorContentVirtualDom.getEditorContentVirtualDom(options)[0]).not.toHaveProperty('onKeyUp')
+  expect(GetEditorContentVirtualDom.getEditorContentVirtualDom({ ...options, definitionLinkActive: true })[0]).toMatchObject({
+    onKeyUp: DomEventListenerFunctions.HandleKeyUp,
+  })
 })

@@ -16,6 +16,7 @@ import { getPrimaryCursorRowIndex } from '../GetPrimaryCursorRowIndex/GetPrimary
 import * as GetSelectionsVirtualDom from '../GetSelectionsVirtualDom/GetSelectionsVirtualDom.ts'
 import * as RenderAdditionalFocusContext from '../RenderAdditionalFocusContext/RenderAdditionalFocusContext.ts'
 import { renderCss as renderCssCommand } from '../RenderCss/RenderCss.ts'
+import * as RenderGeneration from '../RenderGeneration/RenderGeneration.ts'
 import { renderWidgets as renderWidgetsCommand } from '../RenderWidgets/RenderWidgets.ts'
 
 const renderLines = {
@@ -195,6 +196,7 @@ export const renderEditor = async (id: number) => {
   const { newState, oldState } = instance
   const commands = []
   Editors.set(id, newState, newState)
+  RenderGeneration.increment(newState.lifecycle)
   for (const item of render) {
     if (item.isEqual(oldState, newState)) {
       continue

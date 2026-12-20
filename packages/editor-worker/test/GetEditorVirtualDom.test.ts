@@ -93,7 +93,6 @@ test('getEditorVirtualDom', () => {
     {
       childCount: 5,
       className: 'EditorContent',
-      onKeyUp: DomEventListenerFunctions.HandleKeyUp,
       onMouseMove: DomEventListenerFunctions.HandleMouseMove,
       onWheel: DomEventListenerFunctions.HandleWheel,
       type: VirtualDomElements.Div,
@@ -440,4 +439,15 @@ test('derived render data overrides state diagnostics and scrollbars without cha
   const actual = GetEditorVirtualDom.getEditorVirtualDom(state, derived)
   expect(actual).toEqual(expected)
   expect(state).toEqual(before)
+})
+
+const getContent = (dom: readonly any[]): any => dom.find((node) => node.className === 'EditorContent')
+
+test('getEditorVirtualDom listens for key up only while a definition link decoration is shown', () => {
+  const options = { differences: [], lineNumbers: false, textInfos: [], uid: 42 }
+
+  expect(getContent(GetEditorVirtualDom.getEditorVirtualDom({ ...options, decorations: [0, 3, 1, 0] }))).not.toHaveProperty('onKeyUp')
+  expect(getContent(GetEditorVirtualDom.getEditorVirtualDom({ ...options, decorations: [0, 3, 1, 0, 4, 5, 2, 0] }))).toMatchObject({
+    onKeyUp: DomEventListenerFunctions.HandleKeyUp,
+  })
 })

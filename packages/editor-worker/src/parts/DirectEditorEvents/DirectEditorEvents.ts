@@ -1,6 +1,6 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
-import type { EditorState } from '../State/State.ts'
 import * as EditorStates from '../EditorStates/EditorStates.ts'
+import * as RenderGeneration from '../RenderGeneration/RenderGeneration.ts'
 
 // These commands have renderer-owned effects in addition to editor state updates.
 const rendererCommands = new Set([
@@ -20,9 +20,10 @@ const rendererCommands = new Set([
 ])
 
 interface PendingRender {
-  // The rendered baseline when the request was sent. While it is unchanged,
-  // the requested render has not run yet and will include later state.
-  readonly baseline: EditorState
+  // The render count when the request was sent. While it is unchanged, the
+  // requested render has not run yet and will include later state.
+  readonly generation: number
+  readonly lifecycle: object
   readonly promise: Promise<unknown>
 }
 
@@ -40,20 +41,22 @@ const forgetWhenSettled = async (uid: number, pending: PendingRender): Promise<v
   }
 }
 
-const requestRender = (uid: number, baseline: EditorState, preserveFocus: boolean): Promise<unknown> => {
+const requestRender = (uid: number, lifecycle: object | undefined, preserveFocus: boolean): Promise<unknown> => {
   const promise = RendererWorker.invoke('Viewlet.requestRender', uid, preserveFocus)
-  if (preserveFocus) {
+  if (preserveFocus || !lifecycle) {
     return promise
   }
-  const pending: PendingRender = { baseline, promise }
+  const pending: PendingRender = { generation: RenderGeneration.get(lifecycle), lifecycle, promise }
   pendingRenders.set(uid, pending)
   void forgetWhenSettled(uid, pending)
   return promise
 }
 
-const getCoveringRender = (uid: number, baseline: EditorState): Promise<unknown> | undefined => {
+const getCoveringRender = (uid: number, lifecycle: object | undefined): Promise<unknown> | undefined => {
   const pending = pendingRenders.get(uid)
-  return pending && pending.baseline === baseline ? pending.promise : undefined
+  return pending && lifecycle && pending.lifecycle === lifecycle && pending.generation === RenderGeneration.get(lifecycle)
+    ? pending.promise
+    : undefined
 }
 
 export const createCommandMap = (commands: Readonly<Record<string, unknown>>) => ({
@@ -73,13 +76,15 @@ export const createCommandMap = (commands: Readonly<Record<string, unknown>>) =>
     const current = instance?.newState
     if (!current || editor.lifecycle?.disposed || current.lifecycle !== editor.lifecycle) return
     const preserveFocus = command === 'handleBlur'
-    // Most key-up events (and other no-op events) leave the editor untouched.
-    // Their render request would only schedule an empty frame and two more RPC
-    // hops per keystroke. Skip it when nothing is pending, or wait for an
-    // earlier request that has not rendered yet and will include this state.
-    if (current === editor && !preserveFocus) {
-      if (instance.oldState === current) return
-      const coveringRender = getCoveringRender(uid, instance.oldState)
+    if (!preserveFocus) {
+      // Most key-up events (and other no-op events) leave the editor untouched.
+      // Their render request would only schedule an empty frame and two more RPC
+      // hops per keystroke.
+      if (current === editor && instance.oldState === current) return
+      // While typing quickly, several keystrokes arrive before the next frame.
+      // An earlier request that has not rendered yet renders the latest state,
+      // so wait for it instead of sending another request per keystroke.
+      const coveringRender = getCoveringRender(uid, current.lifecycle)
       if (coveringRender) {
         await coveringRender
         return
@@ -89,6 +94,6 @@ export const createCommandMap = (commands: Readonly<Record<string, unknown>>) =>
     // render; a diff can now run without waiting on its own command.
     // Blur can finish after another editor has gained focus. Apply its state
     // without letting the delayed render replace the current focus context.
-    await requestRender(uid, instance.oldState, preserveFocus)
+    await requestRender(uid, current.lifecycle, preserveFocus)
   },
 })

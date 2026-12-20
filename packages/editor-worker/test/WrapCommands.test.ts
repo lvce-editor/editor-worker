@@ -5,6 +5,7 @@ const updateDerivedStateMock = jest.fn()
 const scheduleGutterMock = jest.fn()
 const editorDiagnosticEffectApplyMock: any = jest.fn()
 const editorDiagnosticEffectIsActiveMock: any = jest.fn()
+const editorDiagnosticEffectScheduleMock: any = jest.fn()
 const autoSaveScheduleMock = jest.fn<(uid: number, save: (token: number) => Promise<void>) => void>()
 const autoSaveIsLatestMock = jest.fn<(uid: number, token: number) => boolean>()
 const autoSaveConsumeMock = jest.fn<(uid: number, token: number) => void>()
@@ -63,6 +64,7 @@ jest.unstable_mockModule('../src/parts/EditorDiagnosticEffect/EditorDiagnosticEf
   editorDiagnosticEffect: {
     apply: editorDiagnosticEffectApplyMock,
     isActive: editorDiagnosticEffectIsActiveMock,
+    schedule: editorDiagnosticEffectScheduleMock,
   },
 }))
 
@@ -85,6 +87,7 @@ beforeEach(() => {
   editorDiagnosticEffectApplyMock.mockReset()
   editorDiagnosticEffectApplyMock.mockImplementation(async (newState: any) => newState)
   editorDiagnosticEffectIsActiveMock.mockReset()
+  editorDiagnosticEffectScheduleMock.mockReset()
   editorDiagnosticEffectIsActiveMock.mockReturnValue(false)
   updateDerivedStateMock.mockReset()
   updateDerivedStateMock.mockImplementation(async (_oldState, newState) => {
@@ -331,7 +334,7 @@ test('ignores a queued command when the editor is disposed', async () => {
   await expect(second).resolves.toBeUndefined()
 })
 
-test('requests diagnostics without blocking commands after the editor text changes', async () => {
+test('schedules diagnostics without blocking commands after the editor text changes', async () => {
   const oldState = {
     diagnosticsEnabled: true,
     lines: [''],
@@ -342,23 +345,17 @@ test('requests diagnostics without blocking commands after the editor text chang
     lines: ['x'],
     uri: 'file:///one.txt',
   }
-  const stateWithDiagnostics = {
-    ...newState,
-    diagnostics: [{ message: 'error' }],
-  }
   EditorStates.set(1, oldState as any, oldState as any)
   editorDiagnosticEffectIsActiveMock.mockReturnValue(true)
-  const diagnosticsResult = Promise.withResolvers<typeof stateWithDiagnostics>()
-  editorDiagnosticEffectApplyMock.mockReturnValue(diagnosticsResult.promise)
   const command = WrapCommands.wrapCommand(() => newState)
 
   const result = await command(1)
 
   expect(editorDiagnosticEffectIsActiveMock).toHaveBeenCalledWith(oldState, newState)
-  expect(editorDiagnosticEffectApplyMock).toHaveBeenCalledWith(newState)
+  expect(editorDiagnosticEffectScheduleMock).toHaveBeenCalledWith(oldState, newState)
+  expect(editorDiagnosticEffectApplyMock).not.toHaveBeenCalled()
   expect(result).toBe(newState)
   expect(EditorStates.get(1).newState).toBe(newState)
-  diagnosticsResult.resolve(stateWithDiagnostics)
 })
 
 test('serializes commands for editors showing the same uri', async () => {

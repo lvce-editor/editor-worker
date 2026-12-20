@@ -5,6 +5,7 @@ const invoke = jest.fn<(...args: readonly unknown[]) => Promise<unknown>>()
 jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({ RendererWorker: { invoke } }))
 const Events = await import('../src/parts/DirectEditorEvents/DirectEditorEvents.ts')
 const Editors = await import('../src/parts/EditorStates/EditorStates.ts')
+const RenderGeneration = await import('../src/parts/RenderGeneration/RenderGeneration.ts')
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -149,12 +150,87 @@ test('an unchanged event requests a render when the earlier render already ran b
   const events = Events.createCommandMap({ 'Editor.handleBeforeInput': input, 'Editor.handleKeyUp': keyUp })
   const inputDone = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'a')
   await renderRequested
-  // The earlier render has advanced the baseline, then another worker stages state without rendering it.
+  // The earlier render has run, then another worker stages state without rendering it.
   const renderedInput = Editors.get(101).newState
+  Editors.set(101, renderedInput, renderedInput)
+  RenderGeneration.increment(renderedInput.lifecycle)
   Editors.set(101, renderedInput, { ...renderedInput, lines: ['from find widget'] })
   await events['Viewlet.executeViewletCommand'](101, 'handleKeyUp', 'a')
   expect(invoke).toHaveBeenCalledTimes(2)
   expect(invoke).toHaveBeenLastCalledWith('Viewlet.requestRender', 101, false)
   finishRender(undefined)
   await inputDone
+})
+
+test('rapid input waits for an earlier render that has not run yet instead of requesting one per keystroke', async () => {
+  const rendered = Editors.get(101).newState
+  const { promise: renderDone, resolve: finishRender } = Promise.withResolvers<undefined>()
+  const { promise: renderRequested, resolve: markRequested } = Promise.withResolvers<undefined>()
+  invoke.mockImplementationOnce(async () => {
+    markRequested(undefined)
+    await renderDone
+  })
+  const input = jest.fn(async (_uid: unknown, _inputType: unknown, data: unknown) => {
+    const { newState, oldState } = Editors.get(101)
+    Editors.set(101, oldState, { ...newState, lines: [`${newState.lines?.[0] ?? ''}${data}`] })
+  })
+  const events = Events.createCommandMap({ 'Editor.handleBeforeInput': input })
+  const first = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'a')
+  await renderRequested
+  const second = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'b')
+  const third = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'c')
+  finishRender(undefined)
+  await Promise.all([first, second, third])
+  expect(Editors.get(101).newState.lines).toEqual(['abc'])
+  expect(Editors.get(101).oldState).toBe(rendered)
+  expect(invoke).toHaveBeenCalledTimes(1)
+})
+
+test('input after the earlier render ran requests a new render', async () => {
+  const rendered = Editors.get(101).newState
+  const { promise: renderDone, resolve: finishRender } = Promise.withResolvers<undefined>()
+  const { promise: renderRequested, resolve: markRequested } = Promise.withResolvers<undefined>()
+  invoke.mockImplementationOnce(async () => {
+    // The render runs asynchronously, before its frame is committed.
+    await Promise.resolve()
+    const { newState } = Editors.get(101)
+    Editors.set(101, newState, newState)
+    RenderGeneration.increment(newState.lifecycle)
+    markRequested(undefined)
+    await renderDone
+  })
+  const input = jest.fn(async (..._args: readonly unknown[]) => {
+    const { newState, oldState } = Editors.get(101)
+    Editors.set(101, oldState, { ...newState, lines: [...(newState.lines ?? []), 'x'] })
+  })
+  const events = Events.createCommandMap({ 'Editor.handleBeforeInput': input })
+  const first = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'a')
+  await renderRequested
+  expect(Editors.get(101).oldState).not.toBe(rendered)
+  const second = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'b')
+  await second
+  expect(invoke).toHaveBeenCalledTimes(2)
+  finishRender(undefined)
+  await first
+})
+
+test('rapid input is covered even when edits replace the previous state baseline', async () => {
+  const { promise: renderDone, resolve: finishRender } = Promise.withResolvers<undefined>()
+  const { promise: renderRequested, resolve: markRequested } = Promise.withResolvers<undefined>()
+  invoke.mockImplementationOnce(async () => {
+    markRequested(undefined)
+    await renderDone
+  })
+  const input = jest.fn(async (..._args: readonly unknown[]) => {
+    // Applying an edit stores the pre-edit state as the previous state.
+    const { newState } = Editors.get(101)
+    Editors.set(101, newState, { ...newState, lines: [...(newState.lines ?? []), 'x'] })
+  })
+  const events = Events.createCommandMap({ 'Editor.handleBeforeInput': input })
+  const first = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'a')
+  await renderRequested
+  const second = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'b')
+  finishRender(undefined)
+  await Promise.all([first, second])
+  expect(invoke).toHaveBeenCalledTimes(1)
 })

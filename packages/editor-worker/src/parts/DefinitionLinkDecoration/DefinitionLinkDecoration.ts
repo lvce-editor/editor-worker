@@ -6,6 +6,15 @@ const isDefinitionLink = (decorations: readonly number[], index: number): boolea
   return decorations[index + 2] === DecorationType.DefinitionLink
 }
 
+export const has = (decorations: readonly number[]): boolean => {
+  for (let i = 0; i < decorations.length; i += stride) {
+    if (isDefinitionLink(decorations, i)) {
+      return true
+    }
+  }
+  return false
+}
+
 export const matches = (editor: any, offset: number, length: number): boolean => {
   const { decorations } = editor
   for (let i = 0; i < decorations.length; i += stride) {
