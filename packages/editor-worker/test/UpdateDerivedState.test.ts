@@ -159,6 +159,66 @@ test('updateDerivedState rebuilds visible row indices after multiline edits', as
   expect(getVisibleTextMock).toHaveBeenCalledWith(expect.objectContaining({ visibleLineIndices: [0] }), false)
 })
 
+test('updateDerivedState recomputes text supplied for code lens rows that an edit clears', async () => {
+  const lens = { extensionId: 'test', id: 1, label: 'Update example to 2.0.0', providerId: 'test' }
+  const oldState: any = {
+    codeLensEnabled: true,
+    codeLensRows: { 1: [lens], 2: [lens] },
+    cursorWidth: 2,
+    deltaY: 0,
+    differences: [0, 0],
+    finalDeltaY: 0,
+    focused: true,
+    foldingRanges: [],
+    fontFamily: 'Fira Code',
+    fontSize: 14,
+    fontWeight: 400,
+    height: 80,
+    isMonospaceFont: true,
+    itemHeight: 20,
+    letterSpacing: 0,
+    lines: ['{', '  "a": "^1.0.0",', '  "b": "^1.0.0",', '}'],
+    maxLineY: 2,
+    minimumSliderSize: 20,
+    minLineY: 0,
+    numberOfVisibleLines: 4,
+    rowHeight: 20,
+    selections: new Uint32Array([0, 1, 0, 1]),
+    tabSize: 2,
+    textInfos: [
+      ['{', 'Token'],
+      ['  "a": "^1.0.0",', 'Token'],
+    ],
+    viewLineIndices: [0, -0x1_00_00_00_01, 1, -0x1_00_00_00_02, 2, 3],
+    visibleLineIndices: [0, 1],
+    visibleViewLineIndices: [0, -0x1_00_00_00_01, 1, -0x1_00_00_00_02],
+    width: 100,
+  }
+  // Edit commands tokenize the rows of the layout that still has the code lens rows.
+  const newState: any = {
+    ...oldState,
+    differences: [0, 0],
+    lines: ['', '  "a": "^1.0.0",', '  "b": "^1.0.0",', '}'],
+    textInfos: [[], ['  "a": "^1.0.0",', 'Token']],
+  }
+  const textInfos = [[], ['  "a": "^1.0.0",', 'Token'], ['  "b": "^1.0.0",', 'Token'], ['}', 'Token']]
+  getVisibleTextMock.mockResolvedValue({
+    differences: [0, 0, 0, 0],
+    textInfos,
+  })
+  getVisibleSelectionsMock.mockResolvedValue({
+    cursorInfos: [],
+    selectionInfos: [],
+  })
+
+  const result = await UpdateDerivedState.updateDerivedState(oldState, newState)
+
+  expect(result.codeLensRows).toBeUndefined()
+  expect(result.visibleViewLineIndices).toEqual([0, 1, 2, 3])
+  expect(getVisibleTextMock).toHaveBeenCalledWith(expect.objectContaining({ visibleLineIndices: [0, 1, 2, 3] }), false)
+  expect(result.textInfos).toBe(textInfos)
+})
+
 test('updateDerivedState repositions diagnostics after scrolling', async () => {
   const diagnostics = [
     {
