@@ -214,7 +214,7 @@ test('updateDerivedState recomputes text supplied for code lens rows that an edi
   const result = await UpdateDerivedState.updateDerivedState(oldState, newState)
 
   expect(result.codeLensRows).toBeUndefined()
-  expect(result.visibleViewLineIndices).toEqual([0, 1, 2, 3])
+  expect(result.visibleViewLineIndices).toStrictEqual([0, 1, 2, 3])
   expect(getVisibleTextMock).toHaveBeenCalledWith(expect.objectContaining({ visibleLineIndices: [0, 1, 2, 3] }), false)
   expect(result.textInfos).toBe(textInfos)
 })
