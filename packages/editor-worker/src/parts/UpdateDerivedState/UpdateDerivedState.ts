@@ -153,6 +153,24 @@ const mergeConflictsEqual = (oldState: EditorState, newState: EditorState): bool
   })
 }
 
+// Callers such as edit commands compute textInfos for the layout they know about.
+// When this function changes that layout (for example by clearing stale code lens
+// rows), the provided textInfos no longer match the visible document rows.
+const haveSameVisibleRows = (left: EditorState, right: EditorState): boolean => {
+  if (left.minLineY !== right.minLineY || left.maxLineY !== right.maxLineY) {
+    return false
+  }
+  const leftRows = left.visibleLineIndices
+  const rightRows = right.visibleLineIndices
+  if (leftRows === rightRows) {
+    return true
+  }
+  if (!leftRows || !rightRows || leftRows.length !== rightRows.length) {
+    return false
+  }
+  return leftRows.every((rowIndex, index) => rowIndex === rightRows[index])
+}
+
 export const updateDerivedState = async (oldState: EditorState, newState: EditorState, deferGutterDecorations = false): Promise<EditorState> => {
   const horizontalState =
     oldState.initial ||
@@ -195,7 +213,12 @@ export const updateDerivedState = async (oldState: EditorState, newState: Editor
   if (nextState.breadcrumbsEnabled && oldState.lines !== nextState.lines && oldState.documentSymbols === nextState.documentSymbols) {
     finalState = { ...finalState, documentSymbols: await getDocumentSymbols(nextState) }
   }
-  if (newState.deltaX !== nextState.deltaX || newState.gutterWidth !== nextState.gutterWidth || shouldUpdateVisibleTextData(oldState, nextState)) {
+  if (
+    newState.deltaX !== nextState.deltaX ||
+    newState.gutterWidth !== nextState.gutterWidth ||
+    !haveSameVisibleRows(newState, nextState) ||
+    shouldUpdateVisibleTextData(oldState, nextState)
+  ) {
     const syncIncremental = SyncIncremental.getEnabled()
     const { differences, horizontalVisibleRanges, textInfos } = await EditorText.getVisible(nextState, syncIncremental)
     finalState = {
