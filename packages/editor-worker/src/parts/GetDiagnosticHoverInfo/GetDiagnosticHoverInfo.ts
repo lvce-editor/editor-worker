@@ -1,4 +1,5 @@
 import type { Diagnostic } from '../Diagnostic/Diagnostic.ts'
+import * as EditorPosition from '../EditorCommand/EditorCommandPosition.ts'
 import * as GetDiagnosticHoverDetail from '../GetDiagnosticHoverDetail/GetDiagnosticHoverDetail.ts'
 import * as MeasureTextHeight from '../MeasureTextHeight/MeasureTextHeight.ts'
 
@@ -19,9 +20,9 @@ export const getDiagnosticHoverInfo = async (editor: any, diagnostic: Diagnostic
     width - horizontalPadding,
   )
   const height = Math.min(measuredHeight + 10, maximumHeight, editor.height)
-  const positionX = editor.x + columnIndex * editor.columnWidth - (editor.deltaX || 0)
+  const positionX = EditorPosition.x(editor, rowIndex, columnIndex) - (editor.deltaX || 0)
   const x = Math.max(editor.x, Math.min(positionX, editor.x + editor.width - width))
-  const rowBottom = editor.y + (rowIndex + 1) * editor.rowHeight - (editor.deltaY || 0)
+  const rowBottom = EditorPosition.y(editor, rowIndex, columnIndex)
   const y = rowBottom + height <= editor.y + editor.height ? rowBottom : Math.max(editor.y, rowBottom - editor.rowHeight - height)
   return {
     diagnostics: [diagnostic],

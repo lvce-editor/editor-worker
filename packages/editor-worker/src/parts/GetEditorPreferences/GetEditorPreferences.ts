@@ -76,6 +76,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
     disableMonospaceOptimizations,
     syntaxHighlightingCacheEnabled,
     linkedEditingEnabled,
+    wordWrap,
   ] = await Promise.all([
     Preferences.get('editor.diagnostics', applicationId),
     EditorPreferences.getFontFamily(applicationId),
@@ -112,6 +113,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
     Preferences.get('editor.disableMonospaceOptimizations', applicationId),
     Preferences.get('editor.syntaxHighlightingCache', applicationId),
     Preferences.get('editor.linkedEditing', applicationId),
+    EditorPreferences.getWordWrap(applicationId),
   ])
   return {
     breadcrumbsEnabled: breadcrumbsEnabled ?? false,
@@ -148,5 +150,6 @@ export const getEditorPreferences = async (applicationId?: string) => {
     selectedTextOccurrenceMatching: getSelectedTextOccurrenceMatching(selectedTextOccurrenceMatching),
     syntaxHighlightingCacheEnabled: syntaxHighlightingCacheEnabled === true,
     tabSize,
+    wordWrap,
   }
 }

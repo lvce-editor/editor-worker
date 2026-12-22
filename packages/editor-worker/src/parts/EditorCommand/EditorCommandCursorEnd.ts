@@ -1,15 +1,15 @@
 import * as Editor from '../Editor/Editor.ts'
-import * as GetLineLength from '../GetLineLength/GetLineLength.ts'
 import * as GetSelectionPairs from '../GetSelectionPairs/GetSelectionPairs.ts'
+import * as VisualPosition from '../VisualPosition/VisualPosition.ts'
 
-const getSelectionsAtLineEnd = (selections: Uint32Array, lines: readonly string[]) => {
+const getSelectionsAtLineEnd = (editor: any, selections: Uint32Array) => {
   const newSelections = new Uint32Array(selections.length)
   for (let i = 0; i < selections.length; i += 4) {
     const [selectionStartRow, selectionStartColumn, selectionEndRow, selectionEndColumn] = GetSelectionPairs.getSelectionPairs(selections, i)
     const rowIndex = selectionStartRow === selectionEndRow && selectionStartColumn === selectionEndColumn ? selectionStartRow : selectionEndRow
     const columnIndex =
       selectionStartRow === selectionEndRow && selectionStartColumn === selectionEndColumn
-        ? GetLineLength.getLineLength(lines[rowIndex])
+        ? VisualPosition.getEndColumn(editor, rowIndex, selectionStartColumn)
         : selectionEndColumn
     newSelections[i] = rowIndex
     newSelections[i + 1] = columnIndex
@@ -51,8 +51,7 @@ const removeDuplicateSelections = (editor: any, selections: Uint32Array) => {
 
 // @ts-ignore
 export const cursorEnd = (editor) => {
-  const { lines, selections: oldSelections } = editor
-  const movedSelections = getSelectionsAtLineEnd(oldSelections, lines)
+  const movedSelections = getSelectionsAtLineEnd(editor, editor.selections)
   const { primarySelectionIndex, selections } = removeDuplicateSelections(editor, movedSelections)
   return Editor.scheduleSelections(
     {

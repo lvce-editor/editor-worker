@@ -1,7 +1,7 @@
 import type { Diagnostic } from '../Diagnostic/Diagnostic.ts'
-import * as EditorViewRows from '../EditorViewRows/EditorViewRows.ts'
 import * as GetDiagnosticType from '../GetDiagnosticType/GetDiagnosticType.ts'
 import * as GetX from '../GetX/GetX.ts'
+import * as VisualPosition from '../VisualPosition/VisualPosition.ts'
 
 export const getVisibleDiagnostics = async (editor: any, diagnostics: readonly Diagnostic[]): Promise<readonly any[]> => {
   const visibleDiagnostics = []
@@ -18,54 +18,27 @@ export const getVisibleDiagnostics = async (editor: any, diagnostics: readonly D
     lines,
     rowHeight,
     tabSize,
-    viewLineIndices,
   } = editor
   const startVisualRow = itemHeight ? Math.floor(deltaY / itemHeight) : editor.minLineY || 0
+  const getX = (text: string, columnIndex: number): Promise<number> =>
+    GetX.getX(text, columnIndex, fontWeight, fontSize, fontFamily, isMonospaceFont, letterSpacing, tabSize, 0, Infinity, charWidth, -deltaX)
   for (const diagnostic of diagnostics) {
     const { columnIndex, endColumnIndex, endRowIndex, rowIndex } = diagnostic
-    const endLineDifference = -deltaX
-    const halfCursorWidth = 0
-    const x = await GetX.getX(
-      lines[rowIndex],
-      columnIndex,
-      fontWeight,
-      fontSize,
-      fontFamily,
-      isMonospaceFont,
-      letterSpacing,
-      tabSize,
-      halfCursorWidth,
-      Infinity,
-      charWidth,
-      endLineDifference,
-    )
     // endColumnIndex belongs to endRowIndex. A multi-row diagnostic is drawn on its start row,
     // so extend it to the end of that row instead of measuring another line's column.
     const endColumn = endRowIndex > rowIndex ? lines[rowIndex].length : endColumnIndex
-    const endX = await GetX.getX(
-      lines[rowIndex],
-      endColumn,
-      fontWeight,
-      fontSize,
-      fontFamily,
-      isMonospaceFont,
-      letterSpacing,
-      tabSize,
-      halfCursorWidth,
-      Infinity,
-      charWidth,
-      endLineDifference,
-    )
-    const diagnosticWidth = Math.max(charWidth, endX - x)
-    const visualRow = viewLineIndices ? EditorViewRows.getVisualRowForDocumentRow(rowIndex, viewLineIndices) : rowIndex
-    const y = (visualRow - startVisualRow) * rowHeight
-    visibleDiagnostics.push({
-      height: rowHeight,
-      type: GetDiagnosticType.getDiagnosticType(diagnostic),
-      width: diagnosticWidth,
-      x,
-      y,
-    })
+    const parts = VisualPosition.getRangeParts(editor, rowIndex, columnIndex, endColumn)
+    for (const part of parts) {
+      const x = await getX(part.text, part.startColumn)
+      const endX = await getX(part.text, part.endColumn)
+      visibleDiagnostics.push({
+        height: rowHeight,
+        type: GetDiagnosticType.getDiagnosticType(diagnostic),
+        width: Math.max(charWidth, endX - x),
+        x,
+        y: (part.visualRow - startVisualRow) * rowHeight,
+      })
+    }
   }
   return visibleDiagnostics
 }

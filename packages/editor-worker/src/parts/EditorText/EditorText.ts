@@ -11,6 +11,7 @@ import * as MeasureTextWidth from '../MeasureTextWidth/MeasureTextWidth.ts'
 import * as NormalizeText from '../NormalizeText/NormalizeText.ts'
 import * as TextDocument from '../TextDocument/TextDocument.ts'
 import * as TokenMaps from '../TokenMaps/TokenMaps.ts'
+import * as VisualPosition from '../VisualPosition/VisualPosition.ts'
 
 const maxTokenizerLoadPasses = 10
 
@@ -534,6 +535,22 @@ const getLineInfo = (
   )
 }
 
+const getLineDecorations = (decorations: readonly number[], offset: number, line: string): readonly number[] => {
+  const lineDecorations: number[] = []
+  for (let j = 0; j < decorations.length; j += 4) {
+    const decorationOffset = decorations[j]
+    const decorationLength = decorations[j + 1]
+    const decorationType = decorations[j + 2]
+    const decorationModifiers = decorations[j + 3]
+
+    // Include decoration if it starts within this line
+    if (decorationOffset >= offset && decorationOffset < offset + line.length) {
+      lineDecorations.push(decorationOffset, decorationLength, decorationType, decorationModifiers)
+    }
+  }
+  return lineDecorations
+}
+
 // TODO need lots of tests for this
 const getLineInfosViewport = async (
   editor: any,
@@ -588,18 +605,7 @@ const getLineInfosViewport = async (
 
     // Use decorations that were pre-computed (includes links and diagnostics)
     // Filter decorations to only include those for this line
-    const lineDecorations: number[] = []
-    for (let j = 0; j < decorations.length; j += 4) {
-      const decorationOffset = decorations[j]
-      const decorationLength = decorations[j + 1]
-      const decorationType = decorations[j + 2]
-      const decorationModifiers = decorations[j + 3]
-
-      // Include decoration if it starts within this line
-      if (decorationOffset >= offset && decorationOffset < offset + line.length) {
-        lineDecorations.push(decorationOffset, decorationLength, decorationType, decorationModifiers)
-      }
-    }
+    const lineDecorations = getLineDecorations(decorations, offset, line)
 
     const { lineInfo } = getLineInfo(
       line,
@@ -631,6 +637,43 @@ const getLineInfosViewport = async (
     horizontalVisibleRanges,
     result,
   }
+}
+
+// Wrapped rows are short, so they are rendered completely.
+const getWrappedLineInfos = async (editor: any, tokens: any, embeddedResults: any, minLineY: number, minLineOffset: number, width: number) => {
+  const { charWidth, decorations, languageId, lines, tabSize = 2 } = editor
+  const tokenMap = TokenMaps.get(languageId)
+  const differences: number[] = []
+  const horizontalVisibleRanges = []
+  const textInfos: string[][] = []
+  let offsetRow = minLineY
+  let offset = minLineOffset
+  const parts = VisualPosition.getVisibleRowParts(editor)
+  for (const { end, rowIndex, start } of parts) {
+    while (offsetRow < rowIndex) {
+      offset += lines[offsetRow].length + 1
+      offsetRow++
+    }
+    const line = lines[rowIndex]
+    const { lineInfo } = getLineInfo(
+      line,
+      tokens[rowIndex - minLineY],
+      embeddedResults,
+      getLineDecorations(decorations, offset, line),
+      tokenMap,
+      offset,
+      HorizontalLineCache.hasTabs(line),
+      tabSize,
+      width,
+      0,
+      charWidth,
+      { difference: 0, end, start },
+    )
+    differences.push(0)
+    horizontalVisibleRanges.push({ end, rowIndex, start })
+    textInfos.push(lineInfo)
+  }
+  return { differences, horizontalVisibleRanges, textInfos }
 }
 
 export const getVisible = async (
@@ -692,6 +735,9 @@ export const getVisible = async (
     return { differences: [], horizontalVisibleRanges: [], textInfos: [] }
   }
   const minLineOffset = await TextDocument.offsetAtSync(editor, minLineY, 0)
+  if (VisualPosition.isWrapped(editor)) {
+    return getWrappedLineInfos(editor, tokens, embeddedResults, minLineY, minLineOffset, width)
+  }
   const averageCharWidth = charWidth
   const {
     differences: allDifferences,

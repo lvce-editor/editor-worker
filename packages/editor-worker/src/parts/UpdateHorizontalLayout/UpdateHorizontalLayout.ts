@@ -1,7 +1,9 @@
 import type { EditorState } from '../State/State.ts'
 import * as Bidi from '../Bidi/Bidi.ts'
 import { clamp } from '../Clamp/Clamp.ts'
+import { getFontKey } from '../GetFontKey/GetFontKey.ts'
 import { measureTextWidths } from '../MeasureTextWidth/MeasureTextWidth.ts'
+import * as WordWrap from '../WordWrap/WordWrap.ts'
 
 interface WidthCache {
   readonly font: string
@@ -10,9 +12,6 @@ interface WidthCache {
 
 // Owned by the editor lifecycle, with only the current document's distinct lines retained.
 const caches = new WeakMap<object, WidthCache>()
-
-const getFontKey = ({ charWidth, fontFamily, fontSize, fontWeight, isMonospaceFont, letterSpacing, rtl, tabSize }: EditorState): string =>
-  JSON.stringify([charWidth, fontFamily, fontSize, fontWeight, isMonospaceFont, letterSpacing, rtl, tabSize])
 
 export const getCachedLineWidth = (state: EditorState, line: string): number | undefined => {
   const { largeFile, lifecycle, lines } = state
@@ -77,10 +76,15 @@ export const updateHorizontalLayout = async (state: EditorState): Promise<Editor
   for (const line of lines) {
     longestLineWidth = Math.max(longestLineWidth, widths.get(line)!)
   }
+  const gutterWidth = showGutter ? Math.max(30, widths.get(gutterText)! + 1) : 0
+  if (WordWrap.isEnabled(state)) {
+    // Wrapped rows never exceed the editor, so there is nothing to scroll to horizontally.
+    longestLineWidth = 0
+    await WordWrap.updateWrapBreaks(state, gutterWidth, widths)
+  }
   if (lifecycle?.disposed) {
     return state
   }
-  const gutterWidth = showGutter ? Math.max(30, widths.get(gutterText)! + 1) : 0
   caches.set(owner, { font, widths })
   return {
     // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result

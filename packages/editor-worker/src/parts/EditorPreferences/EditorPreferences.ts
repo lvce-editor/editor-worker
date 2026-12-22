@@ -19,6 +19,7 @@ const kFontWeight = 'editor.fontWeight'
 const kMinimapEnabled = 'editor.minimap.enabled'
 const kBreadcrumbsEnabled = 'breadcrumbs.enabled'
 const kMergeConflictActions = 'editor.mergeConflictActions'
+const kWordWrap = 'editor.wordWrap'
 const kMinFontSize = 10
 const kMaxFontSize = 100
 const kMaxLineHeight = 100
@@ -129,4 +130,8 @@ export const getBreadcrumbsEnabled = async (applicationId?: string) => {
 
 export const getMergeConflictActionsEnabled = async (applicationId?: string) => {
   return (await getPreference(kMergeConflictActions, applicationId)) ?? false
+}
+
+export const getWordWrap = async (applicationId?: string): Promise<boolean> => {
+  return (await getPreference(kWordWrap, applicationId)) === 'on'
 }

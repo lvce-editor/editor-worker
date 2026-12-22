@@ -49,7 +49,7 @@ const getViewportRectangle = (state: EditorState, lineCount: number): CanvasRect
 }
 
 export const getMinimapRectangles = (state: EditorState): readonly CanvasRectangle[] => {
-  const { height, minimapLines } = state
+  const { height, minimapLines, viewLineIndices, wrapBreaks } = state
   const lineCount = minimapLines.length
   const rectangles: CanvasRectangle[] = []
   if (lineCount > 0 && height > 0) {
@@ -60,6 +60,7 @@ export const getMinimapRectangles = (state: EditorState): readonly CanvasRectang
       rectangles.push(...getLineRectangles(line, y, rowHeight))
     }
   }
-  rectangles.push(getViewportRectangle(state, lineCount))
+  // Scrolling moves by visual rows, which are more than the lines of the minimap when lines wrap.
+  rectangles.push(getViewportRectangle(state, wrapBreaks ? viewLineIndices.length : lineCount))
   return rectangles
 }

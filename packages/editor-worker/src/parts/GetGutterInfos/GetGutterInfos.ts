@@ -8,15 +8,22 @@ export const getGutterInfos = (
   lineIndices?: readonly number[],
   lightBulbRowIndex = -1,
   gutterDecorations: readonly EditorGutterDecoration[] = [],
+  firstVisiblePartIndex = 0,
 ): readonly any[] => {
   const gutterInfos = []
   const rows = lineIndices || Array.from({ length: maxLineY - minLineY }, (_, index) => minLineY + index)
-  for (const rowIndex of rows) {
+  for (const [index, rowIndex] of rows.entries()) {
     if (rowIndex < 0) {
       gutterInfos.push({ isMergeConflictActions: true, lineNumber: 0, showLineNumber: false })
       continue
     }
     const lineNumber = rowIndex + 1
+    const isContinuation = index === 0 ? firstVisiblePartIndex > 0 : rows[index - 1] === rowIndex
+    if (isContinuation) {
+      const continuationDecorations = gutterDecorations.filter((decoration) => decoration.rowIndex === rowIndex)
+      gutterInfos.push(continuationDecorations.length > 0 ? { gutterDecorations: continuationDecorations, lineNumber, showLineNumber: false } : '')
+      continue
+    }
     const isBreakpoint = breakPoints.includes(rowIndex)
     const isLightBulb = rowIndex === lightBulbRowIndex
     const rowDecorations = gutterDecorations.filter((decoration) => decoration.rowIndex === rowIndex)

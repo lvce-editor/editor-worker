@@ -1,12 +1,11 @@
 import * as Bidi from '../Bidi/Bidi.ts'
-import * as EditorFolding from '../EditorFolding/EditorFolding.ts'
-import * as EditorViewRows from '../EditorViewRows/EditorViewRows.ts'
 import * as GetSelectionPairs from '../GetSelectionPairs/GetSelectionPairs.ts'
 import * as GetX from '../GetX/GetX.ts'
 import * as MeasureBidi from '../MeasureBidi/MeasureBidi.ts'
 import * as MeasureTextWidth from '../MeasureTextWidth/MeasureTextWidth.ts'
 import * as Px from '../Px/Px.ts'
 import { getCachedLineWidth } from '../UpdateHorizontalLayout/UpdateHorizontalLayout.ts'
+import * as VisualPosition from '../VisualPosition/VisualPosition.ts'
 
 export const fromRange = (startRowIndex: number, startColumnIndex: number, endRowIndex: number, endColumnIndex: number) => {
   return new Uint32Array([startRowIndex, startColumnIndex, endRowIndex, endColumnIndex])
@@ -140,7 +139,6 @@ export const getVisible = async (editor: any) => {
     cursorWidth,
     deltaY,
     focused,
-    foldingRanges = [],
     fontFamily,
     fontSize,
     fontWeight,
@@ -153,22 +151,21 @@ export const getVisible = async (editor: any) => {
     rowHeight,
     selections,
     tabSize,
-    viewLineIndices,
     visibleLineIndices,
     visibleViewLineIndices,
     width,
   } = editor
 
+  if (VisualPosition.isWrapped(editor)) {
+    return getWrappedVisible(editor)
+  }
   if (editor.rtl && actualSelectionHasBidi(editor)) {
     return getBidiVisible(editor)
   }
   const averageCharWidth = charWidth
   const halfCursorWidth = cursorWidth / 2
   const actualVisibleLineIndices = visibleLineIndices || Array.from({ length: maxLineY - minLineY }, (_, index) => minLineY + index)
-  const getVisualRow = (rowIndex: number): number =>
-    viewLineIndices
-      ? EditorViewRows.getVisualRowForDocumentRow(rowIndex, viewLineIndices)
-      : EditorFolding.getVisualRowForDocumentRow(rowIndex, foldingRanges)
+  const getVisualRow = (rowIndex: number): number => VisualPosition.getVisualRow(editor, rowIndex)
   const visibleStartVisualRow = itemHeight ? Math.floor(deltaY / itemHeight) : getVisualRow(minLineY)
   const visibleEndVisualRow = visibleStartVisualRow + (visibleViewLineIndices?.length || actualVisibleLineIndices.length)
   const getRelativeRow = (rowIndex: number) => getVisualRow(rowIndex) - visibleStartVisualRow
@@ -358,6 +355,83 @@ export const getVisible = async (editor: any) => {
   }
 }
 
+// Every visual row of a wrapped line is measured like a line of its own.
+const getWrappedVisible = async (editor: any) => {
+  const {
+    charWidth,
+    cursorWidth,
+    focused,
+    fontFamily,
+    fontSize,
+    fontWeight,
+    isMonospaceFont,
+    letterSpacing,
+    rowHeight,
+    rtl,
+    selections,
+    tabSize,
+    width,
+  } = editor
+  const halfCursorWidth = cursorWidth / 2
+  const { start: top } = VisualPosition.getVisibleRange(editor)
+  const parts = VisualPosition.getVisibleRowParts(editor)
+  const getX = (text: string, column: number): Promise<number> =>
+    GetX.getX(
+      text,
+      column,
+      fontWeight,
+      fontSize,
+      fontFamily,
+      isMonospaceFont,
+      letterSpacing,
+      tabSize,
+      halfCursorWidth,
+      width,
+      charWidth,
+      0,
+      undefined,
+      rtl,
+    )
+  const getRanges = async (text: string, start: number, end: number): Promise<readonly { readonly x: number; readonly width: number }[]> => {
+    if (Bidi.isBidi(text, rtl)) {
+      const measure = MeasureBidi.createMeasure(fontWeight, fontSize, fontFamily, letterSpacing, tabSize, charWidth)
+      const ranges = await Bidi.getSelectionRanges(text, start, end, measure)
+      return ranges.map((range) => ({ width: range.width, x: range.x - halfCursorWidth }))
+    }
+    const [x, endX] = await Promise.all([getX(text, start), getX(text, end)])
+    return [{ width: endX - x, x }]
+  }
+  const cursors: number[] = []
+  const rectangles: number[] = []
+  for (let i = 0; i < selections.length; i += 4) {
+    const activeRow = selections[i + 2]
+    const activeColumn = selections[i + 3]
+    const cursorPart = VisualPosition.getRowPart(editor, activeRow, activeColumn)
+    if (parts.some((part) => part.visualRow === cursorPart.visualRow)) {
+      const x = await getX(cursorPart.text, activeColumn - cursorPart.start)
+      cursors.push(x, (cursorPart.visualRow - top) * rowHeight)
+    }
+    const [startRow, startColumn, endRow, endColumn] = GetSelectionPairs.getSelectionPairs(selections, i)
+    const selectedParts = parts
+      .filter((part) => part.rowIndex >= startRow && part.rowIndex <= endRow)
+      .map((part) => ({
+        end: (part.rowIndex === endRow ? Math.min(endColumn, part.end) : part.end) - part.start,
+        start: part.rowIndex === startRow ? Math.max(startColumn - part.start, 0) : 0,
+        text: part.text,
+        y: (part.visualRow - top) * rowHeight,
+      }))
+      .filter(({ end, start }) => start < end)
+    const partRectangles = await Promise.all(
+      selectedParts.map(async ({ end, start, text, y }) => {
+        const ranges = await getRanges(text, start, end)
+        return ranges.flatMap((range) => [range.x, y, range.width, rowHeight])
+      }),
+    )
+    rectangles.push(...partRectangles.flat())
+  }
+  return { cursorInfos: getCursorArray(cursors, focused), selectionInfos: getSelectionArray(rectangles) }
+}
+
 const actualSelectionHasBidi = (editor: any): boolean => {
   for (let i = 0; i < editor.selections.length; i += 4) {
     const [startRow, , endRow] = GetSelectionPairs.getSelectionPairs(editor.selections, i)
@@ -377,7 +451,6 @@ const getBidiVisible = async (editor: any) => {
     deltaX = 0,
     deltaY,
     focused,
-    foldingRanges = [],
     fontFamily,
     fontSize,
     fontWeight,
@@ -389,12 +462,10 @@ const getBidiVisible = async (editor: any) => {
     rowHeight,
     selections,
     tabSize,
-    viewLineIndices,
   } = editor
   const measure = MeasureBidi.createMeasure(fontWeight, fontSize, fontFamily, letterSpacing, tabSize, charWidth)
   const visibleRows: readonly number[] = editor.visibleLineIndices || Array.from({ length: maxLineY - minLineY }, (_, index) => minLineY + index)
-  const visualRow = (row: number) =>
-    viewLineIndices ? EditorViewRows.getVisualRowForDocumentRow(row, viewLineIndices) : EditorFolding.getVisualRowForDocumentRow(row, foldingRanges)
+  const visualRow = (row: number) => VisualPosition.getVisualRow(editor, row)
   const top = itemHeight ? Math.floor(deltaY / itemHeight) : visualRow(minLineY)
   const cursors: number[] = []
   const rectangles: number[] = []

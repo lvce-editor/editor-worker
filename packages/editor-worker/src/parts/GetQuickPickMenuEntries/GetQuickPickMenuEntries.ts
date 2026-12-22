@@ -174,5 +174,9 @@ export const getQuickPickMenuEntries = (): readonly QuickPickMenuEntry[] => {
       id: 'Editor.toggleCompletion',
       label: EditorStrings.editorToggleSuggestWidget(),
     },
+    {
+      id: 'Editor.toggleWordWrap',
+      label: EditorStrings.viewToggleWordWrap(),
+    },
   ]
 }

@@ -1,6 +1,6 @@
 import type { Diagnostic } from '../Diagnostic/Diagnostic.ts'
 import type { ScrollBarDiagnostic } from '../ScrollbarDiagnostic/ScrollBarDiagnostic.ts'
-import * as EditorViewRows from '../EditorViewRows/EditorViewRows.ts'
+import * as VisualPosition from '../VisualPosition/VisualPosition.ts'
 
 export const getScrollBarDiagnostics = (editor: any, diagnostics: readonly Diagnostic[]): readonly ScrollBarDiagnostic[] => {
   const height = editor.height || 0
@@ -10,7 +10,7 @@ export const getScrollBarDiagnostics = (editor: any, diagnostics: readonly Diagn
     height: markerHeight,
     top: Math.min(
       Math.round(
-        ((editor.viewLineIndices ? EditorViewRows.getVisualRowForDocumentRow(diagnostic.rowIndex, editor.viewLineIndices) : diagnostic.rowIndex) /
+        ((editor.viewLineIndices ? VisualPosition.getVisualRowAt(editor, diagnostic.rowIndex, diagnostic.columnIndex) : diagnostic.rowIndex) /
           lineCount) *
           height,
       ),

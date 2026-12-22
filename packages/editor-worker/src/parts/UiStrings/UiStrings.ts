@@ -66,6 +66,7 @@ export const Unfold = 'Editor: Unfold'
 export const UnfoldAll = 'Editor: Unfold All'
 export const ViewToggleMinimap = 'View: Toggle Minimap'
 export const ViewToggleBreadcrumbs = 'View: Toggle Breadcrumbs'
+export const ViewToggleWordWrap = 'View: Toggle Word Wrap'
 
 export const Breadcrumbs = 'Breadcrumbs'
 export const EditorRoleDescription = 'editor'

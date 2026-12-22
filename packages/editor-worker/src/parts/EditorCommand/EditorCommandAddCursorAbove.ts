@@ -1,3 +1,14 @@
+import * as VisualPosition from '../VisualPosition/VisualPosition.ts'
+
+const getWrappedSelections = (editor: any): Uint32Array => {
+  const { selections } = editor
+  const { columnIndex, rowIndex } = VisualPosition.moveByVisualRows(editor, selections[0], selections[1], -1)
+  const isFirstVisualRow =
+    rowIndex === selections[0] &&
+    VisualPosition.getVisualRowAt(editor, rowIndex, selections[1]) === VisualPosition.getVisualRowAt(editor, rowIndex, columnIndex)
+  return isFirstVisualRow ? selections : new Uint32Array([rowIndex, columnIndex, rowIndex, columnIndex, ...selections])
+}
+
 // @ts-ignore
 const getNewSelections = (selections) => {
   const newSelections: number[] = []
@@ -17,7 +28,7 @@ const getNewSelections = (selections) => {
 // @ts-ignore
 export const addCursorAbove = (editor) => {
   const { selections } = editor
-  const newSelections = getNewSelections(selections)
+  const newSelections = VisualPosition.isWrapped(editor) ? getWrappedSelections(editor) : getNewSelections(selections)
   return {
     ...editor,
     selections: newSelections,

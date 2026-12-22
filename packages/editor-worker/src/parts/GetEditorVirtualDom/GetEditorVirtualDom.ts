@@ -63,6 +63,7 @@ export const getEditorVirtualDom = (
     documentHighlightInfos,
     documentSymbols = [],
     endOfLineDecorations = [],
+    firstVisiblePartIndex = 0,
     focused = true,
     gutterDecorations = [],
     gutterInfos = [],
@@ -121,7 +122,7 @@ export const getEditorVirtualDom = (
   const gutterLineIndices = visibleViewLineIndices.length > 0 ? visibleViewLineIndices : visibleLineIndices
   const visibleGutterInfos =
     visibleLineIndices || breakPoints.length > 0 || gutterDecorations.length > 0
-      ? getGutterInfos(minLineY, maxLineY, breakPoints, lineNumbers, gutterLineIndices, lightBulbRowIndex, gutterDecorations)
+      ? getGutterInfos(minLineY, maxLineY, breakPoints, lineNumbers, gutterLineIndices, lightBulbRowIndex, gutterDecorations, firstVisiblePartIndex)
       : gutterInfos
   const showGutter = lineNumbers || breakPoints.length > 0 || lightBulbRowIndex >= 0 || gutterDecorations.length > 0
   const primaryCursorRowIndex = getPrimaryCursorRowIndex(selections, primarySelectionIndex)

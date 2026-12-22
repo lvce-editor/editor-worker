@@ -21,6 +21,7 @@ import * as Tokenizer from '../Tokenizer/Tokenizer.ts'
 import * as TokenizerMap from '../TokenizerMap/TokenizerMap.ts'
 import * as TokenizerState from '../TokenizerState/TokenizerState.ts'
 import { updateHorizontalLayout } from '../UpdateHorizontalLayout/UpdateHorizontalLayout.ts'
+import { updateWrapLayout } from '../UpdateWrapLayout/UpdateWrapLayout.ts'
 
 const largeFileContentLength = 10 * 1024 * 1024
 const editorFileCacheMaxBytes = 10 * 1024 * 1024
@@ -233,6 +234,7 @@ export const loadContent = async (state: EditorState, savedState: unknown, large
     selectedTextOccurrenceMatching,
     syntaxHighlightingCacheEnabled,
     tabSize,
+    wordWrap,
   } = await getEditorPreferences(state.applicationId)
   const isMonospaceFont = !disableMonospaceOptimizations && (fontFamily === 'Fira Code' || fontFamily === "'Fira Code'")
   // TODO support overwriting language id by setting it explicitly or via settings
@@ -281,6 +283,7 @@ export const loadContent = async (state: EditorState, savedState: unknown, large
     syntaxHighlightingCacheEnabled,
     tabSize,
     tokenizerId: state.tokenizerId,
+    wordWrap,
   }
   const snapshot = savedState as { hotReload?: boolean; lines?: readonly string[]; modified?: boolean; endOfLine?: string } | undefined
   const hotReload = snapshot?.hotReload === true && Array.isArray(snapshot.lines) && snapshot.lines.every((line) => typeof line === 'string')
@@ -338,7 +341,7 @@ export const loadContent = async (state: EditorState, savedState: unknown, large
   // TODO avoid creating intermediate editors here
   const newEditor1 = Editor.setBounds({ ...effectiveEditor, endOfLine }, x, y, width, height, 9)
   const newEditor2 = Editor.setText(newEditor1, content)
-  const newEditor3 = await updateHorizontalLayout(newEditor2)
+  const newEditor3 = updateWrapLayout(await updateHorizontalLayout(newEditor2))
   const savedDeltaY = (savedState as { deltaY?: unknown } | undefined)?.deltaY
   const newEditor3WithScroll =
     typeof savedDeltaY === 'number' && Number.isFinite(savedDeltaY) && savedDeltaY >= 0

@@ -11,6 +11,7 @@ import type { EndOfLine } from '../EndOfLine/EndOfLine.ts'
 import type { LinkedEditingState } from '../LinkedEditing/LinkedEditing.ts'
 import type { MergeConflict } from '../MergeConflict/MergeConflict.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
+import type { WrapBreaks } from '../WordWrap/WordWrap.ts'
 
 export interface EditorState {
   readonly additionalFocus: number
@@ -55,6 +56,8 @@ export interface EditorState {
   readonly explicitLanguageId?: string
   readonly finalDeltaY: number
   readonly finalY: number
+  // Number of rows of the first visible line that are scrolled out of view, when it wraps
+  readonly firstVisiblePartIndex?: number
   readonly focus: number
   readonly focused: boolean
   readonly focusKey: number
@@ -158,7 +161,9 @@ export interface EditorState {
   readonly widgetRevision: number
   readonly widgets: readonly any[]
   readonly width: number
+  readonly wordWrap?: boolean
   readonly workspaceUri?: string
+  readonly wrapBreaks?: WrapBreaks | undefined
   readonly x: number
   readonly y: number
 }

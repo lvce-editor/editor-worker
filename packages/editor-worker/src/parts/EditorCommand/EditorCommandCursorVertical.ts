@@ -1,5 +1,6 @@
 import * as Editor from '../Editor/Editor.ts'
 import * as EditorSelection from '../EditorSelection/EditorSelection.ts'
+import * as VisualPosition from '../VisualPosition/VisualPosition.ts'
 
 const moveSelectionWithoutIntlSegmenter = (
   selections: any,
@@ -22,6 +23,11 @@ const getNewSelections = (selections: any) => {
 
 export const cursorVertical = (editor: any, getPosition: any, getEdgePosition: any, delta: any) => {
   const { selections } = editor
-  const newSelections = getNewSelections(selections)
+  const newSelections = VisualPosition.isWrapped(editor)
+    ? EditorSelection.map(selections, (result: Uint32Array, index: number, startRow: number, startColumn: number) => {
+        const { columnIndex, rowIndex } = VisualPosition.moveByVisualRows(editor, startRow, startColumn, delta)
+        EditorSelection.moveRangeToPosition(result, index, rowIndex, columnIndex)
+      })
+    : getNewSelections(selections)
   return Editor.scheduleSelections(editor, newSelections)
 }

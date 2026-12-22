@@ -1,5 +1,6 @@
 import * as Editor from '../Editor/Editor.ts'
 import * as EditorSelection from '../EditorSelection/EditorSelection.ts'
+import * as VisualPosition from '../VisualPosition/VisualPosition.ts'
 
 const moveSelectionDown = (
   lastRow: number,
@@ -22,6 +23,14 @@ const getNewSelections = (selections: any, lines: readonly string[]) => {
 
 export const cursorDown = (editor: any) => {
   const { lines, selections } = editor
-  const newSelections = getNewSelections(selections, lines)
+  const newSelections = VisualPosition.isWrapped(editor)
+    ? EditorSelection.map(
+        selections,
+        (result: Uint32Array, index: number, _startRow: number, _startColumn: number, endRow: number, endColumn: number) => {
+          const { columnIndex, rowIndex } = VisualPosition.moveByVisualRows(editor, endRow, endColumn, 1)
+          EditorSelection.moveRangeToPosition(result, index, rowIndex, columnIndex)
+        },
+      )
+    : getNewSelections(selections, lines)
   return Editor.scheduleSelections(editor, newSelections)
 }

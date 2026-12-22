@@ -36,6 +36,22 @@ export const getViewLineIndices = (
   return result
 }
 
+// Continuation rows of a wrapped line repeat its row index.
+export const addContinuationRows = (
+  viewLineIndices: readonly number[],
+  wrapBreaks: Readonly<Record<number, readonly number[]>>,
+): readonly number[] => {
+  const result: number[] = []
+  for (const viewRow of viewLineIndices) {
+    result.push(viewRow)
+    const continuationCount = wrapBreaks[viewRow]?.length ?? 0
+    for (let i = 0; i < continuationCount; i++) {
+      result.push(viewRow)
+    }
+  }
+  return result
+}
+
 export const getVisibleViewLineIndices = (
   viewLineIndices: readonly number[],
   startVisualRow: number,
@@ -44,8 +60,17 @@ export const getVisibleViewLineIndices = (
   return viewLineIndices.slice(startVisualRow, startVisualRow + numberOfVisibleLines)
 }
 
+// The number of rows of the line at the visual row that are above the visual row.
+export const getPartIndex = (viewLineIndices: readonly number[], visualRow: number): number => {
+  let firstRow = visualRow
+  while (firstRow > 0 && viewLineIndices[firstRow] >= 0 && viewLineIndices[firstRow - 1] === viewLineIndices[firstRow]) {
+    firstRow--
+  }
+  return visualRow - firstRow
+}
+
 export const getVisibleLineIndices = (visibleViewLineIndices: readonly number[]): readonly number[] => {
-  return visibleViewLineIndices.filter((viewRow) => viewRow >= 0)
+  return visibleViewLineIndices.filter((viewRow, index) => viewRow >= 0 && viewRow !== visibleViewLineIndices[index - 1])
 }
 
 export const getVisualRowForDocumentRow = (rowIndex: number, viewLineIndices: readonly number[]): number => {

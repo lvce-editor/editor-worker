@@ -2,9 +2,8 @@ import type { BracketMatchInfo } from '../BracketMatchInfo/BracketMatchInfo.ts'
 import type { BracketPosition } from '../BracketMatching/BracketMatching.ts'
 import type { EditorState } from '../State/State.ts'
 import * as BracketMatching from '../BracketMatching/BracketMatching.ts'
-import * as EditorFolding from '../EditorFolding/EditorFolding.ts'
-import * as EditorViewRows from '../EditorViewRows/EditorViewRows.ts'
 import * as GetX from '../GetX/GetX.ts'
+import * as VisualPosition from '../VisualPosition/VisualPosition.ts'
 
 const getPositionKey = (position: BracketPosition): string => `${position.rowIndex}:${position.columnIndex}`
 
@@ -65,29 +64,14 @@ const getInfo = async (
   if (!visibleLineIndices.includes(position.rowIndex)) {
     return undefined
   }
-  const {
-    charWidth,
-    differences,
-    foldingRanges,
-    fontFamily,
-    fontSize,
-    fontWeight,
-    isMonospaceFont,
-    letterSpacing,
-    lines,
-    rowHeight,
-    tabSize,
-    width,
-  } = editor
-  const visualRow = editor.viewLineIndices
-    ? EditorViewRows.getVisualRowForDocumentRow(position.rowIndex, editor.viewLineIndices)
-    : EditorFolding.getVisualRowForDocumentRow(position.rowIndex, foldingRanges)
+  const { charWidth, differences, fontFamily, fontSize, fontWeight, isMonospaceFont, letterSpacing, rowHeight, tabSize, width } = editor
+  const { start, text, visualRow } = VisualPosition.getRowPart(editor, position.rowIndex, position.columnIndex)
   const relativeRow = visualRow - startVisualRow
+  const columnIndex = position.columnIndex - start
   const difference = differences[visibleLineIndices.indexOf(position.rowIndex)] ?? 0
-  const line = lines[position.rowIndex]
   const x = await GetX.getX(
-    line,
-    position.columnIndex,
+    text,
+    columnIndex,
     fontWeight,
     fontSize,
     fontFamily,
@@ -100,8 +84,8 @@ const getInfo = async (
     difference,
   )
   const endX = await GetX.getX(
-    line,
-    position.columnIndex + 1,
+    text,
+    columnIndex + 1,
     fontWeight,
     fontSize,
     fontFamily,
@@ -122,13 +106,9 @@ const getInfo = async (
 }
 
 export const getVisibleBracketMatches = async (editor: EditorState): Promise<readonly BracketMatchInfo[]> => {
-  const { deltaY, foldingRanges, itemHeight, lines, maxLineY, minLineY, selections, viewLineIndices, visibleLineIndices } = editor
+  const { deltaY, itemHeight, lines, maxLineY, minLineY, selections, visibleLineIndices } = editor
   const actualVisibleLineIndices = visibleLineIndices || Array.from({ length: maxLineY - minLineY }, (_, index) => minLineY + index)
-  const startVisualRow = itemHeight
-    ? Math.floor(deltaY / itemHeight)
-    : viewLineIndices
-      ? EditorViewRows.getVisualRowForDocumentRow(minLineY, viewLineIndices)
-      : EditorFolding.getVisualRowForDocumentRow(minLineY, foldingRanges)
+  const startVisualRow = itemHeight ? Math.floor(deltaY / itemHeight) : VisualPosition.getVisualRow(editor, minLineY)
   const positions = findBracketMatchPositions(lines, selections)
   const infos = await Promise.all(positions.map((position) => getInfo(editor, position, actualVisibleLineIndices, startVisualRow)))
   return infos.filter((info): info is BracketMatchInfo => info !== undefined)
