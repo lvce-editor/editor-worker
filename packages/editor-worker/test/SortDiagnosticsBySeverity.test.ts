@@ -4,6 +4,6 @@ import { sortDiagnosticsBySeverity } from '../src/parts/SortDiagnosticsBySeverit
 test('sorts warnings before errors without mutating the input', () => {
   const diagnostics = [{ type: 'error' }, { type: 'warning' }, { type: 'error' }]
 
-  expect(sortDiagnosticsBySeverity(diagnostics)).toEqual([{ type: 'warning' }, { type: 'error' }, { type: 'error' }])
-  expect(diagnostics).toEqual([{ type: 'error' }, { type: 'warning' }, { type: 'error' }])
+  expect(sortDiagnosticsBySeverity(diagnostics)).toStrictEqual([{ type: 'warning' }, { type: 'error' }, { type: 'error' }])
+  expect(diagnostics).toStrictEqual([{ type: 'error' }, { type: 'warning' }, { type: 'error' }])
 })

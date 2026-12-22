@@ -16,7 +16,7 @@ test('includes Delete Line', () => {
 })
 
 test('includes selected value commands', () => {
-  expect(getQuickPickMenuEntries()).toEqual(
+  expect(getQuickPickMenuEntries()).toStrictEqual(
     expect.arrayContaining([
       {
         id: 'Editor.incrementSelection',
@@ -31,7 +31,7 @@ test('includes selected value commands', () => {
 })
 
 test('includes selection expansion commands', () => {
-  expect(getQuickPickMenuEntries()).toEqual(
+  expect(getQuickPickMenuEntries()).toStrictEqual(
     expect.arrayContaining([
       {
         id: 'Editor.expandSelection',
@@ -46,7 +46,7 @@ test('includes selection expansion commands', () => {
 })
 
 test('includes folding commands', () => {
-  expect(getQuickPickMenuEntries()).toEqual(
+  expect(getQuickPickMenuEntries()).toStrictEqual(
     expect.arrayContaining([
       {
         id: 'Editor.fold',
@@ -61,7 +61,7 @@ test('includes folding commands', () => {
 })
 
 test('includes bracket navigation commands', () => {
-  expect(getQuickPickMenuEntries()).toEqual(
+  expect(getQuickPickMenuEntries()).toStrictEqual(
     expect.arrayContaining([
       {
         id: 'Editor.goToBracket',
@@ -76,7 +76,7 @@ test('includes bracket navigation commands', () => {
 })
 
 test('includes undo commands', () => {
-  expect(getQuickPickMenuEntries()).toEqual(
+  expect(getQuickPickMenuEntries()).toStrictEqual(
     expect.arrayContaining([
       {
         id: 'Editor.undo',
@@ -123,7 +123,7 @@ test('includes Organize Imports', () => {
 })
 
 test('includes fold all commands', () => {
-  expect(getQuickPickMenuEntries()).toEqual(
+  expect(getQuickPickMenuEntries()).toStrictEqual(
     expect.arrayContaining([
       {
         id: 'Editor.foldAll',

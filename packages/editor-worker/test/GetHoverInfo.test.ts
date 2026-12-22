@@ -66,7 +66,7 @@ test('returns diagnostic hover info when no language hover provider exists', asy
     rowIndex: 0,
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     documentation: '',
     documentationVirtualDom: [],
     height: 30,
@@ -88,7 +88,7 @@ test('sizes a wrapped diagnostic hover to its measured content height', async ()
     rowIndex: 0,
   })
 
-  expect(result).toEqual(expect.objectContaining({ height: 70 }))
+  expect(result).toStrictEqual(expect.objectContaining({ height: 70 }))
   expect(measureTextBlockHeight).toHaveBeenCalledWith(
     "'unusedValue' is assigned a value but never used. eslint (no-unused-vars)",
     'Fira Code',
@@ -108,7 +108,7 @@ test('clamps a long diagnostic hover to the maximum height', async () => {
     rowIndex: 0,
   })
 
-  expect(result).toEqual(expect.objectContaining({ height: 300 }))
+  expect(result).toStrictEqual(expect.objectContaining({ height: 300 }))
 })
 
 test('allows for a line of wrapping variance in language hover height', async () => {
@@ -125,7 +125,7 @@ test('allows for a line of wrapping variance in language hover height', async ()
     rowIndex: 0,
   })
 
-  expect(result).toEqual(expect.objectContaining({ height: 112 }))
+  expect(result).toStrictEqual(expect.objectContaining({ height: 112 }))
   expect(measureTextBlockHeight).toHaveBeenCalledWith(displayString, 'Fira Code', 15, '20px', 582)
 })
 
@@ -144,7 +144,7 @@ test('sizes a combined diagnostic and language hover to its content', async () =
     rowIndex: 0,
   })
 
-  expect(result).toEqual(expect.objectContaining({ height: 62, lineInfos, y: 20 }))
+  expect(result).toStrictEqual(expect.objectContaining({ height: 62, lineInfos, y: 20 }))
 })
 
 test('returns no hover info outside the diagnostic range when no language hover exists', async () => {
@@ -181,7 +181,7 @@ test('returns matching diagnostics when the language hover has no content', asyn
     rowIndex: 0,
   })
 
-  expect(result).toEqual(expect.objectContaining({ matchingDiagnostics: [diagnostic] }))
+  expect(result).toStrictEqual(expect.objectContaining({ matchingDiagnostics: [diagnostic] }))
 })
 
 test('returns diagnostic hover info for an empty diagnostic range', async () => {
@@ -197,7 +197,7 @@ test('returns diagnostic hover info for an empty diagnostic range', async () => 
   }
   Editors.set(editor.uid, emptyDiagnosticEditor as any, emptyDiagnosticEditor as any)
 
-  await expect(GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 20, rowIndex: 0 })).resolves.toEqual(
+  await expect(GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 20, rowIndex: 0 })).resolves.toStrictEqual(
     expect.objectContaining({ matchingDiagnostics: [emptyDiagnostic] }),
   )
   await expect(GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 19, rowIndex: 0 })).resolves.toBeUndefined()
@@ -218,10 +218,10 @@ test('matches a diagnostic on each covered row but excludes its end position', a
   }
   Editors.set(editor.uid, multilineEditor as any, multilineEditor as any)
 
-  await expect(GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })).resolves.toEqual(
+  await expect(GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })).resolves.toStrictEqual(
     expect.objectContaining({ matchingDiagnostics: [multilineDiagnostic] }),
   )
-  await expect(GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 3, rowIndex: 1 })).resolves.toEqual(
+  await expect(GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 3, rowIndex: 1 })).resolves.toStrictEqual(
     expect.objectContaining({ matchingDiagnostics: [multilineDiagnostic] }),
   )
   await expect(GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 4, rowIndex: 1 })).resolves.toBeUndefined()
@@ -248,7 +248,7 @@ test('places the hover above a diagnostic when it does not fit below', async () 
     rowIndex: 19,
   })
 
-  expect(result).toEqual(expect.objectContaining({ height: 30, y: 350 }))
+  expect(result).toStrictEqual(expect.objectContaining({ height: 30, y: 350 }))
 })
 
 test('clamps the hover width and horizontal position to the editor', async () => {
@@ -270,7 +270,7 @@ test('clamps the hover width and horizontal position to the editor', async () =>
     rowIndex: 0,
   })
 
-  expect(result).toEqual(expect.objectContaining({ x: 200 }))
+  expect(result).toStrictEqual(expect.objectContaining({ x: 200 }))
 })
 
 test('converts documentation while preserving signatures and matching diagnostics', async () => {
@@ -282,7 +282,7 @@ test('converts documentation while preserving signatures and matching diagnostic
   Editors.set(editor.uid, editor as any, editor as any)
   const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
   expect(getVirtualDomFromMarkdown).toHaveBeenCalledWith(documentation)
-  expect(result).toEqual(
+  expect(result).toStrictEqual(
     expect.objectContaining({ documentation, documentationVirtualDom, lineInfos: [['signature']], matchingDiagnostics: [diagnostic] }),
   )
 })
@@ -295,7 +295,7 @@ test('renders plaintext documentation literally without Markdown conversion', as
   const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
   expect(getVirtualDomFromMarkdown).not.toHaveBeenCalled()
-  expect(result).toEqual(
+  expect(result).toStrictEqual(
     expect.objectContaining({
       documentation,
       documentationVirtualDom: [

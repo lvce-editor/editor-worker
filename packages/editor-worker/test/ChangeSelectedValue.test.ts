@@ -40,7 +40,7 @@ test('leaves unsupported text unchanged', () => {
 })
 
 test('finds a number under the cursor', () => {
-  expect(findValueAt('width: 12.50px', 10)).toEqual({
+  expect(findValueAt('width: 12.50px', 10)).toStrictEqual({
     end: 12,
     start: 7,
     value: '12.50',
@@ -48,7 +48,7 @@ test('finds a number under the cursor', () => {
 })
 
 test('finds a number when the cursor is at its end', () => {
-  expect(findValueAt('count = 42', 10)).toEqual({
+  expect(findValueAt('count = 42', 10)).toStrictEqual({
     end: 10,
     start: 8,
     value: '42',
@@ -60,7 +60,7 @@ test('does not find digits embedded in an identifier', () => {
 })
 
 test('finds a hex color before considering its numeric parts', () => {
-  expect(findValueAt('color: #10fe20', 10)).toEqual({
+  expect(findValueAt('color: #10fe20', 10)).toStrictEqual({
     end: 14,
     start: 7,
     value: '#10fe20',

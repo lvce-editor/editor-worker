@@ -137,7 +137,7 @@ test('handleMouseDown - Shift click inside a selection starts a text drag sessio
     textDragDropPosition: { columnIndex: 3, rowIndex: 0 },
     textDragId: 42,
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'DragAndDrop.createTextDrag',
       {
@@ -166,7 +166,7 @@ test('handleMouseDown - starting a new text drag discards the previous session',
   const result = await EditorCommandHandleMouseDown.handleMouseDown(editor as any, 0, false, false, 24, 0, 1, true)
 
   expect(result.textDragId).toBe(8)
-  expect(mockRpc.invocations[0]).toEqual(['DragAndDrop.discardTextDrag', 7])
+  expect(mockRpc.invocations[0]).toStrictEqual(['DragAndDrop.discardTextDrag', 7])
 })
 
 test('handleMouseDown - Shift click outside a selection keeps normal selection behavior', async () => {
@@ -183,7 +183,7 @@ test('handleMouseDown - Shift click outside a selection keeps normal selection b
     selections: new Uint32Array([0, 10, 0, 10]),
     textDragId: 0,
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleMouseDown - disabled drag and drop keeps normal selection behavior', async () => {
@@ -201,5 +201,5 @@ test('handleMouseDown - disabled drag and drop keeps normal selection behavior',
     selections: new Uint32Array([0, 3, 0, 3]),
     textDragId: 0,
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

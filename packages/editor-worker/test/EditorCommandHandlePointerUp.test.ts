@@ -11,7 +11,7 @@ test('handlePointerUp - clears selection auto move state', async () => {
 
   const result = await EditorCommandHandlePointerUp.handlePointerUp(editor)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     hasListener: false,
     isSelecting: false,
     selectionAutoMovePosition: { x: 0, y: 0 },
@@ -47,7 +47,7 @@ test('handlePointerUp - consumes a text drag session on a no-op drop', async () 
   const result = await EditorCommandHandlePointerUp.handlePointerUp(editor)
 
   expect(result).toMatchObject({ textDragId: 0 })
-  expect(mockRpc.invocations).toEqual([['DragAndDrop.takeTextDrag', 9]])
+  expect(mockRpc.invocations).toStrictEqual([['DragAndDrop.takeTextDrag', 9]])
 })
 
 test('handlePointerUp - resets pointer state when the text drag session is missing', async () => {

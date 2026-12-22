@@ -45,9 +45,9 @@ test('redo - inserted character', async () => {
     undoStack: [],
   }
   const newEditor = await EditorCommandRedo.redo(editor)
-  expect(newEditor.lines).toEqual(['a'])
-  expect(newEditor.redoStack).toEqual([])
-  expect(newEditor.undoStack).toEqual(editor.redoStack)
+  expect(newEditor.lines).toStrictEqual(['a'])
+  expect(newEditor.redoStack).toStrictEqual([])
+  expect(newEditor.undoStack).toStrictEqual(editor.redoStack)
 })
 
 test('redo - empty redoStack', async () => {

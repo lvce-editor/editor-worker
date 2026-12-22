@@ -24,7 +24,7 @@ test('renderEditor removes the previous additional focus context', async () => {
   }
   EditorStates.set(uid, oldState as any, newState as any)
 
-  await expect(RenderEditor.renderEditor(uid)).resolves.toEqual([['Viewlet.unsetAdditionalFocus', uid, 9]])
+  await expect(RenderEditor.renderEditor(uid)).resolves.toStrictEqual([['Viewlet.unsetAdditionalFocus', uid, 9]])
 
   EditorStates.dispose(uid)
 })

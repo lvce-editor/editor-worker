@@ -16,5 +16,5 @@ test('remove widget', () => {
       uid: 123,
     },
   }
-  expect(RemoveWidget.removeWidget(widget)).toEqual([])
+  expect(RemoveWidget.removeWidget(widget)).toStrictEqual([])
 })

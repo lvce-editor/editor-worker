@@ -31,7 +31,7 @@ test('requests syntax highlighting for the full document', async () => {
     lines: ['const test', 'return', '  value'],
   }
 
-  await expect(GetMinimapLines.getMinimapLines(editor, true)).resolves.toEqual([
+  await expect(GetMinimapLines.getMinimapLines(editor, true)).resolves.toStrictEqual([
     [5, 'Token Keyword', 1, 'Token Whitespace', 4, 'Token Keyword'],
     [6, 'Token Keyword'],
     [2, 'Token Whitespace', 5, 'Token Keyword'],
@@ -57,5 +57,5 @@ test('uses full-line embedded syntax highlighting', async () => {
     lines: ['value'],
   }
 
-  await expect(GetMinimapLines.getMinimapLines(editor, true)).resolves.toEqual([[5, 'Token String']])
+  await expect(GetMinimapLines.getMinimapLines(editor, true)).resolves.toStrictEqual([[5, 'Token String']])
 })

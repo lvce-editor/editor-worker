@@ -47,7 +47,7 @@ test('applyWidgetChanges - delete', async () => {
       origin: EditOrigin.DeleteLeft,
     },
   ]
-  expect(await ApplyWidgetChanges.applyWidgetChanges(editor, changes)).toEqual({
+  expect(await ApplyWidgetChanges.applyWidgetChanges(editor, changes)).toStrictEqual({
     ...editor,
     updated: true,
   })
@@ -121,7 +121,7 @@ test('applyWidgetChanges passes each widget the latest editor', async () => {
     },
   ]
 
-  await expect(ApplyWidgetChanges.applyWidgetChanges(editor, changes)).resolves.toEqual({
+  await expect(ApplyWidgetChanges.applyWidgetChanges(editor, changes)).resolves.toStrictEqual({
     ...editor,
     secondUpdated: true,
     updated: true,

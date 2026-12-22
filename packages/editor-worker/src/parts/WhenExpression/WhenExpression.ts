@@ -1,7 +1,7 @@
 export const FocusEditor = 12
 export const FocusEditorCompletions = 9
 export const FocusEditorRename = 11
-export const FocusEditorText = 12
+export const FocusEditorText = FocusEditor
 export const FocusFindWidget = 16
 export const FocusSourceActions = 38
 export const FocusFindWidgetReplace = 43

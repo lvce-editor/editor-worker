@@ -47,6 +47,6 @@ test.each(['default', 'embedded'])('renders the next token when a clipped %s lin
     width: 10,
   }
   const result = await EditorText.getVisible(editor, false)
-  expect(result.horizontalVisibleRanges).toEqual([{ end: 111, rowIndex: 0, start: 100 }])
-  expect(result.textInfos).toEqual([['b'.repeat(11), 'Token Second']])
+  expect(result.horizontalVisibleRanges).toStrictEqual([{ end: 111, rowIndex: 0, start: 100 }])
+  expect(result.textInfos).toStrictEqual([['b'.repeat(11), 'Token Second']])
 })

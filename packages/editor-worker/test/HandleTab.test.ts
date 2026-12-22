@@ -52,12 +52,12 @@ test('handleTab - no result inserts a tab', async () => {
     undoStack: [],
   }
   const newEditor = await HandleTab.handleTab(editor)
-  expect(newEditor).toEqual({
+  expect(newEditor).toStrictEqual({
     ...editor,
     insertedText: '  ',
   })
   expect(mockEditorType.type).toHaveBeenCalledWith(editor, '  ')
-  expect(extensionManagementWorkerRpc.invocations).toEqual([
+  expect(extensionManagementWorkerRpc.invocations).toStrictEqual([
     [
       'Extensions.executeLanguageProvider',
       'tab completion',
@@ -93,7 +93,7 @@ test('handleTab - no result inserts a tab character when configured', async () =
 
   const newEditor = await HandleTab.handleTab(editor)
 
-  expect(newEditor).toEqual({
+  expect(newEditor).toStrictEqual({
     ...editor,
     insertedText: '\t',
   })
@@ -124,13 +124,13 @@ test('handleTab - provider error logs the error and inserts a tab', async () => 
 
   const newEditor = await HandleTab.handleTab(editor)
 
-  expect(newEditor).toEqual({
+  expect(newEditor).toStrictEqual({
     ...editor,
     insertedText: '  ',
   })
   expect(mockEditorType.type).toHaveBeenCalledWith(editor, '  ')
   expect(extensionManagementWorkerRpc.invocations).toHaveLength(1)
-  expect(errorWorkerRpc.invocations).toEqual([
+  expect(errorWorkerRpc.invocations).toStrictEqual([
     ['Errors.prepare', error],
     ['Errors.print', prettyError, 'Failed to execute tab completion provider: '],
   ])
@@ -147,7 +147,7 @@ test('handleTab - advances to the next snippet stop after typing at the current 
     },
   }
   const newEditor = await HandleTab.handleTab(editor)
-  expect(newEditor.selections).toEqual(new Uint32Array([0, 19, 0, 19]))
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 19, 0, 19]))
   expect(newEditor.snippetTabStops).toBeUndefined()
   expect(mockEditorType.type).not.toHaveBeenCalled()
 })
@@ -172,6 +172,6 @@ test.skip('handleTab - apply result', async () => {
   }
   const newEditor = await HandleTab.handleTab(editor)
   // TODO
-  expect(newEditor.lines).toEqual(['<button></button>button'])
+  expect(newEditor.lines).toStrictEqual(['<button></button>button'])
   getTabCompletionSpy.mockRestore()
 })

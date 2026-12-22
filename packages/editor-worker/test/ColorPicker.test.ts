@@ -34,7 +34,7 @@ test('loads the picker with the selected editor value', async () => {
   expect(invoke).toHaveBeenNthCalledWith(2, 'ColorPicker.loadContent', 42, '#0f0')
   expect(invoke).toHaveBeenNthCalledWith(3, 'ColorPicker.diff2', 42)
   expect(invoke).toHaveBeenNthCalledWith(4, 'ColorPicker.render2', 42, [1])
-  expect(result.commands).toEqual([['render']])
+  expect(result.commands).toStrictEqual([['render']])
 })
 
 test('loads a JavaScript hex value into the picker as CSS hex', async () => {

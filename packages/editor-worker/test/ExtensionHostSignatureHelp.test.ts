@@ -28,7 +28,7 @@ test('executeSignatureHelpProvider invokes the isolated provider with the curren
   }
 
   await expect(ExtensionHostSignatureHelp.executeSignatureHelpProvider(editor, 3)).resolves.toBe(result)
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     [
       'Extensions.executeSignatureHelpProvider',
       {

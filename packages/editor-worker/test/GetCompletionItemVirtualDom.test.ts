@@ -11,7 +11,7 @@ test('focused', () => {
     symbolName: 'test',
     top: 0,
   }
-  expect(GetCompletionItemVirtualDom.getCompletionItemVirtualDom(visibleItem)).toEqual([
+  expect(GetCompletionItemVirtualDom.getCompletionItemVirtualDom(visibleItem)).toStrictEqual([
     {
       childCount: 2,
       className: 'EditorCompletionItem EditorCompletionItemFocused EditorCompletionItemDeprecated',

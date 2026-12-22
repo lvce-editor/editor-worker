@@ -21,7 +21,7 @@ test('moves diagnostics after inserted text at their start', () => {
         start: { columnIndex: 0, rowIndex: 0 },
       },
     ]),
-  ).toEqual([{ ...diagnostic, columnIndex: 5, endColumnIndex: 8 }])
+  ).toStrictEqual([{ ...diagnostic, columnIndex: 5, endColumnIndex: 8 }])
 })
 
 test('keeps diagnostics before an insertion at their end', () => {
@@ -34,7 +34,7 @@ test('keeps diagnostics before an insertion at their end', () => {
         start: { columnIndex: 5, rowIndex: 0 },
       },
     ]),
-  ).toEqual([diagnostic])
+  ).toStrictEqual([diagnostic])
 })
 
 test('moves diagnostic positions across multiline insertions and batched edits', () => {
@@ -60,7 +60,7 @@ test('moves diagnostic positions across multiline insertions and batched edits',
         start: { columnIndex: 0, rowIndex: 1 },
       },
     ]),
-  ).toEqual([{ ...multiline, columnIndex: 5, endColumnIndex: 8, endRowIndex: 2, rowIndex: 2 }])
+  ).toStrictEqual([{ ...multiline, columnIndex: 5, endColumnIndex: 8, endRowIndex: 2, rowIndex: 2 }])
 })
 
 test('drops diagnostics whose reported text is replaced', () => {
@@ -73,7 +73,7 @@ test('drops diagnostics whose reported text is replaced', () => {
         start: { columnIndex: 2, rowIndex: 0 },
       },
     ]),
-  ).toEqual([])
+  ).toStrictEqual([])
 })
 
 test('moves diagnostics back across an inverse edit', () => {
@@ -90,7 +90,7 @@ test('moves diagnostics back across an inverse edit', () => {
     start: { columnIndex: 0, rowIndex: 0 },
   }
   const moved = transformDiagnostics([diagnostic] as any, [insertion])
-  expect(transformDiagnostics(moved, [inverse])).toEqual([diagnostic])
+  expect(transformDiagnostics(moved, [inverse])).toStrictEqual([diagnostic])
 })
 
 test('transformRanges - keeps extra properties of ranges', () => {
@@ -107,5 +107,5 @@ test('transformRanges - keeps extra properties of ranges', () => {
         },
       ],
     ),
-  ).toEqual([{ ...link, columnIndex: 4, endColumnIndex: 7 }])
+  ).toStrictEqual([{ ...link, columnIndex: 4, endColumnIndex: 7 }])
 })

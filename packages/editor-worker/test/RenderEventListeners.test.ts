@@ -80,7 +80,7 @@ test('renderEventListeners - forwards clipboard text through the renderer event 
 
 test.skip('renderEventListeners', () => {
   const eventListeners = RenderEventListeners.renderEventListeners()
-  expect(eventListeners).toEqual([
+  expect(eventListeners).toStrictEqual([
     {
       name: DomEventListenerFunctions.HandleFocus,
       params: ['handleFocus'],

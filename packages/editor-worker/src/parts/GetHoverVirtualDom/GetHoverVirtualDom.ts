@@ -29,7 +29,6 @@ const hoverDocumentationNode: VirtualDomNode = {
 const hoverSashNode: VirtualDomNode = {
   childCount: 0,
   className: MergeClassNames.mergeClassNames('Sash', 'SashVertical', 'SashResize'),
-  onPointerDown: DomEventListenerFunctions.HandleSashPointerDown,
   type: VirtualDomElements.Div,
 }
 

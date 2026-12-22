@@ -44,14 +44,14 @@ test.each(['hello', '\t👩‍💻é', ''])('reuses the layout measurement at th
   invoke.mockClear()
   const result = await getVisible(editor)
   const normalizedWidth = line.replaceAll('\t', () => ' '.repeat(4)).length * 3
-  expect(result.cursorInfos).toEqual([line ? `${normalizedWidth - 1}px 0px` : '0px 0px'])
+  expect(result.cursorInfos).toStrictEqual([line ? `${normalizedWidth - 1}px 0px` : '0px 0px'])
   expect(invoke).not.toHaveBeenCalled()
 })
 
 test('measures a partial line instead of using its full width', async () => {
   const editor = await updateHorizontalLayout(createEditor())
   invoke.mockClear()
-  expect((await getVisible({ ...editor, selections: new Uint32Array([0, 2, 0, 2]) })).cursorInfos).toEqual(['5px 0px'])
+  expect((await getVisible({ ...editor, selections: new Uint32Array([0, 2, 0, 2]) })).cursorInfos).toStrictEqual(['5px 0px'])
   expect(invoke).toHaveBeenCalledWith('TextMeasurement.measureTextWidth', 'he', 400, 14, 'proportional', 0, false, 3)
 })
 
@@ -78,14 +78,14 @@ test('batches uncached full-line widths for a multi-line selection', async () =>
 
   expect(invoke).toHaveBeenCalledTimes(1)
   expect(invoke).toHaveBeenCalledWith('TextMeasurement.measureTextWidths', ['start', 'end!!', '    👩‍💻'], 400, 14, 'proportional', 0, false, 3)
-  expect(result.cursorInfos).toEqual(['14px 40px'])
+  expect(result.cursorInfos).toStrictEqual(['14px 40px'])
 })
 
 test('preserves fractional horizontal scrolling and viewport clipping', async () => {
   const editor = await updateHorizontalLayout(createEditor('hello world'))
   invoke.mockClear()
-  expect((await getVisible({ ...editor, deltaX: 4.5, width: 20 })).cursorInfos).toEqual(['20px 0px'])
-  expect((await getVisible({ ...editor, deltaX: 14.5, width: 20 })).cursorInfos).toEqual(['17.5px 0px'])
+  expect((await getVisible({ ...editor, deltaX: 4.5, width: 20 })).cursorInfos).toStrictEqual(['20px 0px'])
+  expect((await getVisible({ ...editor, deltaX: 14.5, width: 20 })).cursorInfos).toStrictEqual(['17.5px 0px'])
   expect(invoke).not.toHaveBeenCalled()
 })
 
@@ -104,7 +104,7 @@ test.each([
   invoke.mockClear()
   const changed = { ...editor, ...change }
   const expectedWidth = changed.isMonospaceFont ? 20 : changed.lines[0].length * 3
-  expect((await getVisible(changed)).cursorInfos).toEqual([`${expectedWidth - 1}px 0px`])
+  expect((await getVisible(changed)).cursorInfos).toStrictEqual([`${expectedWidth - 1}px 0px`])
   expect(invoke).toHaveBeenCalledTimes(changed.isMonospaceFont ? 0 : 1)
 })
 
@@ -112,6 +112,6 @@ test('remeasures an edited line once and uses its new width for the cursor', asy
   const editor = await updateHorizontalLayout(createEditor())
   invoke.mockClear()
   const changed = await updateHorizontalLayout({ ...editor, lines: ['longer'], selections: new Uint32Array([0, 6, 0, 6]) })
-  expect((await getVisible(changed)).cursorInfos).toEqual(['17px 0px'])
+  expect((await getVisible(changed)).cursorInfos).toStrictEqual(['17px 0px'])
   expect(invoke).toHaveBeenCalledTimes(1)
 })

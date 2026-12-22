@@ -24,7 +24,7 @@ const getGutterInfoVirtualDom = (gutterInfo: any, activeLineNumber: number) => {
   }
   return [
     {
-      ...((isBreakpoint || isLightBulb) && { ariaLabel: label, title: label }),
+      ...((isBreakpoint || isLightBulb) && { 'aria-label': label, title: label }),
       ...(isBreakpoint && !isLightBulb && { style: 'color:var(--DebugIconBreakpointForeground,#e51400)' }),
       childCount: gutterDecorations.length + 1,
       className,

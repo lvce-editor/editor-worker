@@ -21,7 +21,7 @@ test('exposes the full worker state with editable JSON selection arrays', () => 
   const next = { ...state, cursorUndoStack: [new Uint32Array([0, 1, 0, 2])], selections: new Uint32Array([0, 2, 0, 3]) }
   EditorStates.set(101, state, next)
   const json = JSON.stringify(getComponentState(101))
-  expect(JSON.parse(json)).toEqual({
+  expect(JSON.parse(json)).toStrictEqual({
     ...next,
     cursorUndoStack: [[0, 1, 0, 2]],
     selections: [0, 2, 0, 3],
@@ -35,8 +35,8 @@ test('applies JSON edits, restores typed arrays, and updates derived state', asy
   await setComponentState(101, { ...state, cursorUndoStack: [[0, 0, 0, 1]], cursorWidth: 4, selections: [0, 0, 0, 1] })
   const updated = EditorStates.get(101).newState
   expect(updated.cursorWidth).toBe(4)
-  expect(updated.selections).toEqual(new Uint32Array([0, 0, 0, 1]))
-  expect(updated.cursorUndoStack).toEqual([new Uint32Array([0, 0, 0, 1])])
+  expect(updated.selections).toStrictEqual(new Uint32Array([0, 0, 0, 1]))
+  expect(updated.cursorUndoStack).toStrictEqual([new Uint32Array([0, 0, 0, 1])])
   expect(updated.lines).toBe(previous.lines)
   expect(updated.textInfos).toBe(previous.textInfos)
   expect(EditorStates.get(101).oldState).toBe(previous)
@@ -103,7 +103,7 @@ test('component updates finish before later queued edits commit', async () => {
   await Promise.resolve()
   finish.resolve()
   await Promise.all([setting, editing])
-  expect(EditorStates.get(101).newState.lines).toEqual(['later edit'])
+  expect(EditorStates.get(101).newState.lines).toStrictEqual(['later edit'])
   expect(EditorStates.get(101).newState.cursorWidth).toBe(4)
 })
 

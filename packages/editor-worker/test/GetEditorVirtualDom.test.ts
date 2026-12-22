@@ -63,7 +63,7 @@ test('getEditorVirtualDom', () => {
     uid: 42,
   })
 
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       childCount: 2,
       className: 'Viewlet Editor',
@@ -306,8 +306,8 @@ test('getEditorVirtualDom - breadcrumbs enabled', () => {
     workspaceUri: 'file:///workspace',
   })
 
-  expect(dom[0]).toEqual(expect.objectContaining({ childCount: 2, className: 'Viewlet Editor' }))
-  expect(dom[1]).toEqual(expect.objectContaining({ ariaLabel: 'Breadcrumbs', className: 'EditorBreadcrumbs' }))
+  expect(dom[0]).toStrictEqual(expect.objectContaining({ childCount: 2, className: 'Viewlet Editor' }))
+  expect(dom[1]).toStrictEqual(expect.objectContaining({ ariaLabel: 'Breadcrumbs', className: 'EditorBreadcrumbs' }))
   expect(dom).toContainEqual(expect.objectContaining({ className: 'EditorBreadcrumb EditorBreadcrumbFile' }))
 })
 
@@ -320,7 +320,7 @@ test('getEditorVirtualDom - line numbers disabled', () => {
     uid: 42,
   })
 
-  expect(dom[0]).toEqual({
+  expect(dom[0]).toStrictEqual({
     childCount: 1,
     className: 'Viewlet Editor',
     'data-uid': 42,
@@ -345,7 +345,7 @@ test('getEditorVirtualDom - gutter decorations remain visible when line numbers 
     visibleLineIndices: [0],
   })
 
-  expect(dom[0]).toEqual(expect.objectContaining({ childCount: 2 }))
+  expect(dom[0]).toStrictEqual(expect.objectContaining({ childCount: 2 }))
   expect(dom).toContainEqual(expect.objectContaining({ className: 'Gutter' }))
   expect(dom).toContainEqual(expect.objectContaining({ className: 'EditorGutterDecoration EditorGutterDecorationAdded' }))
 })
@@ -364,7 +364,7 @@ test('getEditorVirtualDom - minimap enabled', () => {
     uid: 42,
   })
 
-  expect(dom[0]).toEqual(expect.objectContaining({ childCount: 2 }))
+  expect(dom[0]).toStrictEqual(expect.objectContaining({ childCount: 2 }))
   expect(dom).toContainEqual({
     ariaHidden: 'true',
     childCount: 0,
@@ -383,7 +383,7 @@ test('getEditorVirtualDom - load error', () => {
     uid: 42,
   })
 
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       childCount: 2,
       className: 'Viewlet TextEditorError',
@@ -414,7 +414,7 @@ test('combining whitespace reduces row children without changing original tokens
   expect(combinedDom.find((node) => node.className === 'EditorRow')?.childCount).toBe(2)
   expect(combinedDom).toContainEqual(text('const '))
   expect(combinedDom.some((node) => node.className === 'Token Whitespace')).toBe(false)
-  expect(GetEditorVirtualDom.getEditorVirtualDom(options)).toEqual(originalDom)
+  expect(GetEditorVirtualDom.getEditorVirtualDom(options)).toStrictEqual(originalDom)
 })
 
 test('derived render data overrides state diagnostics and scrollbars without changing the state', () => {
@@ -437,8 +437,8 @@ test('derived render data overrides state diagnostics and scrollbars without cha
   const before = structuredClone(state)
   const expected = GetEditorVirtualDom.getEditorVirtualDom({ ...state, ...derived })
   const actual = GetEditorVirtualDom.getEditorVirtualDom(state, derived)
-  expect(actual).toEqual(expected)
-  expect(state).toEqual(before)
+  expect(actual).toStrictEqual(expected)
+  expect(state).toStrictEqual(before)
 })
 
 const getContent = (dom: readonly any[]): any => dom.find((node) => node.className === 'EditorContent')

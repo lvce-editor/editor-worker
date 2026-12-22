@@ -64,7 +64,7 @@ test('undo - inserted character', async () => {
     ],
   }
   const newEditor = await EditorCommandUndo.undo(editor)
-  expect(newEditor.lines).toEqual([''])
+  expect(newEditor.lines).toStrictEqual([''])
 })
 
 test('undo - contiguous typing group', async () => {
@@ -98,7 +98,7 @@ test('undo - contiguous typing group', async () => {
 
   const newEditor = await EditorCommandUndo.undo(editor)
 
-  expect(newEditor.lines).toEqual([''])
+  expect(newEditor.lines).toStrictEqual([''])
 })
 
 test('undo - replace all with shorter text', async () => {
@@ -122,7 +122,7 @@ test('undo - replace all with shorter text', async () => {
 
   const newEditor = await EditorCommandUndo.undo(editor)
 
-  expect(newEditor.lines).toEqual([original])
+  expect(newEditor.lines).toStrictEqual([original])
 })
 
 test('schedule document edits - coalesces contiguous typing', async () => {
@@ -139,7 +139,7 @@ test('schedule document edits - coalesces contiguous typing', async () => {
   editor = await Editor.scheduleDocumentAndCursorsSelections(editor, [createChange('a', 0)])
   editor = await Editor.scheduleDocumentAndCursorsSelections(editor, [createChange('b', 1)])
 
-  expect(editor.undoStack).toEqual([[{ ...createChange('a', 0), inserted: ['ab'] }]])
+  expect(editor.undoStack).toStrictEqual([[{ ...createChange('a', 0), inserted: ['ab'] }]])
 })
 
 test('schedule post-save formatting edits without notifying the tab while keeping the editor modified', async () => {
@@ -160,7 +160,7 @@ test('schedule post-save formatting edits without notifying the tab while keepin
     },
   })
 
-  expect(formattedEditor.lines).toEqual(['formatted'])
+  expect(formattedEditor.lines).toStrictEqual(['formatted'])
   expect(formattedEditor.modified).toBe(true)
   expect(rendererWorkerRpc.invocations).not.toContainEqual(['Main.handleModifiedStatusChange', 'file:///test.txt', true])
 })
@@ -205,7 +205,7 @@ test('beforeinput coalesces contiguous typing into one undo', async () => {
   await commandMap['Editor.handleKeyUp'](uid, 'c')
   await commandMap['Editor.undo'](uid)
 
-  expect(EditorStates.get(uid).newState.lines).toEqual([''])
+  expect(EditorStates.get(uid).newState.lines).toStrictEqual([''])
   EditorStates.dispose(uid)
 })
 
@@ -238,7 +238,7 @@ test('undo - deleted character', async () => {
     ],
   }
   const newEditor = await EditorCommandUndo.undo(editor)
-  expect(newEditor.lines).toEqual(['a'])
+  expect(newEditor.lines).toStrictEqual(['a'])
 })
 
 test('undo - empty undoStack', async () => {

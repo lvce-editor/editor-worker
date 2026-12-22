@@ -38,13 +38,13 @@ test('isSourceControlIgnored ignores decorations of other files and invalid resu
 test('isSourceControlIgnored passes the workspace scheme to source control', async () => {
   using rpc = registerSourceControl({}, 'memfs:///workspace')
   expect(await isSourceControlIgnored({ id: 1, uri: 'memfs:///workspace/main.js' })).toBe(false)
-  expect(rpc.invocations).toEqual([['Workspace.getPath'], ['ExtensionHostSourceControl.getEnabledProviderIds', 'memfs', 'memfs:///workspace']])
+  expect(rpc.invocations).toStrictEqual([['Workspace.getPath'], ['ExtensionHostSourceControl.getEnabledProviderIds', 'memfs', 'memfs:///workspace']])
 })
 
 test('isSourceControlIgnored skips source control without a workspace', async () => {
   using rpc = registerSourceControl({ git: [] }, '')
   expect(await isSourceControlIgnored({ id: 1, uri: '/untitled.js' })).toBe(false)
-  expect(rpc.invocations).toEqual([['Workspace.getPath']])
+  expect(rpc.invocations).toStrictEqual([['Workspace.getPath']])
 })
 
 test('isSourceControlIgnored caches results until the editor uri changes', async () => {

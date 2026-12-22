@@ -34,7 +34,7 @@ test('at - accounts for editor x and deltaX', async () => {
     y: 50,
   }
   const position = await EditorCommandPosition.at(editor, 120, 55)
-  expect(position).toEqual({
+  expect(position).toStrictEqual({
     columnIndex: 5,
     rowIndex: 0,
   })
@@ -59,7 +59,7 @@ test('at - accounts for gutter width', async () => {
     y: 50,
   }
   const position = await EditorCommandPosition.at(editor, 131, 55)
-  expect(position).toEqual({
+  expect(position).toStrictEqual({
     columnIndex: 0,
     rowIndex: 0,
   })
@@ -84,7 +84,7 @@ test('at - maps a visual row after a folded range to its document row', async ()
     y: 0,
   }
   const position = await EditorCommandPosition.at(editor, 10, 25)
-  expect(position).toEqual({
+  expect(position).toStrictEqual({
     columnIndex: 1,
     rowIndex: 4,
   })
@@ -119,7 +119,7 @@ test('at - clicking left of the text clamps to the start of the line', async () 
     x: 100,
     y: 50,
   }
-  expect(await EditorCommandPosition.at(editor, 100, 55)).toEqual({ columnIndex: 0, rowIndex: 0 })
+  expect(await EditorCommandPosition.at(editor, 100, 55)).toStrictEqual({ columnIndex: 0, rowIndex: 0 })
 })
 
 test('isCodeLensAt - detects the code lens view row above a document row', () => {

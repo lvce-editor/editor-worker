@@ -11,7 +11,7 @@ const editor = {
 }
 
 test('positions signature help below the cursor when it fits', () => {
-  expect(GetSignatureHelpWidgetBounds.getSignatureHelpWidgetBounds(editor, 4, 20, 1, 60, true)).toEqual({
+  expect(GetSignatureHelpWidgetBounds.getSignatureHelpWidgetBounds(editor, 4, 20, 1, 60, true)).toStrictEqual({
     height: 98,
     width: 600,
     x: 180,
@@ -20,7 +20,7 @@ test('positions signature help below the cursor when it fits', () => {
 })
 
 test('positions signature help above the cursor near the bottom of the editor', () => {
-  expect(GetSignatureHelpWidgetBounds.getSignatureHelpWidgetBounds(editor, 23, 20, 1, 60, true)).toEqual({
+  expect(GetSignatureHelpWidgetBounds.getSignatureHelpWidgetBounds(editor, 23, 20, 1, 60, true)).toStrictEqual({
     height: 98,
     width: 600,
     x: 180,
@@ -41,7 +41,7 @@ test('keeps signature help within a narrow editor', () => {
       0,
       false,
     ),
-  ).toEqual({
+  ).toStrictEqual({
     height: 30,
     width: 400,
     x: 0,
@@ -62,7 +62,7 @@ test('keeps tall signature help within the editor', () => {
       300,
       true,
     ),
-  ).toEqual({
+  ).toStrictEqual({
     height: 100,
     width: 600,
     x: 180,

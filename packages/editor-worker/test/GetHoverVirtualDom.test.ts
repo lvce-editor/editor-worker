@@ -17,7 +17,7 @@ test('does not mark a hover with additional information as diagnostic-only', () 
 test('adds editor pointer listeners and the editor uid to the hover root', () => {
   const dom = GetHoverVirtualDom.getHoverVirtualDom([], [], [], 42)
 
-  expect(dom[0]).toEqual(
+  expect(dom[0]).toStrictEqual(
     expect.objectContaining({
       'data-uid': 42,
       onMouseDown: DomEventListenerFunctions.HandleHoverMouseDown,
@@ -56,12 +56,12 @@ test('keeps nested Markdown, multiline signatures, diagnostics and the sash as s
   }
   expect(pending).toBe(0)
   expect(dom[0].childCount).toBe(4)
-  expect(children.map((node) => node.className)).toEqual([
+  expect(children.map((node) => node.className)).toStrictEqual([
     'HoverDisplayString HoverProblem',
     'HoverDisplayString',
     'HoverDocumentation',
     'Sash SashVertical SashResize',
   ])
   expect(children[2].childCount).toBe(1)
-  expect(dom).toEqual(expect.arrayContaining(markdown))
+  expect(dom).toStrictEqual(expect.arrayContaining(markdown))
 })

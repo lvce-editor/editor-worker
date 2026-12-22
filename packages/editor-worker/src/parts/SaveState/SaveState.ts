@@ -4,7 +4,7 @@ import * as IsPersistentWidget from '../IsPersistentWidget/IsPersistentWidget.ts
 
 export const saveState = async (state: EditorState, hotReload: unknown): Promise<any> => {
   const { deltaY, endOfLine, explicitLanguageId, largeFile, lines, modified, redoStack, selections, undoStack, widgets: stateWidgets = [] } = state
-  const widgets = []
+  const persistentWidgets = []
   for (const widget of stateWidgets) {
     if (!widget?.newState || !IsPersistentWidget.isPersistentWidget(widget.id)) {
       continue
@@ -13,9 +13,14 @@ export const saveState = async (state: EditorState, hotReload: unknown): Promise
     if (!descriptor) {
       continue
     }
-    const widgetState = await descriptor.invoke(`${descriptor.name}.saveState`, widget.newState.uid)
-    widgets.push({ id: widget.id, state: widgetState })
+    persistentWidgets.push({ descriptor, widget })
   }
+  const widgets = await Promise.all(
+    persistentWidgets.map(async ({ descriptor, widget }) => {
+      const widgetState = await descriptor.invoke(`${descriptor.name}.saveState`, widget.newState.uid)
+      return { id: widget.id, state: widgetState }
+    }),
+  )
   const savedState = {
     ...(explicitLanguageId && { explicitLanguageId }),
     ...(largeFile && { largeFile: true }),

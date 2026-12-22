@@ -20,7 +20,7 @@ test.each([
   [27, [1, 2, 3, 4], '0px -7px'],
 ])('pixel scroll %s renders the partially visible bottom row and offsets the wrappers', (deltaY, visibleLineIndices, translate) => {
   const state = updateLayout({ ...editor, deltaY }, [])
-  expect(state.visibleLineIndices).toEqual(visibleLineIndices)
+  expect(state.visibleLineIndices).toStrictEqual(visibleLineIndices)
   const css = getCss(1, state.rowHeight, 20, 0, 20, 0, state.deltaY)
   expect(css).toContain(`.Editor[data-uid="1"] .EditorLayers {\n  height: calc(100% + var(--EditorRowHeight));\n  translate: ${translate};`)
   expect(css).toContain(`.Editor[data-uid="1"] .GutterRows {\n  flex: none;\n  width: 100%;\n  translate: ${translate};`)
@@ -28,7 +28,7 @@ test.each([
 
 test('pixel scrolling accounts for folded rows and a fractional viewport height', () => {
   const state = updateLayout({ ...editor, deltaY: 17, height: 65 }, [{ end: 3, start: 0 }])
-  expect(state.visibleLineIndices).toEqual([0, 4, 5, 6, 7])
+  expect(state.visibleLineIndices).toStrictEqual([0, 4, 5, 6, 7])
 })
 
 test('pixel scrolling keeps merge conflict actions in the same row flow', () => {
@@ -41,13 +41,13 @@ test('pixel scrolling keeps merge conflict actions in the same row flow', () => 
     },
     [],
   )
-  expect(state.visibleViewLineIndices).toEqual([0, -2, 1, 2])
+  expect(state.visibleViewLineIndices).toStrictEqual([0, -2, 1, 2])
 })
 
 test('the final pixel scroll position aligns the document bottom with the viewport', () => {
   const state = updateLayout({ ...editor, deltaY: 1000, height: 65 }, [])
   expect(state.finalDeltaY).toBe(335)
   expect(state.deltaY).toBe(335)
-  expect(state.visibleLineIndices).toEqual([16, 17, 18, 19])
+  expect(state.visibleLineIndices).toStrictEqual([16, 17, 18, 19])
   expect(getCss(1, 20, 20, 0, 20, 0, state.deltaY)).toContain('translate: 0px -15px;')
 })

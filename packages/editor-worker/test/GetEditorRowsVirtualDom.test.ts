@@ -7,8 +7,11 @@ test('ordinary tokens preserve text and classes without emitting empty token spa
   const dom = getEditorRowsVirtualDom([['', 'Token Empty', 'selectiontarget', 'Token PlainText', ' ', 'Token Whitespace']], [0])
 
   expect(dom[0].childCount).toBe(2)
-  expect(dom.filter((node) => node.type === VirtualDomElements.Span).map((node) => node.className)).toEqual(['Token PlainText', 'Token Whitespace'])
-  expect(dom.filter((node) => node.type === VirtualDomElements.Text).map((node) => node.text)).toEqual(['selectiontarget', ' '])
+  expect(dom.filter((node) => node.type === VirtualDomElements.Span).map((node) => node.className)).toStrictEqual([
+    'Token PlainText',
+    'Token Whitespace',
+  ])
+  expect(dom.filter((node) => node.type === VirtualDomElements.Text).map((node) => node.text)).toStrictEqual(['selectiontarget', ' '])
 })
 
 test('renders merge conflict actions as a dedicated view row', () => {
@@ -21,14 +24,14 @@ test('renders merge conflict actions as a dedicated view row', () => {
     { endOfLineDecorations: [], highlightedLine: -1, lineNumbers: true, visibleLineIndices: [1, 2], visibleViewLineIndices: [-2, 1, 2] },
   )
 
-  expect(dom[0]).toEqual({
+  expect(dom[0]).toStrictEqual({
     childCount: 3,
     className: 'MergeConflictActions',
     'data-rowIndex': 1,
     onMouseDown: DomEventListenerFunctions.HandleMergeConflictActionsMouseDown,
     type: VirtualDomElements.Div,
   })
-  expect(dom.filter((node) => node.className === 'MergeConflictAction')).toEqual([
+  expect(dom.filter((node) => node.className === 'MergeConflictAction')).toStrictEqual([
     expect.objectContaining({ 'data-action': 'current', 'data-rowIndex': 1, onClick: DomEventListenerFunctions.HandleMergeConflictActionClick }),
     expect.objectContaining({ 'data-action': 'incoming', 'data-rowIndex': 1, onClick: DomEventListenerFunctions.HandleMergeConflictActionClick }),
     expect.objectContaining({ 'data-action': 'both', 'data-rowIndex': 1, onClick: DomEventListenerFunctions.HandleMergeConflictActionClick }),
@@ -48,12 +51,12 @@ test('dims only the unnecessary portion of a token while preserving its syntax c
   })
 
   expect(dom[0].childCount).toBe(3)
-  expect(dom.filter((node) => node.type === VirtualDomElements.Span).map((node) => node.className)).toEqual([
+  expect(dom.filter((node) => node.type === VirtualDomElements.Span).map((node) => node.className)).toStrictEqual([
     'Token TokenVariable',
     'Token TokenVariable EditorTokenUnnecessary',
     'Token TokenVariable',
   ])
-  expect(dom.filter((node) => node.text !== undefined).map((node) => node.text)).toEqual(['const ', 'unusedValue', ' = 1'])
+  expect(dom.filter((node) => node.text !== undefined).map((node) => node.text)).toStrictEqual(['const ', 'unusedValue', ' = 1'])
 })
 
 test('keeps ordinary diagnostics and unrelated tags at normal token opacity', () => {
@@ -116,7 +119,7 @@ test('diagnostics and end-of-line decorations bypass a previously cached ordinar
     visibleViewLineIndices: [],
   })
   expect(diagnostic[0].childCount).toBe(3)
-  expect(diagnostic.filter((node) => node.text !== undefined).map((node) => node.text)).toEqual(['const ', 'unusedValue', ' = 1'])
+  expect(diagnostic.filter((node) => node.text !== undefined).map((node) => node.text)).toStrictEqual(['const ', 'unusedValue', ' = 1'])
   const decorated = getEditorRowsVirtualDom([tokens], [0], {
     endOfLineDecorations: [{ rowIndex: 0, text: 'hint' }],
     highlightedLine: -1,
@@ -165,31 +168,31 @@ test('renders code lenses indented to the line below, with separators between le
     visibleViewLineIndices: [codeLensViewRow, 0],
   })
 
-  expect(dom[0]).toEqual({
+  expect(dom[0]).toStrictEqual({
     childCount: 4,
     className: 'EditorCodeLenses',
     onMouseDown: DomEventListenerFunctions.HandleHoverMouseDown,
     onPointerDown: DomEventListenerFunctions.HandleCodeLensPointerDown,
     type: VirtualDomElements.Div,
   })
-  expect(dom.filter((node) => node.className?.startsWith('EditorCodeLens')).map((node) => node.className)).toEqual([
+  expect(dom.filter((node) => node.className?.startsWith('EditorCodeLens')).map((node) => node.className)).toStrictEqual([
     'EditorCodeLenses',
     'EditorCodeLensIndentation',
     'EditorCodeLensAction',
     'EditorCodeLensSeparator',
     'EditorCodeLens',
   ])
-  expect(dom.filter((node) => node.type === VirtualDomElements.Text).map((node) => node.text)).toEqual([
+  expect(dom.filter((node) => node.type === VirtualDomElements.Text).map((node) => node.text)).toStrictEqual([
     ' '.repeat(4),
     'Run',
     ' | ',
     'Show references',
     '"dependencies": {',
   ])
-  expect(dom.find((node) => node.className === 'EditorCodeLensAction')).toEqual(
+  expect(dom.find((node) => node.className === 'EditorCodeLensAction')).toStrictEqual(
     expect.objectContaining({ 'data-action': '1', 'data-rowIndex': 0, onClick: DomEventListenerFunctions.HandleCodeLensClick }),
   )
-  expect(dom.find((node) => node.className === 'EditorCodeLens')).toEqual(expect.objectContaining({ title: 'Show references' }))
+  expect(dom.find((node) => node.className === 'EditorCodeLens')).toStrictEqual(expect.objectContaining({ title: 'Show references' }))
   expect(dom.find((node) => node.className === 'EditorCodeLens')?.onClick).toBeUndefined()
 })
 
@@ -201,6 +204,6 @@ test('omits indentation for unindented lines and separators for a single code le
     visibleViewLineIndices: [codeLensViewRow, 0],
   })
 
-  expect(dom[0]).toEqual(expect.objectContaining({ childCount: 1, className: 'EditorCodeLenses' }))
+  expect(dom[0]).toStrictEqual(expect.objectContaining({ childCount: 1, className: 'EditorCodeLenses' }))
   expect(dom.some((node) => node.className === 'EditorCodeLensIndentation' || node.className === 'EditorCodeLensSeparator')).toBe(false)
 })

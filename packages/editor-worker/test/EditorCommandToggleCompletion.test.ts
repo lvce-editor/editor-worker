@@ -19,7 +19,7 @@ beforeEach(() => {
 test('opens the suggest widget when it is closed', async () => {
   const editor = { widgets: [] }
 
-  expect(await toggleCompletion(editor)).toEqual({ widgets: [{ id: WidgetId.Completion }] })
+  expect(await toggleCompletion(editor)).toStrictEqual({ widgets: [{ id: WidgetId.Completion }] })
   expect(openCompletion).toHaveBeenCalledWith(editor)
   expect(closeCompletion).not.toHaveBeenCalled()
 })
@@ -27,7 +27,7 @@ test('opens the suggest widget when it is closed', async () => {
 test('does not reopen the suggest widget when blur already dismissed it', async () => {
   const editor = { completionWidgetDismissedOnBlur: true, widgets: [] }
 
-  expect(await toggleCompletion(editor)).toEqual({ completionWidgetDismissedOnBlur: false, widgets: [] })
+  expect(await toggleCompletion(editor)).toStrictEqual({ completionWidgetDismissedOnBlur: false, widgets: [] })
   expect(openCompletion).not.toHaveBeenCalled()
   expect(closeCompletion).not.toHaveBeenCalled()
 })
@@ -35,7 +35,7 @@ test('does not reopen the suggest widget when blur already dismissed it', async 
 test('closes the suggest widget when it is open', async () => {
   const editor = { widgets: [{ id: WidgetId.Completion }] }
 
-  expect(await toggleCompletion(editor)).toEqual({ widgets: [] })
+  expect(await toggleCompletion(editor)).toStrictEqual({ widgets: [] })
   expect(closeCompletion).toHaveBeenCalledWith(editor)
 })
 

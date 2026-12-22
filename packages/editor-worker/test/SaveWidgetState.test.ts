@@ -18,7 +18,7 @@ beforeEach(() => {
 test('saveWidgetState - skips missing editor key', async () => {
   const result = await SaveWidgetState.saveWidgetState(['910001'])
 
-  expect(Object.keys(result)).toEqual([])
+  expect(Object.keys(result)).toStrictEqual([])
   expect(invokeMock).not.toHaveBeenCalled()
 })
 
@@ -41,7 +41,7 @@ test('saveWidgetState - skips widget without newState', async () => {
 
   const result = await SaveWidgetState.saveWidgetState(['910002'])
 
-  expect(Object.keys(result)).toEqual([])
+  expect(Object.keys(result)).toStrictEqual([])
   expect(invokeMock).not.toHaveBeenCalled()
 })
 
@@ -67,7 +67,7 @@ test('saveWidgetState - skips unsupported widget', async () => {
 
   const result = await SaveWidgetState.saveWidgetState(['910003'])
 
-  expect(Object.keys(result)).toEqual([])
+  expect(Object.keys(result)).toStrictEqual([])
   expect(invokeMock).not.toHaveBeenCalled()
 })
 
@@ -97,7 +97,7 @@ test('saveWidgetState - saves find widget state', async () => {
   const result = await SaveWidgetState.saveWidgetState(['910004'])
 
   expect(invokeMock).toHaveBeenCalledWith('FindWidget.saveState', 2)
-  expect(result['910004:2']).toEqual({
+  expect(result['910004:2']).toStrictEqual({
     searchValue: 'abc',
   })
 })

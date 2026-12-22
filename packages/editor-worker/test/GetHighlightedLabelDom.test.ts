@@ -4,7 +4,7 @@ import * as GetHighlightedLabelDom from '../src/parts/GetHighlightedLabelDom/Get
 test('getHighlightedLabelDom - highlight at start', () => {
   const label = 'test'
   const highlights = [0, 1]
-  expect(GetHighlightedLabelDom.getHighlightedLabelDom(label, highlights)).toEqual([
+  expect(GetHighlightedLabelDom.getHighlightedLabelDom(label, highlights)).toStrictEqual([
     {
       childCount: 2,
       className: 'Label',
@@ -31,7 +31,7 @@ test('getHighlightedLabelDom - highlight at start', () => {
 test('getHighlightedLabelDom - highlight in the middle start', () => {
   const label = 'test'
   const highlights = [1, 2]
-  expect(GetHighlightedLabelDom.getHighlightedLabelDom(label, highlights)).toEqual([
+  expect(GetHighlightedLabelDom.getHighlightedLabelDom(label, highlights)).toStrictEqual([
     {
       childCount: 3,
       className: 'Label',
@@ -63,7 +63,7 @@ test('getHighlightedLabelDom - highlight in the middle start', () => {
 test('getHighlightedLabelDom - no highlights', () => {
   const label = 'test'
   const highlights: number[] = []
-  expect(GetHighlightedLabelDom.getHighlightedLabelDom(label, highlights)).toEqual([
+  expect(GetHighlightedLabelDom.getHighlightedLabelDom(label, highlights)).toStrictEqual([
     {
       childCount: 1,
       className: 'Label',

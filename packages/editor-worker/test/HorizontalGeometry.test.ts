@@ -34,7 +34,7 @@ const diagnostic = {
 }
 
 test('a cursor uses its full source column and fractional scroll offset', async () => {
-  await expect(EditorSelection.getVisible(createEditor())).resolves.toEqual({
+  await expect(EditorSelection.getVisible(createEditor())).resolves.toStrictEqual({
     cursorInfos: ['58.5px 0px'],
     selectionInfos: [],
   })
@@ -43,19 +43,19 @@ test('a cursor uses its full source column and fractional scroll offset', async 
 test('diagnostics retain their measured width while scrolling', async () => {
   const before = await getVisibleDiagnostics(createEditor(), [diagnostic] as any)
   const after = await getVisibleDiagnostics(createEditor(501), [diagnostic] as any)
-  expect(before).toEqual([{ height: 20, type: 'error', width: 24, x: 59.5, y: 0 }])
-  expect(after).toEqual([{ height: 20, type: 'error', width: 24, x: 59, y: 0 }])
+  expect(before).toStrictEqual([{ height: 20, type: 'error', width: 24, x: 59.5, y: 0 }])
+  expect(after).toStrictEqual([{ height: 20, type: 'error', width: 24, x: 59, y: 0 }])
 })
 
 test('a diagnostic before the visible source range remains outside the viewport', async () => {
-  await expect(getVisibleDiagnostics(createEditor(), [{ ...diagnostic, columnIndex: 0, endColumnIndex: 1 }] as any)).resolves.toEqual([
+  await expect(getVisibleDiagnostics(createEditor(), [{ ...diagnostic, columnIndex: 0, endColumnIndex: 1 }] as any)).resolves.toStrictEqual([
     { height: 20, type: 'error', width: 8, x: -500.5, y: 0 },
   ])
 })
 
 test('scrolled diagnostic coordinates measure a tab-expanded source prefix', async () => {
   const editor = { ...createEditor(8.5), lines: ['\txy'] }
-  await expect(getVisibleDiagnostics(editor, [{ ...diagnostic, columnIndex: 2, endColumnIndex: 3 }] as any)).resolves.toEqual([
+  await expect(getVisibleDiagnostics(editor, [{ ...diagnostic, columnIndex: 2, endColumnIndex: 3 }] as any)).resolves.toStrictEqual([
     { height: 20, type: 'error', width: 8, x: 31.5, y: 0 },
   ])
 })

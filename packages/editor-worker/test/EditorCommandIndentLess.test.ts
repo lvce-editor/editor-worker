@@ -50,11 +50,11 @@ test('editorIndentLess leaves an unindented line intact', async () => {
 test('editorIndentLess removes one indentation level without removing text', async () => {
   const editor = createEditor(['   line 1'])
   const updatedEditor = await EditorIndentLess.indentLess(editor)
-  expect(updatedEditor.lines).toEqual([' line 1'])
+  expect(updatedEditor.lines).toStrictEqual([' line 1'])
   expect(updatedEditor.undoStack).toHaveLength(1)
   const undoneEditor = await EditorCommandUndo.undo(updatedEditor)
-  expect(undoneEditor.lines).toEqual(['   line 1'])
-  expect(undoneEditor.selections).toEqual(editor.selections)
+  expect(undoneEditor.lines).toStrictEqual(['   line 1'])
+  expect(undoneEditor.selections).toStrictEqual(editor.selections)
 })
 
 test('editorIndentLess removes a leading tab', async () => {

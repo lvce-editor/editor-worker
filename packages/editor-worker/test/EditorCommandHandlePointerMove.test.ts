@@ -32,7 +32,7 @@ test('handlePointerMove - updates the text drag drop position', async () => {
 
   const result = await EditorCommandHandlePointerMove.handlePointerMove(editor, 80, 0, false)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     textDragDropPosition: { columnIndex: 10, rowIndex: 0 },
   })

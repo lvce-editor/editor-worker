@@ -40,7 +40,7 @@ test('nonempty line keeps incremental token updates', async () => {
 test('built-in plain text matches the incremental worker result without a request', async () => {
   const [oldState, newState] = states('x', 'xx')
   newState.languageId = 'plaintext'
-  expect(await getIncrementalEdits(oldState, newState)).toEqual([{ columnIndex: 0, rowIndex: 0, text: 'xx' }])
+  expect(await getIncrementalEdits(oldState, newState)).toStrictEqual([{ columnIndex: 0, rowIndex: 0, text: 'xx' }])
   expect(invoke).not.toHaveBeenCalled()
 })
 
@@ -59,7 +59,7 @@ test('bundled plaintext also avoids incremental worker requests', async () => {
   const [oldState, newState] = states('x', 'xx')
   newState.languageId = 'plaintext'
   newState.assetDir = '/assets'
-  expect(await getIncrementalEdits(oldState, newState)).toEqual([{ columnIndex: 0, rowIndex: 0, text: 'xx' }])
+  expect(await getIncrementalEdits(oldState, newState)).toStrictEqual([{ columnIndex: 0, rowIndex: 0, text: 'xx' }])
   expect(invoke).not.toHaveBeenCalled()
 })
 
@@ -86,6 +86,6 @@ test('local incremental edit rows use viewport-relative indices', async () => {
   newState.lines = ['outside', 'xx']
   newState.undoStack[0][0].start.rowIndex = 1
   newState.minLineY = 1
-  expect(await getIncrementalEdits(oldState, newState)).toEqual([{ columnIndex: 0, rowIndex: 0, text: 'xx' }])
+  expect(await getIncrementalEdits(oldState, newState)).toStrictEqual([{ columnIndex: 0, rowIndex: 0, text: 'xx' }])
   expect(invoke).not.toHaveBeenCalled()
 })

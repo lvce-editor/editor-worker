@@ -40,7 +40,7 @@ test('setLanguageId loads the tokenizer and invalidates syntax highlighting', as
 
   expect(loadTokenizerMock).toHaveBeenCalledWith('xyz', '/extensions/test/tokenizeXyz.js')
   expect(registerTokenizerMock).toHaveBeenCalledWith(tokenizer)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     explicitLanguageId: undefined,
     focused: true,

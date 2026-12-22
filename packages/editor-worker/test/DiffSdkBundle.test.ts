@@ -41,7 +41,7 @@ test('published SDK imports and edits without installing worker listeners', asyn
       await expect(editor.execute('dispose')).rejects.toThrow('Unsupported editor command')
       await expect(editor.execute('getState')).rejects.toThrow('Unsupported editor command')
       await editor.execute('type', 'x')
-      expect(editor.getState().lines).toEqual(['xhello'])
+      expect(editor.getState().lines).toStrictEqual(['xhello'])
     } finally {
       await editor.dispose()
     }

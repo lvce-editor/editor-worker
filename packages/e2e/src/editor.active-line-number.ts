@@ -16,7 +16,6 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Editor.cursorDown()
   await expect(activeLineNumber).toHaveText('2')
 
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Editor.handleBlur')
   await expect(activeLineNumber).toHaveText('2')
 }

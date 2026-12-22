@@ -10,7 +10,7 @@ test('adds a block comment around the active line', () => {
 
   const edits = GetBlockCommentEdits.getBlockCommentEdits(editor, ['/*', '*/'])
 
-  expect(TextDocument.applyEdits(editor, edits)).toEqual(['/*const value = 1*/'])
+  expect(TextDocument.applyEdits(editor, edits)).toStrictEqual(['/*const value = 1*/'])
 })
 
 test('removes a block comment around the active line', () => {
@@ -21,5 +21,5 @@ test('removes a block comment around the active line', () => {
 
   const edits = GetBlockCommentEdits.getBlockCommentEdits(editor, ['/*', '*/'])
 
-  expect(TextDocument.applyEdits(editor, edits)).toEqual(['const value = 1'])
+  expect(TextDocument.applyEdits(editor, edits)).toStrictEqual(['const value = 1'])
 })

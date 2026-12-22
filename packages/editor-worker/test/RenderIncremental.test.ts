@@ -85,7 +85,7 @@ test('adding a minimap uses tree patches instead of replacing the editor with a 
   const command = RenderIncremental.renderIncremental(oldState, newState)
 
   expect(command[0]).toBe(ViewletCommand.SetPatches)
-  expect(command[2]).toEqual([
+  expect(command[2]).toStrictEqual([
     { navigations: [], type: 18 },
     { nodes: [expect.objectContaining({ className: 'EditorMinimap' })], type: 6 },
   ])
@@ -140,7 +140,7 @@ test('renderIncremental preserves surrounding dom when visible rows jump during 
 
   expect(command[0]).toBe(ViewletCommand.SetPatches)
   expect(command[1]).toBe(1)
-  expect(command[2]).not.toEqual([
+  expect(command[2]).not.toStrictEqual([
     {
       nodes: expect.any(Array),
       type: 6,
@@ -211,7 +211,7 @@ test('renderIncremental diffs from the last emitted dom when editor state is mut
 
   expect(command[0]).toBe(ViewletCommand.SetPatches)
   expect(command[1]).toBe(1)
-  expect(command[2]).not.toEqual([])
+  expect(command[2]).not.toStrictEqual([])
 })
 
 test('renderIncremental renders measured diagnostic decorations', () => {
@@ -289,7 +289,7 @@ test('renderIncremental renders one scrollbar marker for each diagnostic without
   const diagnosticMarkers = diagnosticMarkerPatch.nodes.filter((node: any) => node.className?.startsWith('ScrollBarDiagnostic '))
 
   expect(diagnosticMarkers).toHaveLength(3)
-  expect(diagnosticMarkers).toEqual([
+  expect(diagnosticMarkers).toStrictEqual([
     expect.objectContaining({ className: 'ScrollBarDiagnostic ScrollBarDiagnosticError', top: 0 }),
     expect.objectContaining({ className: 'ScrollBarDiagnostic ScrollBarDiagnosticWarning', top: 133 }),
     expect.objectContaining({ className: 'ScrollBarDiagnostic ScrollBarDiagnosticError', top: 267 }),
@@ -338,11 +338,11 @@ test('renderIncremental removes and restores scrollbar thumbs when their sizes c
 
   const addThumbs = RenderIncremental.renderIncremental(hiddenState, visibleState)
   expect(addThumbs[0]).toBe(ViewletCommand.SetPatches)
-  expect(addThumbs[2]).not.toEqual([])
+  expect(addThumbs[2]).not.toStrictEqual([])
 
   const removeThumbs = RenderIncremental.renderIncremental(visibleState, hiddenState)
   expect(removeThumbs[0]).toBe(ViewletCommand.SetPatches)
-  expect(removeThumbs[2]).not.toEqual([])
+  expect(removeThumbs[2]).not.toStrictEqual([])
 })
 
 test('renderIncremental fast patches a batched plain text append and updates its cached dom', () => {
@@ -408,7 +408,7 @@ test('growing an overflowing line updates horizontal thumb geometry in its DOM p
   expect(thumb?.style).toBe('width:22px;translate:1.1125px 0px')
   expect(thumb?.style).not.toBe(previous?.style)
   expect(command[0]).toBe(ViewletCommand.SetPatches)
-  expect(command[2]).toEqual(expect.arrayContaining([expect.objectContaining({ key: 'style', value: thumb?.style })]))
+  expect(command[2]).toStrictEqual(expect.arrayContaining([expect.objectContaining({ key: 'style', value: thumb?.style })]))
 })
 
 test('horizontal-only movement schedules a thumb DOM patch', () => {
@@ -417,7 +417,7 @@ test('horizontal-only movement schedules a thumb DOM patch', () => {
   const next = { ...state, deltaX: 50 }
   expect(DiffItems.isEqual(state, next)).toBe(false)
   const command = RenderIncremental.renderIncremental(state, next)
-  expect(command[2]).toEqual(expect.arrayContaining([expect.objectContaining({ key: 'style' })]))
+  expect(command[2]).toStrictEqual(expect.arrayContaining([expect.objectContaining({ key: 'style' })]))
 })
 
 test('gutter-adjusted viewport growth updates the horizontal thumb instead of using cached text patches', () => {

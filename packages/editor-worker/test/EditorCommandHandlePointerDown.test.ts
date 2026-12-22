@@ -29,7 +29,7 @@ test('handlePointerDown - stores gutter width', async () => {
 
   const result = await EditorCommandHandlePointerDown.handlePointerDown(editor as any, 0, false, false, 0, 0, 1, 30)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     gutterWidth: 30,
     isSelecting: false,
   })

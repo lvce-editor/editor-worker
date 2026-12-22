@@ -78,7 +78,7 @@ test.each([false, true])('handleSettingsChanged reloads editor preferences and g
   expect(ensureFont).toHaveBeenLastCalledWith('Fira Code', fontUrl)
   expect(measureCharacterWidth).toHaveBeenCalledWith(500, 16, 'Fira Code', 1)
   expect(getPreference).toHaveBeenCalledWith('editor.completionsOnType')
-  expect(result).toEqual(
+  expect(result).toStrictEqual(
     expect.objectContaining({
       charWidth: 10,
       columnWidth: 10,

@@ -18,7 +18,7 @@ beforeEach(() => {
 test('renders after the queued command releases its queue and returns ordered commands', async () => {
   const order: string[] = []
   const command = jest.fn(async (id: number, ...args: readonly unknown[]) => {
-    expect(args).toEqual([0, false, false, 40, 80, 2, false])
+    expect(args).toStrictEqual([0, false, false, 40, 80, 2, false])
     await Queue.enqueue(id, async () => {
       order.push('edit')
     })
@@ -31,8 +31,8 @@ test('renders after the queued command releases its queue and returns ordered co
     return result ?? []
   })
   const commands = await executeAndRender(command, uid, [0, false, false, 40, 80, 2, false])
-  expect(commands).toEqual([['Viewlet.commitPending', uid, 42]])
-  expect(order).toEqual(['edit', 'render'])
+  expect(commands).toStrictEqual([['Viewlet.commitPending', uid, 42]])
+  expect(order).toStrictEqual(['edit', 'render'])
 })
 
 test('does not render after a failed edit', async () => {
@@ -68,6 +68,6 @@ test('ignores absent editors and propagates render failures', async () => {
   await expect(executeAndRender(async () => {}, uid, [])).rejects.toThrow('render failed')
   Editors.dispose(uid)
   const command = jest.fn(async () => {})
-  expect(await executeAndRender(command, uid, [])).toEqual([])
+  expect(await executeAndRender(command, uid, [])).toStrictEqual([])
   expect(command).not.toHaveBeenCalled()
 })

@@ -21,7 +21,7 @@ test('focusFindInput - focuses the existing find input', () => {
   const result = EditorFindWidget.focusFindInput(editor)
 
   expect(result).toMatchObject({ additionalFocus: 0, focus: 16, focused: false })
-  expect(result.widgets[0].newState.commands).toEqual([
+  expect(result.widgets[0].newState.commands).toStrictEqual([
     [RenderMethod.SetFocusContext, 16],
     [RenderMethod.FocusSelector, 7, '[name="search-value"]'],
   ])
@@ -52,7 +52,7 @@ test('render - associates the editor uid with focus context commands', () => {
     oldState,
   }
 
-  expect(EditorFindWidget.render(widget as any)).toEqual([[RenderMethod.SetFocusContext, 3, 43]])
+  expect(EditorFindWidget.render(widget as any)).toStrictEqual([[RenderMethod.SetFocusContext, 3, 43]])
 })
 
 test('render - forwards incremental patches to the widget without wrapping them', () => {
@@ -64,5 +64,5 @@ test('render - forwards incremental patches to the widget without wrapping them'
     oldState: { commands: [], editorUid: 3, uid: 7 },
   }
 
-  expect(EditorFindWidget.render(widget as any)).toEqual([command])
+  expect(EditorFindWidget.render(widget as any)).toStrictEqual([command])
 })

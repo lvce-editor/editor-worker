@@ -155,7 +155,7 @@ test('updateDerivedState rebuilds visible row indices after multiline edits', as
 
   const result = await UpdateDerivedState.updateDerivedState(oldState, newState)
 
-  expect(result.visibleLineIndices).toEqual([0])
+  expect(result.visibleLineIndices).toStrictEqual([0])
   expect(getVisibleTextMock).toHaveBeenCalledWith(expect.objectContaining({ visibleLineIndices: [0] }), false)
 })
 
@@ -214,7 +214,7 @@ test('updateDerivedState recomputes text supplied for code lens rows that an edi
   const result = await UpdateDerivedState.updateDerivedState(oldState, newState)
 
   expect(result.codeLensRows).toBeUndefined()
-  expect(result.visibleViewLineIndices).toEqual([0, 1, 2, 3])
+  expect(result.visibleViewLineIndices).toStrictEqual([0, 1, 2, 3])
   expect(getVisibleTextMock).toHaveBeenCalledWith(expect.objectContaining({ visibleLineIndices: [0, 1, 2, 3] }), false)
   expect(result.textInfos).toBe(textInfos)
 })
@@ -263,7 +263,7 @@ test('updateDerivedState repositions diagnostics after scrolling', async () => {
 
   const result = await UpdateDerivedState.updateDerivedState(oldState, newState)
 
-  expect(result.visualDecorations).toEqual([{ height: 20, type: 'warning', width: 8, x: 0, y: 0 }])
+  expect(result.visualDecorations).toStrictEqual([{ height: 20, type: 'warning', width: 8, x: 0, y: 0 }])
 })
 
 test('updateDerivedState shows a lightbulb when the cursor moves onto a fixable diagnostic', async () => {
@@ -351,7 +351,7 @@ test('updateDerivedState refreshes gutter decorations after document text change
 
   const result = await UpdateDerivedState.updateDerivedState(oldState, newState)
 
-  expect(result.gutterDecorations).toEqual([{ rowIndex: 0, type: 'modified' }])
+  expect(result.gutterDecorations).toStrictEqual([{ rowIndex: 0, type: 'modified' }])
 })
 
 test('refreshes breadcrumb symbols after text edits but not cursor moves', async () => {
@@ -391,7 +391,7 @@ test('horizontal scrolling refreshes diagnostics even when their source data is 
   getVisibleTextMock.mockResolvedValue({ differences: oldState.differences, textInfos: oldState.textInfos })
   getVisibleSelectionsMock.mockResolvedValue({ cursorInfos: [], selectionInfos: [] })
   const result = await UpdateDerivedState.updateDerivedState(oldState, { ...oldState, deltaX: 501 })
-  expect(result.visualDecorations).toEqual([{ height: 20, type: 'error', width: 24, x: 59, y: 0 }])
+  expect(result.visualDecorations).toStrictEqual([{ height: 20, type: 'error', width: 24, x: 59, y: 0 }])
 })
 
 test('language changes refresh visible tokens even when the syntax worker shares one tokenizer id', async () => {
@@ -408,7 +408,7 @@ test('language changes refresh visible tokens even when the syntax worker shares
   getVisibleSelectionsMock.mockResolvedValue({ cursorInfos: [], selectionInfos: [] })
   const result = await UpdateDerivedState.updateDerivedState(oldState, newState)
   expect(getVisibleTextMock).toHaveBeenCalledWith(newState, false)
-  expect(result.textInfos).toEqual([['plain text']])
+  expect(result.textInfos).toStrictEqual([['plain text']])
 })
 
 const createTypingState = (textDecorations: readonly any[] | undefined): any => ({
@@ -446,7 +446,7 @@ test('keeps unchanged text decorations so that typing does not replace the edito
   getVisibleSelectionsMock.mockResolvedValue({ cursorInfos: [], selectionInfos: [] })
   const emptyState = createTypingState([])
   const emptyResult = await UpdateDerivedState.updateDerivedState(emptyState, { ...emptyState, lines: ['after'] }, true)
-  expect(emptyResult.textDecorations).toEqual([decoration])
+  expect(emptyResult.textDecorations).toStrictEqual([decoration])
 
   const decoratedState = createTypingState([decoration])
   const result = await UpdateDerivedState.updateDerivedState(decoratedState, { ...decoratedState, lines: ['after'] }, true)
@@ -469,5 +469,5 @@ test('keeps an empty text decoration list between keystrokes and replaces change
   const decoratedState = createTypingState([decoration])
   const changed = await UpdateDerivedState.updateDerivedState(decoratedState, { ...decoratedState, lines: ['after'] }, true)
   expect(changed.textDecorations).not.toBe(decoratedState.textDecorations)
-  expect(changed.textDecorations).toEqual([{ ...decoration, color: '#00ff00' }])
+  expect(changed.textDecorations).toStrictEqual([{ ...decoration, color: '#00ff00' }])
 })

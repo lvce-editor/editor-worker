@@ -3,7 +3,7 @@ import * as GetEditorCursorsVirtualDom from '../src/parts/GetEditorCursorsVirtua
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
 test('getEditorCursorsVirtualDom renders cursors when focused', () => {
-  expect(GetEditorCursorsVirtualDom.getEditorCursorsVirtualDom(['1px 2px'])).toEqual([
+  expect(GetEditorCursorsVirtualDom.getEditorCursorsVirtualDom(['1px 2px'])).toStrictEqual([
     {
       childCount: 1,
       className: 'LayerCursor',
@@ -19,7 +19,7 @@ test('getEditorCursorsVirtualDom renders cursors when focused', () => {
 })
 
 test('getEditorCursorsVirtualDom does not render cursors when unfocused', () => {
-  expect(GetEditorCursorsVirtualDom.getEditorCursorsVirtualDom(['1px 2px'], false)).toEqual([
+  expect(GetEditorCursorsVirtualDom.getEditorCursorsVirtualDom(['1px 2px'], false)).toStrictEqual([
     {
       childCount: 0,
       className: 'LayerCursor',

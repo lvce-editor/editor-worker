@@ -32,7 +32,7 @@ afterEach(() => {
 test('selects and presents the next diagnostic', async () => {
   const result = await EditorCommandNavigateDiagnostic.nextDiagnostic(editor)
 
-  expect(result.selections).toEqual(new Uint32Array([2, 11, 2, 17]))
+  expect(result.selections).toStrictEqual(new Uint32Array([2, 11, 2, 17]))
   expect(result.problemNavigationDiagnostic).toBe(diagnostic)
   expect(showDiagnostic).toHaveBeenCalledWith(expect.objectContaining({ selections: new Uint32Array([2, 11, 2, 17]) }), diagnostic)
 })

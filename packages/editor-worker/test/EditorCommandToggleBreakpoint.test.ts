@@ -7,7 +7,7 @@ test('adds a breakpoint on the primary cursor row', () => {
     selections: new Uint32Array([2, 4, 2, 4]),
   }
 
-  expect(toggleBreakpoint(editor as any).breakPoints).toEqual([2])
+  expect(toggleBreakpoint(editor as any).breakPoints).toStrictEqual([2])
 })
 
 test('removes an existing breakpoint on the primary cursor row', () => {
@@ -16,7 +16,7 @@ test('removes an existing breakpoint on the primary cursor row', () => {
     selections: new Uint32Array([2, 4, 2, 4]),
   }
 
-  expect(toggleBreakpoint(editor as any).breakPoints).toEqual([0])
+  expect(toggleBreakpoint(editor as any).breakPoints).toStrictEqual([0])
 })
 
 test('preserves existing breakpoints when adding another', () => {
@@ -25,5 +25,5 @@ test('preserves existing breakpoints when adding another', () => {
     selections: new Uint32Array([1, 0, 1, 0]),
   }
 
-  expect(toggleBreakpoint(editor as any).breakPoints).toEqual([3, 1])
+  expect(toggleBreakpoint(editor as any).breakPoints).toStrictEqual([3, 1])
 })

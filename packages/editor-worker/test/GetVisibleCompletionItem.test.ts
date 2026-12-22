@@ -13,7 +13,7 @@ test('getVisibleCompletionItem', () => {
   const leadingWord = 't'
   const i = 0
   const focusedIndex = 0
-  expect(GetVisibleCompletionItem.getVisibleIem(visibleItem, itemHeight, leadingWord, i, focusedIndex)).toEqual({
+  expect(GetVisibleCompletionItem.getVisibleIem(visibleItem, itemHeight, leadingWord, i, focusedIndex)).toStrictEqual({
     deprecated: 0,
     fileIcon: '',
     focused: true,

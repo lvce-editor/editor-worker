@@ -70,7 +70,7 @@ test('moveSelectionPx - updates pointer distance without starting a second loop'
   const result = await EditorCommandMoveSelectionPx.moveSelectionPx(editor, 30, 80)
 
   expect(requestAnimationFrame).not.toHaveBeenCalled()
-  expect(result.selectionAutoMovePosition).toEqual({ x: 30, y: 80 })
+  expect(result.selectionAutoMovePosition).toStrictEqual({ x: 30, y: 80 })
 })
 
 test('moveSelectionPx - stops auto scrolling when the pointer re-enters', async () => {

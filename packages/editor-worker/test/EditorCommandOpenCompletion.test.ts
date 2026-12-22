@@ -65,7 +65,7 @@ test('automatic empty results never attach or render a widget', async () => {
   const editor = { ...emptyEditor, languageId: 'typescript', uid: 46, widgets: [] }
   EditorStates.set(46, editor, editor)
   const result = await openCompletion(editor, true)
-  expect(result.widgets).toEqual([])
+  expect(result.widgets).toStrictEqual([])
   expect(invoke).toHaveBeenCalledWith('Completions.loadContent', 99, true)
   expect(invoke).toHaveBeenCalledWith('Completions.dispose', 99)
   expect(invoke).not.toHaveBeenCalledWith('Completions.render2', expect.anything(), expect.anything())
@@ -93,7 +93,7 @@ test('automatic refresh removes an existing widget when results become empty', a
   invoke.mockClear()
   invoke.mockImplementation(async (command: unknown) => (command === 'Completions.hasItems' ? false : []))
   const result = await openCompletion(opened, true)
-  expect(result.widgets).toEqual([])
+  expect(result.widgets).toStrictEqual([])
   expect(result.focused).toBe(true)
   expect(invoke).not.toHaveBeenCalledWith('Completions.create', expect.anything())
 })

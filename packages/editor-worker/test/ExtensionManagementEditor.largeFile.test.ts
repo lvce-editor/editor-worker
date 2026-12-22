@@ -10,6 +10,6 @@ test('large files never serialize content or invoke a language provider', async 
       throw new Error('must not read content')
     },
   }
-  expect(await execute({ args: [], editor, kind: 'diagnostic', method: 'provideDiagnostics', noProviderFoundResult: [] })).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(await execute({ args: [], editor, kind: 'diagnostic', method: 'provideDiagnostics', noProviderFoundResult: [] })).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

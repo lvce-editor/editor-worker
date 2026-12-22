@@ -22,7 +22,7 @@ const editor = {
 test('reveals an offscreen problem without focusing or replacing the debug highlight', () => {
   const result = revealProblem(editor, 4, 2)
   expect(result.focused).toBe(false)
-  expect(result.selections).toEqual(new Uint32Array([4, 2, 4, 2]))
+  expect(result.selections).toStrictEqual(new Uint32Array([4, 2, 4, 2]))
   expect(result.problemsHighlightedRow).toBe(4)
   expect(result.highlightedLine).toBe(0)
   expect(result.minLineY).toBe(3)
@@ -40,8 +40,8 @@ test('unfolds the problem while preserving unrelated folds', () => {
     1,
     0,
   )
-  expect(result.foldingRanges).toEqual([{ end: 4, start: 3 }])
-  expect(result.selections).toEqual(new Uint32Array([1, 0, 1, 0]))
+  expect(result.foldingRanges).toStrictEqual([{ end: 4, start: 3 }])
+  expect(result.selections).toStrictEqual(new Uint32Array([1, 0, 1, 0]))
 })
 
 test('replaces a previous highlight and clears it when the editor gains focus', () => {
@@ -53,8 +53,8 @@ test('replaces a previous highlight and clears it when the editor gains focus', 
 
 test('clamps stale diagnostic positions to the document', () => {
   const result = revealProblem(editor, 100, 100)
-  expect(result.selections).toEqual(new Uint32Array([4, 5, 4, 5]))
-  expect(revealProblem(editor, -1, -1).selections).toEqual(new Uint32Array([0, 0, 0, 0]))
+  expect(result.selections).toStrictEqual(new Uint32Array([4, 5, 4, 5]))
+  expect(revealProblem(editor, -1, -1).selections).toStrictEqual(new Uint32Array([0, 0, 0, 0]))
   expect(revealProblem(editor, NaN, 0)).toBe(editor)
 })
 
@@ -71,7 +71,7 @@ test('renders the problem highlight on the document row in a scrolled editor', (
     uid: 1,
     visibleLineIndices: [3, 4],
   })
-  expect(dom.filter((node) => node.className?.includes('EditorRow'))).toEqual(
+  expect(dom.filter((node) => node.className?.includes('EditorRow'))).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({ className: 'EditorRow EditorRowHighlighted' }),
       expect.objectContaining({ className: 'EditorRow EditorProblemsHighlightedRow' }),

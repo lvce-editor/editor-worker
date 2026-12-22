@@ -26,7 +26,7 @@ test('sends a full baseline followed by changed fields and suppresses equal valu
   await EditorStatusDelivery.send(1, rpc, { ...status, column: 7 })
   await EditorStatusDelivery.send(1, rpc, { ...status, column: 7 })
   await EditorStatusDelivery.send(1, rpc, { ...status, selectedChars: 3 })
-  expect(changed.mock.calls).toEqual([[status], [{ column: 7 }], [{ column: 1, selectedChars: 3 }]])
+  expect(changed.mock.calls).toStrictEqual([[status], [{ column: 7 }], [{ column: 1, selectedChars: 3 }]])
   expect(supports).toHaveBeenCalledTimes(1)
 })
 
@@ -40,7 +40,7 @@ test.each([false, true])('falls back to full messages when capability is false o
   })
   await EditorStatusDelivery.send(1, rpc, status)
   await EditorStatusDelivery.send(1, rpc, { ...status, column: 7 })
-  expect(changed.mock.calls).toEqual([[status], [{ ...status, column: 7 }]])
+  expect(changed.mock.calls).toStrictEqual([[status], [{ ...status, column: 7 }]])
   expect(supports).toHaveBeenCalledTimes(1)
 })
 
@@ -50,7 +50,7 @@ test('listeners and replacement connections have independent baselines', async (
   await EditorStatusDelivery.send(1, first.rpc, status)
   await EditorStatusDelivery.send(2, second.rpc, { ...status, column: 3 })
   await EditorStatusDelivery.send(1, second.rpc, { ...status, column: 9 })
-  expect(second.changed.mock.calls).toEqual([[{ ...status, column: 3 }], [{ ...status, column: 9 }]])
+  expect(second.changed.mock.calls).toStrictEqual([[{ ...status, column: 3 }], [{ ...status, column: 9 }]])
   expect(second.supports).toHaveBeenCalledTimes(2)
 })
 
@@ -61,7 +61,7 @@ test('a failed delivery forces a full snapshot on the next update', async () => 
   changed.mockRejectedValueOnce(new Error('connection interrupted'))
   await EditorStatusDelivery.send(1, rpc, { ...status, column: 3 })
   await EditorStatusDelivery.send(1, rpc, { ...status, column: 3, languageId: 'typescript' })
-  expect(changed.mock.calls).toEqual([[status], [{ column: 3 }], [{ ...status, column: 3, languageId: 'typescript' }]])
+  expect(changed.mock.calls).toStrictEqual([[status], [{ column: 3 }], [{ ...status, column: 3, languageId: 'typescript' }]])
 })
 
 test('serializes slow delivery and retains only the latest pending snapshot', async () => {
@@ -72,10 +72,10 @@ test('serializes slow delivery and retains only the latest pending snapshot', as
   const first = EditorStatusDelivery.send(1, rpc, { ...status, column: 2 })
   const second = EditorStatusDelivery.send(1, rpc, { ...status, column: 3, line: 2 })
   const third = EditorStatusDelivery.send(1, rpc, { ...status, column: 4, line: 2 })
-  expect(changed.mock.calls).toEqual([[status], [{ column: 2 }]])
+  expect(changed.mock.calls).toStrictEqual([[status], [{ column: 2 }]])
   gate.resolve()
   await Promise.all([first, second, third])
-  expect(changed.mock.calls).toEqual([[status], [{ column: 2 }], [{ column: 4, line: 2 }]])
+  expect(changed.mock.calls).toStrictEqual([[status], [{ column: 2 }], [{ column: 4, line: 2 }]])
 })
 
 test('clear removes the baseline and reopening sends a full snapshot', async () => {
@@ -84,7 +84,7 @@ test('clear removes the baseline and reopening sends a full snapshot', async () 
   await EditorStatusDelivery.send(1, rpc, undefined)
   await EditorStatusDelivery.send(1, rpc, undefined)
   await EditorStatusDelivery.send(1, rpc, status)
-  expect(changed.mock.calls).toEqual([[status], [undefined], [status]])
+  expect(changed.mock.calls).toStrictEqual([[status], [undefined], [status]])
 })
 
 test('unregister cancels pending work without affecting a new connection', async () => {
@@ -122,7 +122,7 @@ test('sends the application id and keeps an independent baseline per application
   await EditorStatusDelivery.send(1, rpc, undefined, 'app-a')
   await EditorStatusDelivery.send(1, rpc, { ...status, column: 4 }, 'app-b')
   await EditorStatusDelivery.send(1, rpc, status)
-  expect(changed.mock.calls).toEqual([
+  expect(changed.mock.calls).toStrictEqual([
     [status, 'app-a'],
     [{ ...status, column: 3 }, 'app-b'],
     [{ column: 7 }, 'app-a'],
@@ -142,7 +142,7 @@ test('delivers pending updates of every application while a delivery is in fligh
   const third = EditorStatusDelivery.send(1, rpc, { ...status, column: 3 }, 'app-a')
   gate.resolve()
   await Promise.all([first, second, third])
-  expect(changed.mock.calls).toEqual([
+  expect(changed.mock.calls).toStrictEqual([
     [status, 'app-a'],
     [{ column: 2 }, 'app-a'],
     [{ ...status, column: 5 }, 'app-b'],
@@ -154,5 +154,5 @@ test('older status bar workers receive the latest status without an application 
   const { changed, rpc } = setup()
   await EditorStatusDelivery.send(1, rpc, status, 'app-a')
   await EditorStatusDelivery.send(1, rpc, { ...status, column: 3 }, 'app-b')
-  expect(changed.mock.calls).toEqual([[status], [{ column: 3 }]])
+  expect(changed.mock.calls).toStrictEqual([[status], [{ column: 3 }]])
 })

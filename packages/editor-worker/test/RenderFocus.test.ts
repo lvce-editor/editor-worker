@@ -12,7 +12,7 @@ test('renderFocus focuses the editor textarea when the editor is focused', () =>
     uid: 1,
   }
 
-  expect(RenderFocus.renderFocus(oldState as any, newState as any)).toEqual([ViewletCommand.FocusSelector, 1, '.EditorInput textarea'])
+  expect(RenderFocus.renderFocus(oldState as any, newState as any)).toStrictEqual([ViewletCommand.FocusSelector, 1, '.EditorInput textarea'])
 })
 
 test('renderFocus does not focus the editor textarea when a widget has full focus', () => {
@@ -25,5 +25,5 @@ test('renderFocus does not focus the editor textarea when a widget has full focu
     uid: 1,
   }
 
-  expect(RenderFocus.renderFocus(oldState as any, newState as any)).toEqual([])
+  expect(RenderFocus.renderFocus(oldState as any, newState as any)).toStrictEqual([])
 })

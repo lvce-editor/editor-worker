@@ -30,7 +30,7 @@ test('renderEditor focuses the editor when pointer selection starts', async () =
   EditorStates.set(uid, oldState as any, newState as any)
 
   try {
-    await expect(RenderEditor.renderEditor(uid)).resolves.toEqual([['setFocused', true]])
+    await expect(RenderEditor.renderEditor(uid)).resolves.toStrictEqual([['setFocused', true]])
   } finally {
     EditorStates.dispose(uid)
   }
@@ -58,7 +58,7 @@ test('renderEditor marks selections as unfocused when the editor loses focus', a
   EditorStates.set(uid, oldState as any, newState as any)
 
   try {
-    await expect(RenderEditor.renderEditor(uid)).resolves.toEqual([
+    await expect(RenderEditor.renderEditor(uid)).resolves.toStrictEqual([
       [
         'setSelections',
         [],
@@ -102,7 +102,7 @@ test('renderEditor restores cursors when the editor regains focus', async () => 
   EditorStates.set(uid, oldState as any, newState as any)
 
   try {
-    await expect(RenderEditor.renderEditor(uid)).resolves.toEqual([
+    await expect(RenderEditor.renderEditor(uid)).resolves.toStrictEqual([
       [
         'setSelections',
         [

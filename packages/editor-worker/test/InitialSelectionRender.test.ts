@@ -64,6 +64,6 @@ test.each([
     const dom = RenderedDoms.get(905)!
     expect(dom.some((node: any) => node.text === visible)).toBe(true)
     expect(commands).toContainEqual(['Viewlet.setPatches', 905, diffTree([], dom)])
-    expect(EditorStates.get(905).newState.selections).toEqual(new Uint32Array(selections))
+    expect(EditorStates.get(905).newState.selections).toStrictEqual(new Uint32Array(selections))
   },
 )

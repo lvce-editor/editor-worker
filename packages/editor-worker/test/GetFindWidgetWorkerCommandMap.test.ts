@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import { getFindWidgetWorkerCommandMap } from '../src/parts/GetFindWidgetWorkerCommandMap/GetFindWidgetWorkerCommandMap.ts'
 
 test('provides editor callbacks to the find widget worker', () => {
-  expect(Object.keys(getFindWidgetWorkerCommandMap())).toEqual([
+  expect(Object.keys(getFindWidgetWorkerCommandMap())).toStrictEqual([
     'Editor.applyDocumentEdits',
     'Editor.closeFind2',
     'Editor.getFindWidgetFontSize',

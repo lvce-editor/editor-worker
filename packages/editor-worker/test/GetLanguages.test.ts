@@ -13,8 +13,8 @@ test('language lookup includes the requested application context', async () => {
       return applicationId === 'source' ? source : preview
     },
   })
-  expect(await getLanguages(1, '/assets', 'source')).toEqual(source)
-  expect(await getLanguages(1, '/assets', 'preview')).toEqual(preview)
+  expect(await getLanguages(1, '/assets', 'source')).toStrictEqual(source)
+  expect(await getLanguages(1, '/assets', 'preview')).toStrictEqual(preview)
   expect(rpc.invocations).toHaveLength(2)
 })
 
@@ -22,6 +22,6 @@ test('language lookup without an application preserves the global command', asyn
   using rpc = ExtensionManagementWorker.registerMockRpc({
     'Extensions.getLanguages': () => [{ id: 'text' }],
   })
-  expect(await getLanguages(1, '/assets')).toEqual([{ id: 'text' }])
-  expect(rpc.invocations).toEqual([['Extensions.getLanguages', 1, '/assets']])
+  expect(await getLanguages(1, '/assets')).toStrictEqual([{ id: 'text' }])
+  expect(rpc.invocations).toStrictEqual([['Extensions.getLanguages', 1, '/assets']])
 })

@@ -10,7 +10,7 @@ test('getEditorLayersVirtualDom', () => {
     lineNumbers: true,
   })
 
-  expect(dom[0]).toEqual({
+  expect(dom[0]).toStrictEqual({
     childCount: 4,
     className: 'EditorLayers',
     type: VirtualDomElements.Div,

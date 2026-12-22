@@ -56,7 +56,7 @@ test('editorCancelSelection - closes an open hover before cancelling the selecti
 
   const result = EditorCancelSelection.cancelSelection(editor)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     additionalFocus: 0,
     focus: WhenExpression.FocusEditorText,

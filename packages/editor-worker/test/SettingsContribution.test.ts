@@ -14,19 +14,19 @@ test('word wrap and line number defaults match their select options', () => {
   const lineNumbers = settings.find((setting) => setting.id === 'editor.lineNumbers')
 
   expect(wordWrap?.value).toBe('off')
-  expect(wordWrap?.options?.map((option) => option.id)).toEqual(['on', 'off'])
+  expect(wordWrap?.options?.map((option) => option.id)).toStrictEqual(['on', 'off'])
   expect(lineNumbers?.value).toBe('on')
-  expect(lineNumbers?.options?.map((option) => option.id)).toEqual(['on', 'off'])
+  expect(lineNumbers?.options?.map((option) => option.id)).toStrictEqual(['on', 'off'])
 })
 
 test('multi cursor modifier default matches its supported select options', () => {
   const multiCursorModifier = settings.find((setting) => setting.id === 'editor.multiCursorModifier')
 
   expect(multiCursorModifier?.value).toBe('alt')
-  expect(multiCursorModifier?.options?.map((option) => option.id)).toEqual(['alt', 'ctrlCmd'])
+  expect(multiCursorModifier?.options?.map((option) => option.id)).toStrictEqual(['alt', 'ctrlCmd'])
 })
 
 test('declares one Code Lens setting with a boolean opt-in default', () => {
-  expect(settings.filter(({ id }) => id === 'editor.codeLens')).toEqual([expect.objectContaining({ type: 'boolean', value: false })])
+  expect(settings.filter(({ id }) => id === 'editor.codeLens')).toStrictEqual([expect.objectContaining({ type: 'boolean', value: false })])
   expect(settings.some(({ id }) => id === 'editor.extensionCodeLens')).toBe(false)
 })

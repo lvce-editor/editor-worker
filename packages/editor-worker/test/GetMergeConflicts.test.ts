@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import { getMergeConflicts } from '../src/parts/GetMergeConflicts/GetMergeConflicts.ts'
 
 test('detects a two-way merge conflict', () => {
-  expect(getMergeConflicts(['before', '<<<<<<< HEAD', 'current', '=======', 'incoming', '>>>>>>> branch', 'after'])).toEqual([
+  expect(getMergeConflicts(['before', '<<<<<<< HEAD', 'current', '=======', 'incoming', '>>>>>>> branch', 'after'])).toStrictEqual([
     {
       baseEndRowIndex: 3,
       baseStartRowIndex: 3,
@@ -18,7 +18,7 @@ test('detects a two-way merge conflict', () => {
 })
 
 test('detects a diff3 merge conflict', () => {
-  expect(getMergeConflicts(['<<<<<<< HEAD', 'current', '||||||| base', 'original', '=======', 'incoming', '>>>>>>> branch'])).toEqual([
+  expect(getMergeConflicts(['<<<<<<< HEAD', 'current', '||||||| base', 'original', '=======', 'incoming', '>>>>>>> branch'])).toStrictEqual([
     expect.objectContaining({
       baseEndRowIndex: 4,
       baseStartRowIndex: 3,
@@ -35,7 +35,7 @@ test('detects a diff3 merge conflict', () => {
 
 test('detects multiple merge conflicts', () => {
   const lines = ['<<<<<<< HEAD', 'a', '=======', 'b', '>>>>>>> one', 'middle', '<<<<<<< HEAD', 'c', '=======', 'd', '>>>>>>> two']
-  expect(getMergeConflicts(lines).map(({ endRowIndex, startRowIndex }) => ({ endRowIndex, startRowIndex }))).toEqual([
+  expect(getMergeConflicts(lines).map(({ endRowIndex, startRowIndex }) => ({ endRowIndex, startRowIndex }))).toStrictEqual([
     { endRowIndex: 4, startRowIndex: 0 },
     { endRowIndex: 10, startRowIndex: 6 },
   ])
@@ -47,5 +47,5 @@ test.each([
   ['missing end marker', ['<<<<<<< HEAD', 'current', '=======', 'incoming']],
   ['nested start marker', ['<<<<<<< HEAD', 'current', '<<<<<<< nested', '=======', 'incoming', '>>>>>>> branch']],
 ])('ignores %s', (_name, lines) => {
-  expect(getMergeConflicts(lines)).toEqual([])
+  expect(getMergeConflicts(lines)).toStrictEqual([])
 })

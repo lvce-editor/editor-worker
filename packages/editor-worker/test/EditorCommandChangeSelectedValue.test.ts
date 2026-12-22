@@ -30,8 +30,8 @@ test('increments the number under a cursor without moving the cursor', async () 
 
   const newEditor = await ChangeSelectedValue.incrementSelection(editor)
 
-  expect(newEditor.lines).toEqual(['count = 42'])
-  expect(newEditor.selections).toEqual(new Uint32Array([0, 9, 0, 9]))
+  expect(newEditor.lines).toStrictEqual(['count = 42'])
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 9, 0, 9]))
 })
 
 test('preserves a selected value when its length changes', async () => {
@@ -39,8 +39,8 @@ test('preserves a selected value when its length changes', async () => {
 
   const newEditor = await ChangeSelectedValue.incrementSelection(editor)
 
-  expect(newEditor.lines).toEqual(['10'])
-  expect(newEditor.selections).toEqual(new Uint32Array([0, 0, 0, 2]))
+  expect(newEditor.lines).toStrictEqual(['10'])
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 0, 0, 2]))
 })
 
 test('preserves a reversed selection', async () => {
@@ -48,8 +48,8 @@ test('preserves a reversed selection', async () => {
 
   const newEditor = await ChangeSelectedValue.incrementSelection(editor)
 
-  expect(newEditor.lines).toEqual(['10'])
-  expect(newEditor.selections).toEqual(new Uint32Array([0, 2, 0, 0]))
+  expect(newEditor.lines).toStrictEqual(['10'])
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 2, 0, 0]))
 })
 
 test('increments multiple values on the same line', async () => {
@@ -57,8 +57,8 @@ test('increments multiple values on the same line', async () => {
 
   const newEditor = await ChangeSelectedValue.incrementSelection(editor)
 
-  expect(newEditor.lines).toEqual(['2 10 4'])
-  expect(newEditor.selections).toEqual(new Uint32Array([0, 0, 0, 0, 0, 2, 0, 2, 0, 5, 0, 5]))
+  expect(newEditor.lines).toStrictEqual(['2 10 4'])
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 0, 0, 0, 0, 2, 0, 2, 0, 5, 0, 5]))
   expect(newEditor.undoStack).toHaveLength(1)
 })
 
@@ -67,8 +67,8 @@ test('leaves unsupported cursors untouched while changing supported cursors', as
 
   const newEditor = await ChangeSelectedValue.incrementSelection(editor)
 
-  expect(newEditor.lines).toEqual(['2', 'text'])
-  expect(newEditor.selections).toEqual(new Uint32Array([0, 0, 0, 0, 1, 2, 1, 2]))
+  expect(newEditor.lines).toStrictEqual(['2', 'text'])
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 0, 0, 0, 1, 2, 1, 2]))
 })
 
 test('returns the same editor when no selection contains a supported value', async () => {

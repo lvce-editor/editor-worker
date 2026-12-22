@@ -4,7 +4,7 @@ import { getRegexMatches } from '../src/parts/LinkDetection/getRegexMatches.ts'
 test('returns empty array for no matches', () => {
   const regex = /foo/g
   const result = getRegexMatches('bar baz qux', regex)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('returns single match', () => {
@@ -45,7 +45,7 @@ test('returns matches with match indices', () => {
 test('handles empty string', () => {
   const regex = /test/g
   const result = getRegexMatches('', regex)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('handles case-insensitive regex', () => {

@@ -20,7 +20,7 @@ test('handleSingleClickWithAlt - opens provider link target in the editor', asyn
   expect(mockRpc.invocations).toHaveLength(1)
   expect(mockRpc.invocations[0][0]).toBe('Main.openUri')
   expect(mockRpc.invocations[0][1]).toMatchObject({ focus: true, uri: '/test/other.html' })
-  expect(openerRpc.invocations).toEqual([])
+  expect(openerRpc.invocations).toStrictEqual([])
 })
 
 test('handleSingleClickWithAlt - opens external provider link target externally', async () => {
@@ -29,5 +29,5 @@ test('handleSingleClickWithAlt - opens external provider link target externally'
   })
   const editor = createEditor('https://example.com/')
   await handleSingleClickWithAlt(editor, { columnIndex: 12, rowIndex: 0 })
-  expect(mockRpc.invocations).toEqual([['Open.openUrl', 'https://example.com/', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Open.openUrl', 'https://example.com/', 1]])
 })

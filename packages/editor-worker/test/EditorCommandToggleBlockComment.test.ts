@@ -36,9 +36,9 @@ test('toggles selected YAML lines when the language has no block comment', async
     uri: 'file:///test.yaml',
   }
   const commented = await toggleBlockComment(editor)
-  expect(commented.lines).toEqual(['steps:', '  # run: test', '  # env: production'])
+  expect(commented.lines).toStrictEqual(['steps:', '  # run: test', '  # env: production'])
   const uncommented = await toggleBlockComment(commented)
-  expect(uncommented.lines).toEqual(editor.lines)
+  expect(uncommented.lines).toStrictEqual(editor.lines)
 })
 
 test('uses the cursor offset to select a contextual HTML line comment', async () => {
@@ -50,7 +50,7 @@ test('uses the cursor offset to select a contextual HTML line comment', async ()
     uri: 'file:///test.html',
   }
   const commented = await editorToggleLineComment(editor)
-  expect(commented.lines).toEqual(['<script type="module">', '  // const value = 1', '  // console.log(value)', '</script>'])
+  expect(commented.lines).toStrictEqual(['<script type="module">', '  // const value = 1', '  // console.log(value)', '</script>'])
 })
 
 test.each([
@@ -65,7 +65,7 @@ test.each([
 ])('line-comment fallback: $selections on $lines', async ({ expected, lines, selections }) => {
   const editor = { ...emptyEditor, lines, selections: new Uint32Array(selections), uri: 'file:///test.yaml' }
   const result = await toggleBlockComment(editor)
-  expect(result.lines).toEqual(expected)
+  expect(result.lines).toStrictEqual(expected)
 })
 
 test.each([
@@ -75,7 +75,7 @@ test.each([
 ])('toggles every selected line comment for selections $selections', async ({ lines, rows, selections }) => {
   const editor = { ...emptyEditor, lines, selections: new Uint32Array(selections), uri: 'file:///test.yaml' }
   const commented = await editorToggleLineComment(editor)
-  expect(commented.lines).toEqual(lines.map((line, index) => (rows.includes(index) ? `# ${line}` : line)))
+  expect(commented.lines).toStrictEqual(lines.map((line, index) => (rows.includes(index) ? `# ${line}` : line)))
   const uncommented = await editorToggleLineComment(commented)
-  expect(uncommented.lines).toEqual(lines)
+  expect(uncommented.lines).toStrictEqual(lines)
 })

@@ -34,7 +34,7 @@ test('returns the diagnostic row when a code action exists', async () => {
   })
 
   await expect(getLightBulbRowIndex(createEditor())).resolves.toBe(2)
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     [
       {
         documentId: 42,
@@ -79,7 +79,7 @@ test('does not query providers away from diagnostics', async () => {
   const editor = createEditor({ selections: new Uint32Array([0, 0, 0, 0]) })
   const rowIndex = await getLightBulbRowIndex(editor)
   expect(rowIndex).toBe(-1)
-  expect(invocations).toEqual([])
+  expect(invocations).toStrictEqual([])
 })
 
 test('does not show a bulb for a range selection or multiple cursors', async () => {

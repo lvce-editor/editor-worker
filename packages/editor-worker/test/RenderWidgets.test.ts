@@ -56,7 +56,7 @@ test('renderWidgets renders added, changed, and removed widgets', () => {
     ],
   }
 
-  expect(RenderWidgets.renderWidgets(oldState, newState)).toEqual([
+  expect(RenderWidgets.renderWidgets(oldState, newState)).toStrictEqual([
     ['add-widget', 4],
     ['render-widget', 3],
     ['Viewlet.setWidgets', 42, 1, [3, 4]],
@@ -88,7 +88,7 @@ test('renderWidgets preserves focus context commands associated with a parent wi
     ],
   }
 
-  expect(RenderWidgets.renderWidgets(oldState, newState)).toEqual([
+  expect(RenderWidgets.renderWidgets(oldState, newState)).toStrictEqual([
     ['Viewlet.setFocusContext', 42, 43],
     ['add-widget', 1],
     ['Viewlet.setWidgets', 42, 1, [1]],
@@ -109,9 +109,9 @@ test('renderWidgets increments revisions and filters imperative mounting', () =>
   const addedState: any = { ...emptyState, widgets: [widget] }
   const changedState: any = { ...addedState, widgets: [{ ...widget, oldState: widget.newState }] }
 
-  expect(RenderWidgets.renderWidgets(emptyState, addedState)).toEqual([
+  expect(RenderWidgets.renderWidgets(emptyState, addedState)).toStrictEqual([
     ['Viewlet.setDom2', 1, []],
     ['Viewlet.setWidgets', 42, 1, [1]],
   ])
-  expect(RenderWidgets.renderWidgets(addedState, changedState)).toEqual([['Viewlet.setWidgets', 42, 2, [1]]])
+  expect(RenderWidgets.renderWidgets(addedState, changedState)).toStrictEqual([['Viewlet.setWidgets', 42, 2, [1]]])
 })

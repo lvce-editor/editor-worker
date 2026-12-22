@@ -12,7 +12,7 @@ test('returns one-based position, indentation, encoding, and language id', () =>
     tabSize: 2,
   }
 
-  expect(getEditorStatus(editor as any)).toEqual({
+  expect(getEditorStatus(editor as any)).toStrictEqual({
     column: 6,
     encoding: 'utf8',
     endOfLine: 'lf',
@@ -35,7 +35,7 @@ test('uses the first position while the editor has no selection', () => {
     tabSize: 4,
   }
 
-  expect(getEditorStatus(editor as any)).toEqual({
+  expect(getEditorStatus(editor as any)).toStrictEqual({
     column: 1,
     encoding: 'utf8',
     endOfLine: 'crlf',

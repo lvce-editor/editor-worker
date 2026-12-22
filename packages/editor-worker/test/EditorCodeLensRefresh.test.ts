@@ -52,11 +52,11 @@ test('refreshCodeLensAll clears stale rows when providers now return an empty re
   const editor = create(9201)
   invoke.mockResolvedValueOnce(lensResult('latest 22.50.0'))
   await EditorCodeLens.refreshCodeLensAll()
-  expect(Object.keys(EditorStates.get(editor.id).newState.codeLensRows ?? {})).toEqual(['1'])
+  expect(Object.keys(EditorStates.get(editor.id).newState.codeLensRows ?? {})).toStrictEqual(['1'])
 
   invoke.mockResolvedValueOnce([])
   await EditorCodeLens.refreshCodeLensAll()
-  expect(Object.keys(EditorStates.get(editor.id).newState.codeLensRows ?? {})).toEqual([])
+  expect(Object.keys(EditorStates.get(editor.id).newState.codeLensRows ?? {})).toStrictEqual([])
   expect(rendererInvoke).toHaveBeenLastCalledWith('Editor.renderPending', editor.id)
 })
 
@@ -67,7 +67,7 @@ test('refreshCodeLensAll replaces rows with the current provider result', async 
   invoke.mockResolvedValueOnce(lensResult('latest 23.0.0'))
   await EditorCodeLens.refreshCodeLensAll()
   const rows = EditorStates.get(editor.id).newState.codeLensRows ?? {}
-  expect(rows[1]?.map((lens) => lens.label)).toEqual(['latest 23.0.0'])
+  expect(rows[1]?.map((lens) => lens.label)).toStrictEqual(['latest 23.0.0'])
   expect(invoke).toHaveBeenLastCalledWith(undefined, 'Extensions.executeCodeLensProviders', expect.objectContaining({ documentId: editor.id }))
 })
 
@@ -98,5 +98,5 @@ test('ordinary document requests keep existing rows on an empty result', async (
   await flush()
   await flush()
   expect(invoke).toHaveBeenCalledTimes(2)
-  expect(Object.keys(EditorStates.get(editor.id).newState.codeLensRows ?? {})).toEqual(['1'])
+  expect(Object.keys(EditorStates.get(editor.id).newState.codeLensRows ?? {})).toStrictEqual(['1'])
 })

@@ -64,9 +64,9 @@ test('typing requests diagnostics once for the latest text after typing pauses',
     editor = next
     await jest.advanceTimersByTimeAsync(20)
   }
-  expect(requestedTexts).toEqual([])
+  expect(requestedTexts).toStrictEqual([])
   await jest.advanceTimersByTimeAsync(diagnosticsDelay)
-  expect(requestedTexts).toEqual(['lorem'])
+  expect(requestedTexts).toStrictEqual(['lorem'])
 })
 
 test('a language mode change requests diagnostics immediately and cancels a pending request', async () => {
@@ -78,9 +78,9 @@ test('a language mode change requests diagnostics immediately and cancels a pend
   EditorStates.set(1, editor, typescriptReact)
   editorDiagnosticEffect.schedule(edited, typescriptReact)
   await jest.advanceTimersByTimeAsync(0)
-  expect(requestedTexts).toEqual(['ab'])
+  expect(requestedTexts).toStrictEqual(['ab'])
   await jest.advanceTimersByTimeAsync(diagnosticsDelay)
-  expect(requestedTexts).toEqual(['ab'])
+  expect(requestedTexts).toStrictEqual(['ab'])
 })
 
 test('closing the editor cancels a pending request', async () => {
@@ -89,7 +89,7 @@ test('closing the editor cancels a pending request', async () => {
   scheduleDiagnostics(editor)
   clearDiagnosticRequestState(1)
   await jest.advanceTimersByTimeAsync(diagnosticsDelay)
-  expect(requestedTexts).toEqual([])
+  expect(requestedTexts).toStrictEqual([])
 })
 
 test('a pending request is skipped when the editor is replaced', async () => {
@@ -99,7 +99,7 @@ test('a pending request is skipped when the editor is replaced', async () => {
   const replacement = { ...editor, lifecycle: {} }
   EditorStates.set(1, replacement, replacement)
   await jest.advanceTimersByTimeAsync(diagnosticsDelay)
-  expect(requestedTexts).toEqual([])
+  expect(requestedTexts).toStrictEqual([])
 })
 
 test('waiting for diagnostics is not superseded by a pending typing request', async () => {
@@ -109,7 +109,7 @@ test('waiting for diagnostics is not superseded by a pending typing request', as
   const waiting = waitForDiagnostics(1)
   await jest.advanceTimersByTimeAsync(diagnosticsDelay)
   await expect(waiting).resolves.toBeUndefined()
-  expect(requestedTexts).toEqual(['a'])
+  expect(requestedTexts).toStrictEqual(['a'])
 })
 
 test('explicitly set diagnostics cancel the request scheduled by typing', async () => {
@@ -117,7 +117,7 @@ test('explicitly set diagnostics cancel the request scheduled by typing', async 
   EditorStates.set(1, editor, editor)
   scheduleDiagnostics(editor)
   const updated = await setDiagnostics(editor, [])
-  expect(updated.diagnostics).toEqual([])
+  expect(updated.diagnostics).toStrictEqual([])
   await jest.advanceTimersByTimeAsync(diagnosticsDelay)
-  expect(requestedTexts).toEqual([])
+  expect(requestedTexts).toStrictEqual([])
 })

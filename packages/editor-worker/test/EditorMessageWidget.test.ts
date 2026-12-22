@@ -5,7 +5,7 @@ test('render returns overlay message virtual dom', () => {
   const state = { message: 'No definition found', uid: 1, x: 10, y: 20 }
   const widget = { id: 9, newState: state, oldState: state }
 
-  expect(EditorMessageWidget.render(widget)).toEqual([
+  expect(EditorMessageWidget.render(widget)).toStrictEqual([
     [
       'Viewlet.setDom2',
       widget.newState.uid,

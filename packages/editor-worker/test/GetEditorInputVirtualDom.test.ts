@@ -4,7 +4,7 @@ import * as GetEditorInputVirtualDom from '../src/parts/GetEditorInputVirtualDom
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
 test('getEditorInputVirtualDom', () => {
-  expect(GetEditorInputVirtualDom.getEditorInputVirtualDom()).toEqual([
+  expect(GetEditorInputVirtualDom.getEditorInputVirtualDom()).toStrictEqual([
     {
       childCount: 1,
       className: 'EditorInput',

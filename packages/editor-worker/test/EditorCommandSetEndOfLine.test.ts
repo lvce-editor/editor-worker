@@ -16,7 +16,7 @@ test('setEndOfLine marks the editor modified and preserves text lines', async ()
 
   const result = await setEndOfLine(editor, 'crlf')
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     endOfLine: 'crlf',
     focused: true,
@@ -24,7 +24,7 @@ test('setEndOfLine marks the editor modified and preserves text lines', async ()
     modified: true,
   })
   expect(result.lines).not.toBe(editor.lines)
-  expect(mockRendererRpc.invocations).toEqual([['Main.handleModifiedStatusChange', '/test/file.txt', true]])
+  expect(mockRendererRpc.invocations).toStrictEqual([['Main.handleModifiedStatusChange', '/test/file.txt', true]])
 })
 
 test('setEndOfLine preserves the editor when unchanged', async () => {

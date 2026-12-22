@@ -10,7 +10,7 @@ test('basic', () => {
     selections: EditorSelection.fromRange(0, 0, 0, 0),
   }
   const newEditor1 = EditorCursorWordRight.cursorWordRight(editor)
-  expect(newEditor1.selections).toEqual(new Uint32Array([0, 1, 0, 1]))
+  expect(newEditor1.selections).toStrictEqual(new Uint32Array([0, 1, 0, 1]))
 })
 
 test('editorCursorWordRight', () => {

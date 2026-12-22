@@ -8,5 +8,5 @@ test('getHighlights', () => {
     label: 'abc',
     matches: [8, 0, 1],
   }
-  expect(GetCompletionItemHighlights.getHighlights(item)).toEqual([0, 1])
+  expect(GetCompletionItemHighlights.getHighlights(item)).toStrictEqual([0, 1])
 })

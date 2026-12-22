@@ -29,7 +29,7 @@ test('applyEdits - one single line edit', () => {
         },
       },
     ]),
-  ).toEqual(['a'])
+  ).toStrictEqual(['a'])
 })
 
 test('applyEdits - one multi line edit', () => {
@@ -51,7 +51,7 @@ test('applyEdits - one multi line edit', () => {
         },
       },
     ]),
-  ).toEqual(['lane 2'])
+  ).toStrictEqual(['lane 2'])
 })
 
 test('applyEdits - new line inserted', () => {
@@ -73,7 +73,7 @@ test('applyEdits - new line inserted', () => {
         },
       },
     ]),
-  ).toEqual(['', 'line 1', 'line 2'])
+  ).toStrictEqual(['', 'line 1', 'line 2'])
 })
 
 test('applyEdits - multiple new lines inserted', () => {
@@ -95,7 +95,7 @@ test('applyEdits - multiple new lines inserted', () => {
         },
       },
     ]),
-  ).toEqual(['', '', '', 'line 1', 'line 2'])
+  ).toStrictEqual(['', '', '', 'line 1', 'line 2'])
 })
 
 test('applyEdits - virtual space insertion', () => {
@@ -117,7 +117,7 @@ test('applyEdits - virtual space insertion', () => {
         },
       },
     ]),
-  ).toEqual(['     a'])
+  ).toStrictEqual(['     a'])
 })
 
 test('applyEdits - new line inserted in middle', () => {
@@ -140,7 +140,7 @@ test('applyEdits - new line inserted in middle', () => {
         },
       },
     ]),
-  ).toEqual(['  ', '  11111', '22222'])
+  ).toStrictEqual(['  ', '  11111', '22222'])
 })
 
 test('applyEdits - multiple insertions in one line', () => {
@@ -164,7 +164,7 @@ test('applyEdits - multiple insertions in one line', () => {
         start: { columnIndex: 20, rowIndex: 1 },
       },
     ]),
-  ).toEqual(['  <body>', '    <!--sample test -->', '  </body>'])
+  ).toStrictEqual(['  <body>', '    <!--sample test -->', '  </body>'])
 })
 
 test('applyEdits - single deletion in one line', () => {
@@ -181,7 +181,7 @@ test('applyEdits - single deletion in one line', () => {
         start: { columnIndex: 4, rowIndex: 1 },
       },
     ]),
-  ).toEqual(['  <body>', '    sample test-->', '  </body>'])
+  ).toStrictEqual(['  <body>', '    sample test-->', '  </body>'])
 })
 
 test('applyEdits - multiple deletions in one line', () => {
@@ -205,7 +205,7 @@ test('applyEdits - multiple deletions in one line', () => {
         start: { columnIndex: 15, rowIndex: 1 },
       },
     ]),
-  ).toEqual(['  <body>', '    sample test', '  </body>'])
+  ).toStrictEqual(['  <body>', '    sample test', '  </body>'])
 })
 
 test('applyEdits - deletions in multiple lines', () => {
@@ -228,7 +228,7 @@ test('applyEdits - deletions in multiple lines', () => {
       start: { columnIndex: 0, rowIndex: 2 },
     },
   ]
-  expect(TextDocument.applyEdits(textDocument, edits)).toEqual(['  <body>', '    sample test', '', '  </body>'])
+  expect(TextDocument.applyEdits(textDocument, edits)).toStrictEqual(['  <body>', '    sample test', '', '  </body>'])
 })
 
 test('positionAt - in first line', () => {
@@ -239,7 +239,7 @@ test('positionAt - in first line', () => {
       },
       4,
     ),
-  ).toEqual({
+  ).toStrictEqual({
     columnIndex: 4,
     rowIndex: 0,
   })
@@ -253,7 +253,7 @@ test('positionAt - at end of first line', () => {
       },
       5,
     ),
-  ).toEqual({
+  ).toStrictEqual({
     columnIndex: 5,
     rowIndex: 0,
   })
@@ -267,7 +267,7 @@ test('positionAt - at start of second line', () => {
       },
       6,
     ),
-  ).toEqual({
+  ).toStrictEqual({
     columnIndex: 0,
     rowIndex: 1,
   })
@@ -292,7 +292,7 @@ test('applyEdits - issue with pasting many lines', () => {
         },
       },
     ]),
-  ).toEqual(createLargeInsertedLines())
+  ).toStrictEqual(createLargeInsertedLines())
 })
 
 test('applyEdits - virtual space', () => {
@@ -346,7 +346,7 @@ test('applyEdits - virtual space', () => {
         },
       },
     ]),
-  ).toEqual(['line 1,line 2,line 3'])
+  ).toStrictEqual(['line 1,line 2,line 3'])
 })
 
 test('applyEdits - issue with inserting multiple lines', () => {
@@ -395,7 +395,7 @@ test('applyEdits - issue with inserting multiple lines', () => {
         start: { columnIndex: 0, rowIndex: 0 },
       },
     ]),
-  ).toEqual(['line 1', 'line 2', 'line 3'])
+  ).toStrictEqual(['line 1', 'line 2', 'line 3'])
 })
 
 test('applyEdits - insert multiline snippet', () => {
@@ -434,7 +434,7 @@ test('applyEdits - insert multiline snippet', () => {
       },
     },
   ])
-  expect(newLines).toEqual(['  <div>', '    test', '  </div>'])
+  expect(newLines).toStrictEqual(['  <div>', '    test', '  </div>'])
 })
 
 test('applyEdits - replace multiple lines', () => {
@@ -473,7 +473,7 @@ test('applyEdits - replace multiple lines', () => {
       },
     },
   ])
-  expect(newLines).toEqual(['h1 {', '  font-size: 20px;', '}', ''])
+  expect(newLines).toStrictEqual(['h1 {', '  font-size: 20px;', '}', ''])
 })
 
 test('applyEdits - replace multiple lines', () => {
@@ -512,7 +512,7 @@ test('applyEdits - replace multiple lines', () => {
       },
     },
   ])
-  expect(newLines).toEqual(['h1 {', '  font-size: 20px;', '}', ''])
+  expect(newLines).toStrictEqual(['h1 {', '  font-size: 20px;', '}', ''])
 })
 
 test('applyEdits - two lines deleted and two lines inserted', () => {
@@ -564,7 +564,7 @@ test('applyEdits - two lines deleted and two lines inserted', () => {
       },
     },
   ])
-  expect(newLines).toEqual(['a', 'b', ''])
+  expect(newLines).toStrictEqual(['a', 'b', ''])
 })
 
 test('applyEdits - one line replaced by two', () => {
@@ -593,7 +593,7 @@ test('applyEdits - one line replaced by two', () => {
     },
   ]
   const newLines = TextDocument.applyEdits(editor, edits)
-  expect(newLines).toEqual([`import 'a'`, `import 'b'`, ''])
+  expect(newLines).toStrictEqual([`import 'a'`, `import 'b'`, ''])
 })
 
 test('applyEdits - one line deleted', () => {
@@ -622,7 +622,7 @@ test('applyEdits - one line deleted', () => {
     },
   ]
   const newLines = TextDocument.applyEdits(editor, edits)
-  expect(newLines).toEqual([''])
+  expect(newLines).toStrictEqual([''])
 })
 
 test('applyEdits - multiple document edits', () => {
@@ -677,5 +677,5 @@ test('applyEdits - multiple document edits', () => {
     },
   ]
   const newLines = TextDocument.applyEdits(editor, edits)
-  expect(newLines).toEqual(["import 'a'", "import 'b'", '', 'let   x = 1', '', '', '', 'export { }', ''])
+  expect(newLines).toStrictEqual(["import 'a'", "import 'b'", '', 'let   x = 1', '', '', '', 'export { }', ''])
 })

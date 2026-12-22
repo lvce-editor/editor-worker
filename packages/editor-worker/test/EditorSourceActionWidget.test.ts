@@ -20,5 +20,5 @@ test('render - associates the editor uid with focus context commands', () => {
     oldState,
   }
 
-  expect(EditorSourceActionWidget.render(widget as any)).toEqual([[RenderMethod.SetFocusContext, 3, 38]])
+  expect(EditorSourceActionWidget.render(widget as any)).toStrictEqual([[RenderMethod.SetFocusContext, 3, 38]])
 })

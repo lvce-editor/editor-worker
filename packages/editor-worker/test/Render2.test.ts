@@ -46,11 +46,11 @@ test('renders diagnostics cleared between the diff and render RPC calls', async 
   expect(RenderedDoms.get(id)?.some((node) => node.className?.includes('DiagnosticError'))).toBe(true)
 
   const pendingDiff = diff2(id)
-  expect(pendingDiff).toEqual([])
+  expect(pendingDiff).toStrictEqual([])
   const cleared = { ...withDiagnostics, diagnostics: [], visualDecorations: [] }
   EditorStates.set(id, withDiagnostics, cleared)
   const commands = render2(id, pendingDiff)
 
-  expect(commands).toEqual([['Viewlet.setPatches', id, expect.any(Array)]])
+  expect(commands).toStrictEqual([['Viewlet.setPatches', id, expect.any(Array)]])
   expect(RenderedDoms.get(id)?.some((node) => node.className?.includes('DiagnosticError'))).toBe(false)
 })

@@ -21,5 +21,5 @@ test('tab completion is an enum with the supported values and enabled by default
     type: 'enum',
     value: 'on',
   })
-  expect(setting?.options?.map((option) => option.id)).toEqual(['on', 'off'])
+  expect(setting?.options?.map((option) => option.id)).toStrictEqual(['on', 'off'])
 })

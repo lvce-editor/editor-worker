@@ -4,7 +4,7 @@ import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomE
 
 test('getColorPickerVirtualDom', () => {
   const dom = GetColorPickerVirtualDom.getColorPickerVirtualDom()
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       childCount: 3,
       className: 'Viewlet ColorPicker',

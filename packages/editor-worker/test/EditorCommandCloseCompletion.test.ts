@@ -20,7 +20,7 @@ test('closeCompletion removes the completion widget and its additional focus', (
     ],
   }
 
-  expect(EditorCommandCloseCompletion.closeCompletion(editor)).toEqual({
+  expect(EditorCommandCloseCompletion.closeCompletion(editor)).toStrictEqual({
     ...editor,
     additionalFocus: 0,
     widgetRevision: 1,

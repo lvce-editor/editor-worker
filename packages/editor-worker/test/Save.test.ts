@@ -29,11 +29,11 @@ test('save - shows a concise electron message box when permission is denied', as
   const result = await EditorCommandSave.save(editor)
 
   expect(result).toBe(editor)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.isReadonly', 'file:///tmp/read-only.txt'],
     ['FileSystem.writeFile', 'file:///tmp/read-only.txt', 'hello world', 'utf8', false],
   ])
-  expect(mockDialogRpc.invocations).toEqual([
+  expect(mockDialogRpc.invocations).toStrictEqual([
     [
       'ElectronDialog.showMessageBox',
       {
@@ -68,11 +68,11 @@ test('save - shows error details for other electron save errors', async () => {
   const result = await EditorCommandSave.save(editor)
 
   expect(result).toBe(editor)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.isReadonly', 'file:///tmp/example.txt'],
     ['FileSystem.writeFile', 'file:///tmp/example.txt', 'hello world', 'utf8', false],
   ])
-  expect(mockDialogRpc.invocations).toEqual([
+  expect(mockDialogRpc.invocations).toStrictEqual([
     [
       'ElectronDialog.showMessageBox',
       {
@@ -105,7 +105,7 @@ test('save - does not show electron message box when saving file fails outside e
   const result = await EditorCommandSave.save(editor)
 
   expect(result).toBe(editor)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.isReadonly', 'file:///tmp/read-only.txt'],
     ['FileSystem.writeFile', 'file:///tmp/read-only.txt', 'hello world', 'utf8', false],
   ])
@@ -126,11 +126,11 @@ test('save - clears the modified status after saving', async () => {
 
   const result = await EditorCommandSave.save(editor)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     modified: false,
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.isReadonly', 'file:///tmp/example.txt'],
     ['FileSystem.writeFile', 'file:///tmp/example.txt', 'hello world', 'utf8', false],
     ['Main.handleModifiedStatusChange', 'file:///tmp/example.txt', false],
@@ -159,9 +159,9 @@ test('save - saves an untitled file and reuses the selected destination', async 
 
   const saved = await EditorCommandSave.save(editor)
 
-  expect(saved).toEqual({ ...editor, modified: false, uri: destination })
-  expect(mockOpenerRpc.invocations).toEqual([['Open.showSaveDialog', 'Save File', [], PlatformType.Web]])
-  expect(mockRpc.invocations).toEqual([
+  expect(saved).toStrictEqual({ ...editor, modified: false, uri: destination })
+  expect(mockOpenerRpc.invocations).toStrictEqual([['Open.showSaveDialog', 'Save File', [], PlatformType.Web]])
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.writeFile', destination, 'hello world'],
     ['Layout.handleWorkspaceRefresh'],
     ['Main.handleModifiedStatusChange', uri, false],
@@ -170,9 +170,9 @@ test('save - saves an untitled file and reuses the selected destination', async 
   const edited = { ...saved, lines: ['updated content'], modified: true }
   const savedAgain = await EditorCommandSave.save(edited)
 
-  expect(savedAgain).toEqual({ ...edited, modified: false })
+  expect(savedAgain).toStrictEqual({ ...edited, modified: false })
   expect(mockOpenerRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations.slice(3)).toEqual([
+  expect(mockRpc.invocations.slice(3)).toStrictEqual([
     ['FileSystem.isReadonly', destination],
     ['FileSystem.writeFile', destination, 'updated content', 'utf8', false],
     ['Main.handleModifiedStatusChange', destination, false],
@@ -195,7 +195,7 @@ test('save - keeps an untitled document dirty when the save dialog is canceled',
 
   expect(result).toBe(editor)
   expect(mockOpenerRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('save - keeps an untitled document dirty when writing the selected file fails', async () => {
@@ -219,7 +219,7 @@ test('save - keeps an untitled document dirty when writing the selected file fai
 
   expect(result).toBe(editor)
   expect(mockOpenerRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations).toEqual([['FileSystem.writeFile', 'file:///tmp/new-file.txt', 'unsaved content']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.writeFile', 'file:///tmp/new-file.txt', 'unsaved content']])
 })
 
 for (const [formatOnSave, modified, formatActions] of [
@@ -259,11 +259,11 @@ for (const [formatOnSave, modified, formatActions] of [
 
     const result = await EditorCommandSave.save(editor)
 
-    expect(result.lines).toEqual(formatOnSave && formatActions === 'pre-save' ? ['let x = 1', ''] : editor.lines)
+    expect(result.lines).toStrictEqual(formatOnSave && formatActions === 'pre-save' ? ['let x = 1', ''] : editor.lines)
     expect(result.modified).toBe(false)
-    expect(result.selections).toEqual(new Uint32Array([0, 4, 0, 4]))
+    expect(result.selections).toStrictEqual(new Uint32Array([0, 4, 0, 4]))
     const writes = mockRpc.invocations.filter((invocation) => invocation[2] === 'FileSystem.writeFile')
-    expect(writes).toEqual([
+    expect(writes).toStrictEqual([
       [
         'Application.execute',
         'source',
@@ -275,12 +275,12 @@ for (const [formatOnSave, modified, formatActions] of [
       ],
     ])
     const modifiedNotifications = mockRpc.invocations.filter((invocation) => invocation[2] === 'Main.handleModifiedStatusChange')
-    expect(modifiedNotifications.at(-1)).toEqual(
+    expect(modifiedNotifications.at(-1)).toStrictEqual(
       modified || (formatOnSave && formatActions === 'pre-save')
         ? ['Application.execute', 'source', 'Main.handleModifiedStatusChange', editor.uri, false]
         : undefined,
     )
-    expect(mockExtensionRpc.invocations).toEqual(
+    expect(mockExtensionRpc.invocations).toStrictEqual(
       formatOnSave && formatActions === 'pre-save'
         ? [
             [
@@ -323,11 +323,11 @@ test('post-save formatting is deferred until the save state has been committed',
     uri: 'memfs:///sample/main.ts',
   }
   const result = await EditorCommandSave.save(editor)
-  expect(result.lines).toEqual(editor.lines)
+  expect(result.lines).toStrictEqual(editor.lines)
   expect(result.modified).toBe(false)
   expect(result.postSaveFormat).toBe(true)
   expect(mockRpc.invocations.filter((invocation) => invocation[2] === 'FileSystem.writeFile')).toHaveLength(1)
-  expect(mockExtensionRpc.invocations).toEqual([])
+  expect(mockExtensionRpc.invocations).toStrictEqual([])
 })
 
 test('save without formatting skips the formatter for one save and preserves format-on-save', async () => {
@@ -358,13 +358,13 @@ test('save without formatting skips the formatter for one save and preserves for
   }
 
   const savedWithoutFormatting = await EditorCommandSave.save(editor, true)
-  expect(savedWithoutFormatting.lines).toEqual(editor.lines)
+  expect(savedWithoutFormatting.lines).toStrictEqual(editor.lines)
   expect(savedWithoutFormatting.modified).toBe(false)
   expect(savedWithoutFormatting.formatOnSave).toBe(true)
-  expect(mockExtensionRpc.invocations).toEqual([])
+  expect(mockExtensionRpc.invocations).toStrictEqual([])
   expect(mockRpc.invocations).toContainEqual(['Application.execute', 'source', 'FileSystem.writeFile', editor.uri, 'let x=1; ', 'utf8', false])
 
   const nextSave = await EditorCommandSave.save(savedWithoutFormatting)
   expect(nextSave.postSaveFormat).toBe(true)
-  expect(mockExtensionRpc.invocations).toEqual([])
+  expect(mockExtensionRpc.invocations).toStrictEqual([])
 })

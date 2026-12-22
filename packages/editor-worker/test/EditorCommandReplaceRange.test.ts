@@ -10,7 +10,7 @@ test('replaceRange - adjusts later replacements on the same line', () => {
   const ranges = EditorSelection.fromRanges([0, 3, 0, 0], [0, 4, 0, 7])
   const changes = EditorCommandReplaceRange.replaceRange(editor, ranges, ['X'], 'paste')
 
-  expect(changes).toEqual([
+  expect(changes).toStrictEqual([
     {
       deleted: ['foo'],
       end: { columnIndex: 3, rowIndex: 0 },
@@ -26,5 +26,5 @@ test('replaceRange - adjusts later replacements on the same line', () => {
       start: { columnIndex: 2, rowIndex: 0 },
     },
   ])
-  expect(TextDocument.applyEdits(editor, changes)).toEqual(['X X', 'foo'])
+  expect(TextDocument.applyEdits(editor, changes)).toStrictEqual(['X X', 'foo'])
 })

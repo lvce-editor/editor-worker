@@ -11,7 +11,7 @@ test('registerListener - should register a listener for an event type', () => {
   EditorListeners.registerListener(ListenerType.EditorChange, rpcId)
 
   const listeners = EditorListeners.getListeners(ListenerType.EditorChange)
-  expect(listeners).toEqual([rpcId])
+  expect(listeners).toStrictEqual([rpcId])
 })
 
 test('registerListener - should not register duplicate listeners', () => {
@@ -20,7 +20,7 @@ test('registerListener - should not register duplicate listeners', () => {
   EditorListeners.registerListener(ListenerType.EditorChange, rpcId)
 
   const listeners = EditorListeners.getListeners(ListenerType.EditorChange)
-  expect(listeners).toEqual([rpcId])
+  expect(listeners).toStrictEqual([rpcId])
 })
 
 test('registerListener - should support multiple listeners for same type', () => {
@@ -30,7 +30,7 @@ test('registerListener - should support multiple listeners for same type', () =>
   EditorListeners.registerListener(ListenerType.EditorChange, rpcId2)
 
   const listeners = EditorListeners.getListeners(ListenerType.EditorChange)
-  expect(listeners).toEqual([rpcId1, rpcId2])
+  expect(listeners).toStrictEqual([rpcId1, rpcId2])
 })
 
 test('registerListener - should support different event types', () => {
@@ -42,8 +42,8 @@ test('registerListener - should support different event types', () => {
   const changeListeners = EditorListeners.getListeners(ListenerType.EditorChange)
   const selectionListeners = EditorListeners.getListeners(ListenerType.EditorSelection)
 
-  expect(changeListeners).toEqual([rpcId1])
-  expect(selectionListeners).toEqual([rpcId2])
+  expect(changeListeners).toStrictEqual([rpcId1])
+  expect(selectionListeners).toStrictEqual([rpcId2])
 })
 
 test('unregisterListener - should remove a registered listener', () => {
@@ -52,7 +52,7 @@ test('unregisterListener - should remove a registered listener', () => {
   EditorListeners.unregisterListener(ListenerType.EditorChange, rpcId)
 
   const listeners = EditorListeners.getListeners(ListenerType.EditorChange)
-  expect(listeners).toEqual([])
+  expect(listeners).toStrictEqual([])
 })
 
 test('unregisterListener - should only remove the specified listener', () => {
@@ -63,12 +63,12 @@ test('unregisterListener - should only remove the specified listener', () => {
   EditorListeners.unregisterListener(ListenerType.EditorChange, rpcId1)
 
   const listeners = EditorListeners.getListeners(ListenerType.EditorChange)
-  expect(listeners).toEqual([rpcId2])
+  expect(listeners).toStrictEqual([rpcId2])
 })
 
 test('getListeners - should return empty array for unregistered type', () => {
   const listeners = EditorListeners.getListeners(ListenerType.EditorChange)
-  expect(listeners).toEqual([])
+  expect(listeners).toStrictEqual([])
 })
 
 test('clearListeners - should remove all listeners for a type', () => {
@@ -79,7 +79,7 @@ test('clearListeners - should remove all listeners for a type', () => {
   EditorListeners.clearListeners(ListenerType.EditorChange)
 
   const listeners = EditorListeners.getListeners(ListenerType.EditorChange)
-  expect(listeners).toEqual([])
+  expect(listeners).toStrictEqual([])
 })
 
 test('clearAll - should remove all listeners for all types', () => {
@@ -92,6 +92,6 @@ test('clearAll - should remove all listeners for all types', () => {
   const changeListeners = EditorListeners.getListeners(ListenerType.EditorChange)
   const selectionListeners = EditorListeners.getListeners(ListenerType.EditorSelection)
 
-  expect(changeListeners).toEqual([])
-  expect(selectionListeners).toEqual([])
+  expect(changeListeners).toStrictEqual([])
+  expect(selectionListeners).toStrictEqual([])
 })

@@ -29,8 +29,8 @@ test('creates a functional standalone editor without workbench services', async 
   })
 
   const editor = EditorStates.get(id).newState
-  expect(editor.lines).toEqual(['<h1>Hello</h1>'])
-  expect(editor.selections).toEqual(new Uint32Array([0, 0, 0, 0]))
+  expect(editor.lines).toStrictEqual(['<h1>Hello</h1>'])
+  expect(editor.selections).toStrictEqual(new Uint32Array([0, 0, 0, 0]))
   expect(editor.focused).toBe(true)
   expect(editor.initial).toBe(false)
   expect(editor.languageId).toBe('html')
@@ -40,9 +40,9 @@ test('creates a functional standalone editor without workbench services', async 
 })
 
 test('diffing a disposed editor is a no-op', () => {
-  expect(diff2(902)).toEqual([])
+  expect(diff2(902)).toStrictEqual([])
 })
 
 test('rendering a disposed editor is a no-op', () => {
-  expect(render2(903, [])).toEqual([])
+  expect(render2(903, [])).toStrictEqual([])
 })

@@ -3,7 +3,7 @@ import * as GetEditorGutterVirtualDom from '../src/parts/GetEditorGutterVirtualD
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
 test('renders the primary cursor line number as active', () => {
-  expect(GetEditorGutterVirtualDom.getEditorGutterVirtualDom([1, 2], 2)).toEqual([
+  expect(GetEditorGutterVirtualDom.getEditorGutterVirtualDom([1, 2], 2)).toStrictEqual([
     { childCount: 2, className: 'GutterRows', type: VirtualDomElements.Div },
     {
       childCount: 1,
@@ -36,10 +36,10 @@ test('renders a breakpoint marker', () => {
         lineNumber: 2,
       },
     ]),
-  ).toEqual([
+  ).toStrictEqual([
     { childCount: 1, className: 'GutterRows', type: VirtualDomElements.Div },
     {
-      ariaLabel: 'Breakpoint on line 2',
+      'aria-label': 'Breakpoint on line 2',
       childCount: 1,
       className: 'LineNumber LineNumberBreakpoint',
       style: 'color:var(--DebugIconBreakpointForeground,#e51400)',
@@ -63,10 +63,10 @@ test('renders an accessible clickable lightbulb', () => {
         lineNumber: 3,
       },
     ]),
-  ).toEqual([
+  ).toStrictEqual([
     { childCount: 1, className: 'GutterRows', type: VirtualDomElements.Div },
     {
-      ariaLabel: 'Show Code Actions on line 3',
+      'aria-label': 'Show Code Actions on line 3',
       childCount: 1,
       className: 'LineNumber LineNumberLightBulb MaskIconLightBulb',
       onClick: 35,
@@ -94,7 +94,7 @@ test('renders accessible added and modified gutter decorations', () => {
         showLineNumber: true,
       },
     ]),
-  ).toEqual([
+  ).toStrictEqual([
     { childCount: 1, className: 'GutterRows', type: VirtualDomElements.Div },
     {
       childCount: 3,

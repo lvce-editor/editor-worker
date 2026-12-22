@@ -31,7 +31,7 @@ test('applyRender flattens widget render commands', () => {
     ],
   }
 
-  expect(ApplyRender.applyRender(oldState, newState, [DiffType.RenderWidgets])).toEqual([
+  expect(ApplyRender.applyRender(oldState, newState, [DiffType.RenderWidgets])).toStrictEqual([
     ['create-widget', 1],
     ['append-widget', 1],
     ['Viewlet.setWidgets', 42, 1, [1]],

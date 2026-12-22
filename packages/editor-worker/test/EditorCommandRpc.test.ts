@@ -32,7 +32,7 @@ test('editor mutation RPC acknowledges completion without returning document his
   EditorStates.set(uid, editor, editor)
   try {
     const result = await commandMap['Editor.setText'](uid, 'second frame')
-    expect(EditorStates.get(uid).newState.lines).toEqual(['second frame'])
+    expect(EditorStates.get(uid).newState.lines).toStrictEqual(['second frame'])
     expect(EditorStates.get(uid).newState.undoStack).toHaveLength(1)
     expect(result).toBeUndefined()
     expect(await commandMap['Editor.getText'](uid)).toBe('second frame')
@@ -60,7 +60,7 @@ test('getCompletionContext returns the cursor, current word, and optional line i
   }
   EditorStates.set(uid, editor, editor)
   try {
-    expect(commandMap['Editor.getCompletionContext'](uid, true)).toEqual({
+    expect(commandMap['Editor.getCompletionContext'](uid, true)).toStrictEqual({
       columnIndex: 5,
       editorWidth: 180,
       editorX: 300,

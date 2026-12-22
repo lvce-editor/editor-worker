@@ -3,7 +3,7 @@ import { setIndentation } from '../src/parts/EditorCommand/EditorCommandSetInden
 
 test('setIndentation changes the indentation mode', () => {
   const editor = { focused: false, insertSpaces: true }
-  expect(setIndentation(editor, false)).toEqual({ focused: true, insertSpaces: false })
+  expect(setIndentation(editor, false)).toStrictEqual({ focused: true, insertSpaces: false })
 })
 
 test('setIndentation preserves the editor when unchanged', () => {

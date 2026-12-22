@@ -178,8 +178,8 @@ test('addWidgetToEditor does not resurrect full-focus widget removed during asyn
   deferred.resolve({})
   const result = await promise
 
-  expect(result.widgets).toEqual([])
-  expect(EditorStates.get(editor.uid).newState.widgets).toEqual([])
+  expect(result.widgets).toStrictEqual([])
+  expect(EditorStates.get(editor.uid).newState.widgets).toStrictEqual([])
 })
 
 test('addWidgetToEditor restores staged full-focus widget after a stale editor update', async () => {
@@ -233,7 +233,7 @@ test('addWidgetToEditor does not add a widget without generated state', async ()
   const result = await AddWidgetToEditor.addWidgetToEditor(1, 2, editor, () => widget, noGeneratedState)
 
   expect(result).toBe(editor)
-  expect(result.widgets).toEqual([])
+  expect(result.widgets).toStrictEqual([])
 })
 
 test('closing a widget while it opens prevents the delayed result from resurrecting it', async () => {
@@ -261,7 +261,7 @@ test('closing a widget while it opens prevents the delayed result from resurrect
   const result = await opening
 
   expect(result).toBe(editor)
-  expect(result.widgets).toEqual([])
+  expect(result.widgets).toStrictEqual([])
 })
 
 test('loading a full-focus widget preserves the rendered baseline until its root is mounted', async () => {

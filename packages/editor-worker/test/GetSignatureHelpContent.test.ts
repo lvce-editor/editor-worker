@@ -23,7 +23,7 @@ test('returns the active signature and parameter documentation', () => {
         },
       ],
     }),
-  ).toEqual({
+  ).toStrictEqual({
     displayString: 'foo(first: string, second: number): void',
     documentation: 'Parameter 2 of 2: second: number\nSecond value.\nCalls foo.',
   })
@@ -45,7 +45,7 @@ test('clamps invalid signature and parameter indexes', () => {
         },
       ],
     }),
-  ).toEqual({
+  ).toStrictEqual({
     displayString: 'second(value: string): void',
     documentation: 'Parameter 1 of 1: value: string',
   })

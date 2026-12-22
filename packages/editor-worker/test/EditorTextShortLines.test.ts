@@ -48,7 +48,7 @@ test.each(['hello', '\t👩‍💻é', 'a'.repeat(500)])('renders the complete s
   const segment = jest.fn(boundaries)
   using _rpc = TextMeasurementWorker.registerMockRpc({ 'TextMeasurement.getGraphemeSegments': segment })
   const result = await EditorText.getVisible(createEditor([line]), false)
-  expect(result.horizontalVisibleRanges).toEqual([{ end: line.length, rowIndex: 0, start: 0 }])
+  expect(result.horizontalVisibleRanges).toStrictEqual([{ end: line.length, rowIndex: 0, start: 0 }])
   expect(result.textInfos[0].join('')).toContain(line.replaceAll('\t', () => ' '.repeat(4)))
   expect(segment).not.toHaveBeenCalled()
 })
@@ -86,8 +86,8 @@ test('reuses worker grapheme boundaries of long Unicode rows across scroll frame
   const second = await EditorText.getVisible({ ...createEditor([line]), deltaX: 3000 }, false)
   expect(segment).toHaveBeenCalledTimes(1)
   expect(measure.mock.calls).toHaveLength(measuredFirst)
-  expect(second.horizontalVisibleRanges).toEqual(first.horizontalVisibleRanges)
-  expect(second.differences).toEqual(first.differences)
+  expect(second.horizontalVisibleRanges).toStrictEqual(first.horizontalVisibleRanges)
+  expect(second.differences).toStrictEqual(first.differences)
   expect(first.horizontalVisibleRanges[0].start).toBe(15_000)
   expect(first.differences[0]).toBe(0)
 })
@@ -120,6 +120,6 @@ test('short-line geometry preserves scrolling without reading grapheme boundarie
     threshold: 500,
     width: 10,
   }
-  await expect(getHorizontalVisibleRangesMeasured([request], measure)).resolves.toEqual([{ difference: -3.5, end: 6, start: 0 }])
+  await expect(getHorizontalVisibleRangesMeasured([request], measure)).resolves.toStrictEqual([{ difference: -3.5, end: 6, start: 0 }])
   expect(measure).not.toHaveBeenCalled()
 })

@@ -27,7 +27,7 @@ test('getDocumentInfo returns uri, languageId and joined text', () => {
   const editor = createEditor(editorUid)
   EditorStates.set(editorUid, editor as any, editor as any)
 
-  expect(GetDocumentInfo.getDocumentInfo(editorUid)).toEqual({
+  expect(GetDocumentInfo.getDocumentInfo(editorUid)).toStrictEqual({
     languageId: 'typescript',
     text: 'const a = 1\n\nexport default a',
     uri: 'memfs:///document-info-41.ts',

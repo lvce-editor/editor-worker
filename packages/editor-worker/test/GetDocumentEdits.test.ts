@@ -24,7 +24,7 @@ test('multiple edits', () => {
   const editor = {
     lines: [`import 'b'`, `import 'a'`, ``, `let   x = 1`, ``, ``, ``, `export {}`],
   }
-  expect(GetDocumentEdits.getDocumentEdits(editor, edits)).toEqual([
+  expect(GetDocumentEdits.getDocumentEdits(editor, edits)).toStrictEqual([
     {
       deleted: ["import 'b'", ''],
       end: {
@@ -84,7 +84,7 @@ test('multiple insertions use offsets from the original document', () => {
   ]
 
   const documentEdits = GetDocumentEdits.getDocumentEdits(editor, edits)
-  expect(TextDocument.applyEdits(editor, documentEdits)).toEqual([
+  expect(TextDocument.applyEdits(editor, documentEdits)).toStrictEqual([
     'module Format exposing (main)',
     '',
     'import Html exposing (Html, text)',

@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import { getEditorDiagnosticsVirtualDom } from '../src/parts/GetEditorDiagnosticsVirtualDom/GetEditorDiagnosticsVirtualDom.ts'
 
 test('getEditorDiagnosticsVirtualDom includes bracket matches in the diagnostics layer', () => {
-  expect(getEditorDiagnosticsVirtualDom([], [{ height: 20, width: 8, x: 16, y: 40 }])).toEqual([
+  expect(getEditorDiagnosticsVirtualDom([], [{ height: 20, width: 8, x: 16, y: 40 }])).toStrictEqual([
     {
       childCount: 1,
       className: 'LayerDiagnostics',

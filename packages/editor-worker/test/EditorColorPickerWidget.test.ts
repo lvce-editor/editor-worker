@@ -7,5 +7,5 @@ test('forwards focus commands to the renderer', () => {
     newState: { commands: [focusCommand], uid: 42 },
     oldState: { commands: [], uid: 42 },
   }
-  expect(EditorColorPickerWidget.render(widget as any)).toEqual([focusCommand])
+  expect(EditorColorPickerWidget.render(widget as any)).toStrictEqual([focusCommand])
 })
