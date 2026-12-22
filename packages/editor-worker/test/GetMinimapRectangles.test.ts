@@ -13,7 +13,7 @@ test('creates token blocks and a viewport overlay', () => {
     numberOfVisibleLines: 1,
   }
 
-  expect(GetMinimapRectangles.getMinimapRectangles(state as any)).toEqual([
+  expect(GetMinimapRectangles.getMinimapRectangles(state as any)).toStrictEqual([
     {
       className: 'Token Keyword',
       height: 2,
@@ -54,7 +54,7 @@ test('compresses long documents to fit the canvas height', () => {
 
   const rectangles = GetMinimapRectangles.getMinimapRectangles(state as any)
 
-  expect(rectangles.slice(0, 4).map(({ height, y }) => ({ height, y }))).toEqual([
+  expect(rectangles.slice(0, 4).map(({ height, y }) => ({ height, y }))).toStrictEqual([
     { height: 0.5, y: 0 },
     { height: 0.5, y: 0.5 },
     { height: 0.5, y: 1 },

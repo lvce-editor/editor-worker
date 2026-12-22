@@ -280,7 +280,7 @@ test('getVisible - renders a definition link decoration with its dedicated class
 
   const { textInfos } = await EditorText.getVisible(editor, false)
 
-  expect(textInfos[0]).toEqual(['before ', 'Token Unknown', 'target', 'Token Unknown EditorGoToDefinitionLink', ' after', 'Token Unknown'])
+  expect(textInfos[0]).toStrictEqual(['before ', 'Token Unknown', 'target', 'Token Unknown EditorGoToDefinitionLink', ' after', 'Token Unknown'])
 })
 
 test('getVisible - renders a rename decoration with its dedicated class', async () => {
@@ -321,5 +321,5 @@ test('getVisible - renders a rename decoration with its dedicated class', async 
 
   const { textInfos } = await EditorText.getVisible(editor, false)
 
-  expect(textInfos[0]).toEqual(['before ', 'Token Unknown', 'target', 'Token Unknown R', ' after', 'Token Unknown'])
+  expect(textInfos[0]).toStrictEqual(['before ', 'Token Unknown', 'target', 'Token Unknown R', ' after', 'Token Unknown'])
 })

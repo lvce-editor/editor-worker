@@ -18,7 +18,7 @@ beforeEach(() => {
 test('restoreWidgetState - skips missing editor key', async () => {
   const result = await RestoreWidgetState.restoreWidgetState(['920001'], Object.create(null))
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
   expect(invokeMock).not.toHaveBeenCalled()
 })
 
@@ -46,7 +46,7 @@ test('restoreWidgetState - preserves unsupported widgets unchanged', async () =>
 
   const result = await RestoreWidgetState.restoreWidgetState(['920002'], Object.create(null))
 
-  expect(result).toEqual([registeredEditor])
+  expect(result).toStrictEqual([registeredEditor])
   expect(result[0]).toBe(registeredEditor)
   expect(invokeMock).not.toHaveBeenCalled()
 })
@@ -101,7 +101,7 @@ test('restoreWidgetState - restores find widget commands', async () => {
   expect(invokeMock).toHaveBeenCalledWith('FindWidget.loadContent', 2, savedState)
   expect(invokeMock).toHaveBeenCalledWith('FindWidget.diff2', 2)
   expect(invokeMock).toHaveBeenCalledWith('FindWidget.render2', 2, [1])
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       ...registeredEditor,
       newState: {

@@ -33,13 +33,13 @@ test('embedded editors reuse line copying, selections, typing and undo', async (
   const editor = await createEmbeddedEditor(options)
   try {
     await editor.execute('Editor.copyLineDown')
-    expect(editor.getState().lines).toEqual(['hello', 'hello', 'world'])
+    expect(editor.getState().lines).toStrictEqual(['hello', 'hello', 'world'])
     await editor.execute('EditorText.selectWord', 1, 0)
-    expect(editor.getState().selections).toEqual(new Uint32Array([1, 0, 1, 5]))
+    expect(editor.getState().selections).toStrictEqual(new Uint32Array([1, 0, 1, 5]))
     await editor.execute('type', 'replacement')
-    expect(editor.getState().lines).toEqual(['hello', 'replacement', 'world'])
+    expect(editor.getState().lines).toStrictEqual(['hello', 'replacement', 'world'])
     await editor.execute('undo')
-    expect(editor.getState().lines).toEqual(['hello', 'hello', 'world'])
+    expect(editor.getState().lines).toStrictEqual(['hello', 'hello', 'world'])
   } finally {
     await editor.dispose()
   }
@@ -49,7 +49,7 @@ test('concurrent commands are applied in order without losing edits', async () =
   const editor = await createEmbeddedEditor(options)
   try {
     await Promise.all([editor.execute('type', 'a'), editor.execute('type', 'b')])
-    expect(editor.getState().lines).toEqual(['abhello', 'world'])
+    expect(editor.getState().lines).toStrictEqual(['abhello', 'world'])
   } finally {
     await editor.dispose()
   }
@@ -65,7 +65,7 @@ test('disposal drains accepted commands and rejects later commands', async () =>
   await command
   await disposed
   const replacement = await createEmbeddedEditor(options)
-  expect(replacement.getState().lines).toEqual(['hello', 'world'])
+  expect(replacement.getState().lines).toStrictEqual(['hello', 'world'])
   await replacement.dispose()
 })
 
@@ -75,7 +75,7 @@ test('duplicate creation cannot replace an existing or initializing editor', asy
   const editor = await pending
   try {
     await expect(createEmbeddedEditor(options)).rejects.toThrow('already exists')
-    expect(editor.getState().lines).toEqual(['hello', 'world'])
+    expect(editor.getState().lines).toStrictEqual(['hello', 'world'])
   } finally {
     await editor.dispose()
   }
@@ -88,7 +88,7 @@ test('rejects global and unknown commands without poisoning the queue', async ()
     await expect(editor.execute('dispose')).rejects.toThrow('Unsupported')
     await expect(editor.execute('nonexistent')).rejects.toThrow('Unsupported')
     await editor.execute('copyLineUp')
-    expect(editor.getState().lines).toEqual(['hello', 'hello', 'world'])
+    expect(editor.getState().lines).toStrictEqual(['hello', 'hello', 'world'])
   } finally {
     await editor.dispose()
   }
@@ -99,7 +99,7 @@ test('a failed command does not prevent subsequent edits', async () => {
   try {
     await expect(editor.execute('selectWord', 99, 0)).rejects.toThrow(TypeError)
     await editor.execute('copyLineDown')
-    expect(editor.getState().lines).toEqual(['hello', 'hello', 'world'])
+    expect(editor.getState().lines).toStrictEqual(['hello', 'hello', 'world'])
   } finally {
     await editor.dispose()
   }
@@ -110,8 +110,8 @@ test('two embedded editors of the same document synchronize their text', async (
   const second = await createEmbeddedEditor({ ...options, id: 1902 })
   try {
     await Promise.all([first.execute('copyLineDown'), second.execute('copyLineDown')])
-    expect(first.getState().lines).toEqual(['hello', 'hello', 'hello', 'world'])
-    expect(second.getState().lines).toEqual(first.getState().lines)
+    expect(first.getState().lines).toStrictEqual(['hello', 'hello', 'hello', 'world'])
+    expect(second.getState().lines).toStrictEqual(first.getState().lines)
   } finally {
     await Promise.all([first.dispose(), second.dispose()])
   }
@@ -122,7 +122,7 @@ test('editors from different applications do not synchronize text', async () => 
   const second = await createEmbeddedEditor({ ...options, applicationId: 'second', id: 1902 })
   try {
     await first.execute('copyLineDown')
-    expect(second.getState().lines).toEqual(['hello', 'world'])
+    expect(second.getState().lines).toStrictEqual(['hello', 'world'])
   } finally {
     await Promise.all([first.dispose(), second.dispose()])
   }

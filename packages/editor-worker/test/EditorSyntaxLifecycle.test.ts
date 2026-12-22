@@ -57,12 +57,12 @@ test('a late tokenization continuation cannot recreate a closed document', async
 
 test('local plain text does not send lines and remains inert after disposal', async () => {
   const editor = { ...create(8104), languageId: 'plaintext' }
-  expect((await getTokensViewport2(editor, 0, 1, true)).tokens[0].tokens).toEqual([1, 10])
+  expect((await getTokensViewport2(editor, 0, 1, true)).tokens[0].tokens).toStrictEqual([1, 10])
   expect(editor.lifecycle?.sentLines).toBeUndefined()
   expect(invoke).not.toHaveBeenCalled()
   await disposeEditor(editor.id)
   expect(invoke).toHaveBeenCalledWith('TextDocument.dispose', editor.id)
   invoke.mockClear()
-  expect(await getTokensViewport2(editor, 0, 1, true)).toEqual({ embeddedResults: [], tokenizersToLoad: [], tokens: [] })
+  expect(await getTokensViewport2(editor, 0, 1, true)).toStrictEqual({ embeddedResults: [], tokenizersToLoad: [], tokens: [] })
   expect(invoke).not.toHaveBeenCalled()
 })

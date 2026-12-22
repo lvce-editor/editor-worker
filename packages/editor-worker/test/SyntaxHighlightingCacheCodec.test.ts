@@ -14,7 +14,7 @@ const viewport: CachedViewport = {
 }
 
 test('round trip preserves line boundaries, long lengths, uint32 token types and embedded rendering', () => {
-  expect(decode(encode(viewport, now + 1000)!, [70_008, 0, 2], now)).toEqual(viewport)
+  expect(decode(encode(viewport, now + 1000)!, [70_008, 0, 2], now)).toStrictEqual(viewport)
 })
 
 test('numeric tokens are smaller than JSON arrays for a representative token-heavy viewport', () => {
@@ -45,7 +45,7 @@ test('empty embedded opening range from the built-in HTML tokenizer can be reuse
     tokenizersToLoad: [],
     tokens: [{ embeddedLanguageEnd: 0, embeddedLanguageStart: 8, embeddedResultIndex: 0, tokens: [228, 1, 118, 6, 228, 1] }],
   }
-  expect(decode(encode(result, now + 1000)!, [8], now)).toEqual(result)
+  expect(decode(encode(result, now + 1000)!, [8], now)).toStrictEqual(result)
 })
 
 test('reversed embedded ranges with content or outside the line remain invalid', () => {

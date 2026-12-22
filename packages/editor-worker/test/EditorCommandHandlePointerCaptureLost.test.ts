@@ -8,7 +8,7 @@ test('handlePointerCaptureLost - clears selection auto move state', async () => 
     isSelecting: true,
     selectionAutoMovePosition: { x: 2, y: 3 },
   }
-  await expect(EditorCommandHandlePointerCaptureLost.handlePointerCaptureLost(editor)).resolves.toEqual({
+  await expect(EditorCommandHandlePointerCaptureLost.handlePointerCaptureLost(editor)).resolves.toStrictEqual({
     hasListener: false,
     isSelecting: false,
     selectionAutoMovePosition: { x: 0, y: 0 },
@@ -34,5 +34,5 @@ test('handlePointerCaptureLost - discards an active text drag session', async ()
   const result = await EditorCommandHandlePointerCaptureLost.handlePointerCaptureLost(editor)
 
   expect(result.textDragId).toBe(0)
-  expect(mockRpc.invocations).toEqual([['DragAndDrop.discardTextDrag', 12]])
+  expect(mockRpc.invocations).toStrictEqual([['DragAndDrop.discardTextDrag', 12]])
 })

@@ -5,7 +5,7 @@ import { text } from '../src/parts/VirtualDomHelpers/VirtualDomHelpers.ts'
 test('getEditorMessageVirtualDom - basic message', () => {
   const message = 'Test message'
   const dom = GetEditorMessageVirtualDom.getEditorMessageVirtualDom(message)
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       childCount: 2,
       className: 'Viewlet EditorMessage',

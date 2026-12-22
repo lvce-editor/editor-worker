@@ -16,5 +16,5 @@ test('failed scoped file reads propagate without a default-workspace fallback', 
   invoke.mockClear()
   invoke.mockRejectedValue(new Error('Application disposed'))
   await expect(readFile('preview', 'memfs:///main.ts')).rejects.toThrow('Application disposed')
-  expect(invoke.mock.calls).toEqual([['ApplicationFileSystem.execute', 'preview', 'readFile', 'memfs:///main.ts']])
+  expect(invoke.mock.calls).toStrictEqual([['ApplicationFileSystem.execute', 'preview', 'readFile', 'memfs:///main.ts']])
 })

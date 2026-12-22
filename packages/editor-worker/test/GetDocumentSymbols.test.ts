@@ -25,10 +25,10 @@ test('requests document symbols from extension management', async () => {
 
 test('returns an empty array for invalid provider results', async () => {
   execute.mockResolvedValue({ name: 'not-an-array' })
-  await expect(getDocumentSymbols({})).resolves.toEqual([])
+  await expect(getDocumentSymbols({})).resolves.toStrictEqual([])
 })
 
 test('returns an empty array when a provider fails', async () => {
   execute.mockRejectedValue(new Error('provider failed'))
-  await expect(getDocumentSymbols({})).resolves.toEqual([])
+  await expect(getDocumentSymbols({})).resolves.toStrictEqual([])
 })

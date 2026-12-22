@@ -7,7 +7,7 @@ test('handleKeyUp - clears the definition link when Alt is released', () => {
     decorations: [0, 6, DecorationType.DefinitionLink, 0],
   }
 
-  expect(EditorCommandHandleKeyUp.handleKeyUp(editor, 'Alt')).toEqual({
+  expect(EditorCommandHandleKeyUp.handleKeyUp(editor, 'Alt')).toStrictEqual({
     decorations: [],
   })
 })

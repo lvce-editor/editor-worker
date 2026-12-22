@@ -12,7 +12,7 @@ test('moves text backward on the same line', () => {
     EditOrigin.EditorTextDrag,
   )
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     change: {
       deleted: ['alpha beta'],
       end: { columnIndex: 10, rowIndex: 0 },
@@ -32,7 +32,7 @@ test('moves text forward on the same line', () => {
     EditOrigin.EditorTextDrag,
   )
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     change: {
       deleted: ['alpha beta gamma'],
       end: { columnIndex: 16, rowIndex: 0 },
@@ -52,8 +52,8 @@ test('moves a single-line selection across lines', () => {
     EditOrigin.EditorTextDrag,
   )
 
-  expect(result?.change.inserted).toEqual(['', 'threetwo'])
-  expect(result?.selections).toEqual(new Uint32Array([2, 5, 2, 8]))
+  expect(result?.change.inserted).toStrictEqual(['', 'threetwo'])
+  expect(result?.selections).toStrictEqual(new Uint32Array([2, 5, 2, 8]))
 })
 
 test('moves a multiline selection to the start', () => {
@@ -64,8 +64,8 @@ test('moves a multiline selection to the start', () => {
     EditOrigin.EditorTextDrag,
   )
 
-  expect(result?.change.inserted).toEqual(['beta', 'gammaalpha '])
-  expect(result?.selections).toEqual(new Uint32Array([0, 0, 1, 5]))
+  expect(result?.change.inserted).toStrictEqual(['beta', 'gammaalpha '])
+  expect(result?.selections).toStrictEqual(new Uint32Array([0, 0, 1, 5]))
 })
 
 test.each([

@@ -21,7 +21,7 @@ test('restores cursor history entries in reverse order', () => {
   const secondResult = cursorUndo(firstResult)
 
   expect(firstResult.selections).toBe(secondSelections)
-  expect(firstResult.cursorUndoStack).toEqual([firstSelections])
+  expect(firstResult.cursorUndoStack).toStrictEqual([firstSelections])
   expect(secondResult.selections).toBe(firstSelections)
-  expect(secondResult.cursorUndoStack).toEqual([])
+  expect(secondResult.cursorUndoStack).toStrictEqual([])
 })

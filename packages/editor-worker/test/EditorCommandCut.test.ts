@@ -44,8 +44,8 @@ test('cut - empty selection cuts line and collapses to line start', async () => 
 
   const newEditor = await EditorCommandCut.cut(editor)
 
-  expect(newEditor.lines).toEqual([''])
-  expect(newEditor.selections).toEqual(EditorSelection.fromRange(0, 0, 0, 0))
+  expect(newEditor.lines).toStrictEqual([''])
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRange(0, 0, 0, 0))
   expect(state.writeTextSpy).toHaveBeenCalledWith('a')
 })
 
@@ -54,8 +54,8 @@ test('cut - selection collapses to selection start', async () => {
 
   const newEditor = await EditorCommandCut.cut(editor)
 
-  expect(newEditor.lines).toEqual(['alpha '])
-  expect(newEditor.selections).toEqual(EditorSelection.fromRange(0, 6, 0, 6))
+  expect(newEditor.lines).toStrictEqual(['alpha '])
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRange(0, 6, 0, 6))
   expect(state.writeTextSpy).toHaveBeenCalledWith('beta')
 })
 
@@ -64,8 +64,8 @@ test('cut - multiple selections collapse independently', async () => {
 
   const newEditor = await EditorCommandCut.cut(editor)
 
-  expect(newEditor.lines).toEqual(['one ', 'two ', 'three gamma'])
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 4, 0, 4], [1, 4, 1, 4]))
+  expect(newEditor.lines).toStrictEqual(['one ', 'two ', 'three gamma'])
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 4, 0, 4], [1, 4, 1, 4]))
   expect(state.writeTextSpy).toHaveBeenCalledWith('alpha\nbeta')
 })
 
@@ -74,8 +74,8 @@ test('cut - reversed selection collapses to normalized start', async () => {
 
   const newEditor = await EditorCommandCut.cut(editor)
 
-  expect(newEditor.lines).toEqual(['alpha '])
-  expect(newEditor.selections).toEqual(EditorSelection.fromRange(0, 6, 0, 6))
+  expect(newEditor.lines).toStrictEqual(['alpha '])
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRange(0, 6, 0, 6))
   expect(state.writeTextSpy).toHaveBeenCalledWith('beta')
 })
 
@@ -84,8 +84,8 @@ test('cut - multiple cursors cut multiple lines and collapse to line starts', as
 
   const newEditor = await EditorCommandCut.cut(editor)
 
-  expect(newEditor.lines).toEqual(['', 'two', ''])
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 0], [2, 0, 2, 0]))
+  expect(newEditor.lines).toStrictEqual(['', 'two', ''])
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 0], [2, 0, 2, 0]))
   expect(state.writeTextSpy).toHaveBeenCalledWith('one\nthree')
 })
 
@@ -94,8 +94,8 @@ test('cut - mixed cursor and selection uses selected text mode', async () => {
 
   const newEditor = await EditorCommandCut.cut(editor)
 
-  expect(newEditor.lines).toEqual(['cursor', 'alpha '])
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 3, 0, 3], [1, 6, 1, 6]))
+  expect(newEditor.lines).toStrictEqual(['cursor', 'alpha '])
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 3, 0, 3], [1, 6, 1, 6]))
   expect(state.writeTextSpy).toHaveBeenCalledWith('beta')
 })
 
@@ -107,8 +107,8 @@ test.each([
 ])('cut - empty row in $lines', async ({ cursor, expected, lines, row }) => {
   const editor = createEditor(lines, EditorSelection.fromRange(row, 0, row, 0))
   const newEditor = await EditorCommandCut.cut(editor)
-  expect(newEditor.lines).toEqual(expected)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRange(cursor, 0, cursor, 0))
+  expect(newEditor.lines).toStrictEqual(expected)
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRange(cursor, 0, cursor, 0))
 })
 
 test.each([
@@ -121,6 +121,6 @@ test.each([
 ])('cut - multiple cursors including empty rows in $lines', async ({ cursors, expected, lines, rows }) => {
   const editor = createEditor(lines, new Uint32Array(rows.flatMap((row) => [row, 0, row, 0])))
   const newEditor = await EditorCommandCut.cut(editor)
-  expect(newEditor.lines).toEqual(expected)
-  expect(newEditor.selections).toEqual(new Uint32Array(cursors.flatMap((row) => [row, 0, row, 0])))
+  expect(newEditor.lines).toStrictEqual(expected)
+  expect(newEditor.selections).toStrictEqual(new Uint32Array(cursors.flatMap((row) => [row, 0, row, 0])))
 })

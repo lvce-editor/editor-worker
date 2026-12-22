@@ -45,8 +45,8 @@ test('partial mixed selections produce positive, separated rectangles and preser
     visibleLineIndices: [0],
     width: 100,
   })
-  expect(result.cursorInfos).toEqual(['44px 0px'])
-  expect(result.selectionInfos).toEqual(['4px', '0px', '20px', '20px', '44px', '0px', '10px', '20px'])
+  expect(result.cursorInfos).toStrictEqual(['44px 0px'])
+  expect(result.selectionInfos).toStrictEqual(['4px', '0px', '20px', '20px', '44px', '0px', '10px', '20px'])
 })
 
 test('tokenized runs preserve logical text and token styles, including expanded tabs', () => {

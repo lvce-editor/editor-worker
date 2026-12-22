@@ -29,9 +29,9 @@ test.skip('editorDeleteSelection', () => {
     y: 10,
   }
   EditorDeleteSelection.editorDeleteSelection(editor)
-  expect(editor.lines).toEqual(['lne 2'])
-  expect(editor.selections).toEqual([])
-  expect(editor.cursor).toEqual({
+  expect(editor.lines).toStrictEqual(['lne 2'])
+  expect(editor.selections).toStrictEqual([])
+  expect(editor.cursor).toStrictEqual({
     columnIndex: 1,
     rowIndex: 0,
   })
@@ -48,9 +48,9 @@ test('editorDeleteSelection - when there is no selection', () => {
     selections: [],
   }
   EditorDeleteSelection.editorDeleteSelection(editor)
-  expect(editor.lines).toEqual(['line 1', 'line 2'])
-  expect(editor.selections).toEqual([])
-  expect(editor.cursor).toEqual({
+  expect(editor.lines).toStrictEqual(['line 1', 'line 2'])
+  expect(editor.selections).toStrictEqual([])
+  expect(editor.cursor).toStrictEqual({
     columnIndex: 0,
     rowIndex: 0,
   })

@@ -6,7 +6,7 @@ import * as RenderEventListeners from '../src/parts/RenderEventListeners/RenderE
 test('renderEventListeners - wheel listener forwards deltaX and deltaY', () => {
   const eventListeners = RenderEventListeners.renderEventListeners()
   const wheelListener = eventListeners.find((listener) => listener.name === DomEventListenerFunctions.HandleWheel)
-  expect(wheelListener).toEqual({
+  expect(wheelListener).toStrictEqual({
     name: DomEventListenerFunctions.HandleWheel,
     params: ['handleWheel', EventExpression.DeltaMode, 'event.deltaX', EventExpression.DeltaY],
     passive: true,

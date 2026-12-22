@@ -21,7 +21,7 @@ test('renders breadcrumb items separated by chevron icons', () => {
     workspaceUri: 'file:///workspace',
   })
 
-  expect(dom[0]).toEqual({
+  expect(dom[0]).toStrictEqual({
     ariaLabel: 'Breadcrumbs',
     childCount: 5,
     className: 'EditorBreadcrumbs',
@@ -42,7 +42,7 @@ test('renders an empty breadcrumb row for an empty uri', () => {
       uri: '',
       workspaceUri: '',
     }),
-  ).toEqual([
+  ).toStrictEqual([
     {
       ariaLabel: 'Breadcrumbs',
       childCount: 0,

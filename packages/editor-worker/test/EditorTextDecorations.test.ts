@@ -31,7 +31,7 @@ test('queries normalized selections and replaces only extension text decorations
     'Extensions.executeProvidersByEvent': (event: string, command: string, document: { selections: unknown }) => {
       expect(event).toBe('onEditorTextDecoration')
       expect(command).toBe('ExtensionApi.executeEditorTextDecorationProvider')
-      expect(document.selections).toEqual([{ endColumnIndex: 3, endRowIndex: 1, startColumnIndex: 1, startRowIndex: 0 }])
+      expect(document.selections).toStrictEqual([{ endColumnIndex: 3, endRowIndex: 1, startColumnIndex: 1, startRowIndex: 0 }])
       return [[decoration], [{ ...decoration, color: '#00ff00' }]]
     },
   })
@@ -58,16 +58,16 @@ test('filters malformed, reversed, out-of-document and unsafe style results', as
       null,
     ],
   })
-  expect(await getEditorTextDecorations(editor)).toEqual([decoration])
+  expect(await getEditorTextDecorations(editor)).toStrictEqual([decoration])
 })
 
 test('renders multiline underlines with custom styling and no text changes', async () => {
   const dom = await getTextDecorationsVirtualDom({ ...editor, textDecorations: [decoration] })
-  expect(dom.map(({ height, left, top, width }) => ({ height, left, top, width }))).toEqual([
+  expect(dom.map(({ height, left, top, width }) => ({ height, left, top, width }))).toStrictEqual([
     { height: 2, left: 8, top: 18, width: 32 },
     { height: 2, left: 0, top: 38, width: 24 },
   ])
-  expect(editor.lines).toEqual(['first', 'second'])
+  expect(editor.lines).toStrictEqual(['first', 'second'])
 })
 
 test('empty ranges draw nothing and overlapping providers retain their own style', async () => {
@@ -77,13 +77,13 @@ test('empty ranges draw nothing and overlapping providers retain their own style
     textDecorations: [empty, decoration, { ...decoration, color: '#0000ff', thickness: 1 }],
   })
   expect(dom).toHaveLength(4)
-  expect(dom[2]).toEqual(expect.objectContaining({ className: 'EditorTextDecoration EditorTextDecoration2', height: 1 }))
+  expect(dom[2]).toStrictEqual(expect.objectContaining({ className: 'EditorTextDecoration EditorTextDecoration2', height: 1 }))
 })
 
 test('clips horizontally scrolled underlines and excludes nonvisible rows', async () => {
   const dom = await getTextDecorationsVirtualDom({ ...editor, deltaX: 16, maxLineY: 2, minLineY: 1, textDecorations: [decoration] })
   expect(dom).toHaveLength(1)
-  expect(dom[0]).toEqual(expect.objectContaining({ left: 0, top: 18, width: 8 }))
+  expect(dom[0]).toStrictEqual(expect.objectContaining({ left: 0, top: 18, width: 8 }))
 })
 
 test('incremental editor DOM includes underlines alongside diagnostics and bracket matches', async () => {

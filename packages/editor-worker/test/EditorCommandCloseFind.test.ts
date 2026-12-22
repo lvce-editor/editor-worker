@@ -15,7 +15,7 @@ test('closeFind removes the widget and restores editor focus', () => {
     widgets: [{ id: WidgetId.Find }],
   }
 
-  expect(EditorCommandCloseFind.closeFind(editor)).toEqual({
+  expect(EditorCommandCloseFind.closeFind(editor)).toStrictEqual({
     additionalFocus: 0,
     focus: WhenExpression.FocusEditorText,
     focused: true,

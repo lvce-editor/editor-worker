@@ -37,7 +37,7 @@ afterEach(() => {
 })
 
 test('creates a diagnostic-only popup positioned from the current editor layout', async () => {
-  await expect(GetDiagnosticHoverInfo.getDiagnosticHoverInfo(editor, diagnostic)).resolves.toEqual({
+  await expect(GetDiagnosticHoverInfo.getDiagnosticHoverInfo(editor, diagnostic)).resolves.toStrictEqual({
     diagnostics: [diagnostic],
     documentation: '',
     documentationVirtualDom: [],
@@ -53,7 +53,7 @@ test('creates a diagnostic-only popup positioned from the current editor layout'
 test('clamps diagnostic hover height when measured content exceeds the maximum', async () => {
   measureTextBlockHeight.mockResolvedValueOnce(400)
 
-  await expect(GetDiagnosticHoverInfo.getDiagnosticHoverInfo(editor, diagnostic)).resolves.toEqual(
+  await expect(GetDiagnosticHoverInfo.getDiagnosticHoverInfo(editor, diagnostic)).resolves.toStrictEqual(
     expect.objectContaining({
       height: 300,
     }),
@@ -68,7 +68,7 @@ test('measures diagnostic messages with explicit newlines intact', async () => {
       ...diagnostic,
       message: 'First diagnostic line\nSecond diagnostic line',
     }),
-  ).resolves.toEqual(
+  ).resolves.toStrictEqual(
     expect.objectContaining({
       height: 70,
     }),
@@ -79,7 +79,7 @@ test('measures diagnostic messages with explicit newlines intact', async () => {
 test('constrains diagnostic hover height to the editor viewport', async () => {
   measureTextBlockHeight.mockResolvedValueOnce(400)
 
-  await expect(GetDiagnosticHoverInfo.getDiagnosticHoverInfo({ ...editor, height: 250 }, diagnostic)).resolves.toEqual(
+  await expect(GetDiagnosticHoverInfo.getDiagnosticHoverInfo({ ...editor, height: 250 }, diagnostic)).resolves.toStrictEqual(
     expect.objectContaining({
       height: 250,
     }),

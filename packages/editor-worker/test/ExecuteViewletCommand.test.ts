@@ -11,7 +11,7 @@ test('executes a foreground editor command and renders its focus changes', async
   await executeViewletCommand({ 'Editor.type': command }, 42, 'Editor.type', 'abc')
 
   expect(command).toHaveBeenCalledWith(42, 'abc')
-  expect(mockRpc.invocations).toEqual([['Viewlet.executeViewletCommand', 42, '__renderPending', false]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.executeViewletCommand', 42, '__renderPending', false]])
 })
 
 test('does not request a render when the command fails', async () => {
@@ -20,5 +20,5 @@ test('does not request a render when the command fails', async () => {
   })
 
   await expect(executeViewletCommand({}, 42, 'Editor.missing')).rejects.toThrow('Viewlet command not found: Editor.missing')
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

@@ -9,7 +9,7 @@ test('getDocumentHighlightsVirtualDom renders a box per highlight with a kind mo
       { height: 20, kind: 'read', width: 8, x: 0, y: 20 },
       { height: 20, kind: 'write', width: 16, x: 4, y: 40 },
     ]),
-  ).toEqual([
+  ).toStrictEqual([
     { childCount: 0, className: 'EditorDocumentHighlight', height: 20, left: 8, top: 0, type: VirtualDomElements.Div, width: 24 },
     {
       childCount: 0,
@@ -33,5 +33,5 @@ test('getDocumentHighlightsVirtualDom renders a box per highlight with a kind mo
 })
 
 test('getDocumentHighlightsVirtualDom renders nothing without highlights', () => {
-  expect(getDocumentHighlightsVirtualDom()).toEqual([])
+  expect(getDocumentHighlightsVirtualDom()).toStrictEqual([])
 })

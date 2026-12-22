@@ -74,7 +74,7 @@ test('returns only after diagnostics are committed and rendered', async () => {
   expect(completed).toBe(false)
   release.resolve()
   await waiting
-  expect(EditorStates.get(1).newState.diagnostics).toEqual([diagnostic])
+  expect(EditorStates.get(1).newState.diagnostics).toStrictEqual([diagnostic])
 })
 
 test('rejects provider failures instead of treating them as empty results', async () => {

@@ -181,7 +181,7 @@ test('formats a saved snapshot without blocking edits and skips stale formatter 
   resolve([{ endOffset: 6, inserted: 'formatted', startOffset: 0 }])
   await jest.advanceTimersByTimeAsync(0)
 
-  expect(EditorStates.get(1).newState.lines).toEqual(['newer edit'])
+  expect(EditorStates.get(1).newState.lines).toStrictEqual(['newer edit'])
   expect(EditorStates.get(1).newState.modified).toBe(true)
   expect(applyDocumentEditsMock).not.toHaveBeenCalled()
   expect(saveMock).not.toHaveBeenCalled()
@@ -209,7 +209,7 @@ test('persists changed post-save formatting and does not save when formatting is
   await save(1)
   await jest.advanceTimersByTimeAsync(0)
   expect(saveMock).toHaveBeenCalledTimes(1)
-  expect((saveMock.mock.calls[0][0] as any).lines).toEqual(['after'])
+  expect((saveMock.mock.calls[0][0] as any).lines).toStrictEqual(['after'])
   expect(applyDocumentEditsMock).toHaveBeenCalledWith(state, [{ endOffset: 6, inserted: 'after', startOffset: 0 }], {
     notifyModifiedStatusChange: false,
   })
@@ -268,7 +268,7 @@ test('mouse moves skip superseded queued work and never commit an obsolete resul
   const pending = Array.from({ length: 9 }, (_, index) => command(1, index + 1))
   active.resolve()
   await Promise.all([first, ...pending])
-  expect(seen).toEqual([0, 9])
+  expect(seen).toStrictEqual([0, 9])
   expect(updateDerivedStateMock).toHaveBeenCalledTimes(1)
   expect((EditorStates.get(1).newState as any).text).toBe('9')
 })
@@ -298,13 +298,13 @@ test('does not queue or synchronize identical uris across applications', async (
   try {
     await command(2)
     expect(EditorStates.get(1).newState).toBe(source)
-    expect(EditorStates.get(2).newState.lines).toEqual(['preview edited'])
+    expect(EditorStates.get(2).newState.lines).toStrictEqual(['preview edited'])
   } finally {
     resolve()
     await sourceEdit
   }
-  expect(EditorStates.get(1).newState.lines).toEqual(['source edited'])
-  expect(EditorStates.get(2).newState.lines).toEqual(['preview edited'])
+  expect(EditorStates.get(1).newState.lines).toStrictEqual(['source edited'])
+  expect(EditorStates.get(2).newState.lines).toStrictEqual(['preview edited'])
 })
 
 test('ignores a command for a disposed editor', async () => {
@@ -389,7 +389,7 @@ test('serializes commands for editors showing the same uri', async () => {
 
   await Promise.all([command(1, 'left'), command(2, 'right')])
 
-  expect(order).toEqual(['start-left', 'end-left', 'start-right', 'end-right'])
+  expect(order).toStrictEqual(['start-left', 'end-left', 'start-right', 'end-right'])
 })
 
 test('breaks typing coalescing for other commands', async () => {
@@ -451,7 +451,7 @@ test('records cursor and selection changes', async () => {
 
   const result = await command(1)
 
-  expect(result.cursorUndoStack).toEqual([selections])
+  expect(result.cursorUndoStack).toStrictEqual([selections])
   expect(result.cursorUndoStack[0]).not.toBe(selections)
 })
 
@@ -477,7 +477,7 @@ test('groups pointer-drag selection changes', async () => {
 
   const result = await command(1)
 
-  expect(result.cursorUndoStack).toEqual([previousSelections])
+  expect(result.cursorUndoStack).toStrictEqual([previousSelections])
 })
 
 test('records a pointer drag that starts at the current cursor', async () => {
@@ -501,7 +501,7 @@ test('records a pointer drag that starts at the current cursor', async () => {
 
   const result = await command(1)
 
-  expect(result.cursorUndoStack).toEqual([selections])
+  expect(result.cursorUndoStack).toStrictEqual([selections])
 })
 
 test('clears cursor history after a document edit', async () => {
@@ -526,7 +526,7 @@ test('clears cursor history after a document edit', async () => {
 
   const result = await command(1)
 
-  expect(result.cursorUndoStack).toEqual([])
+  expect(result.cursorUndoStack).toStrictEqual([])
 })
 
 test('synchronizes document state with another editor showing the same uri', async () => {
@@ -892,7 +892,7 @@ test('captures deferred state after earlier edits have committed', async () => {
     return state
   })
   await Promise.all([command(1), hover(1)])
-  expect(seen).toEqual(['edit'])
+  expect(seen).toStrictEqual(['edit'])
 })
 
 test('deferred failures reject their caller without blocking later commands', async () => {
@@ -942,7 +942,7 @@ test('keeps pending text changes when focus commits before rendering', async () 
   await focus(1)
 
   expect(EditorStates.get(1).oldState).toBe(rendered)
-  expect(EditorStates.get(1).newState.lines).toEqual(['edited'])
+  expect(EditorStates.get(1).newState.lines).toStrictEqual(['edited'])
   expect(EditorStates.get(1).newState.focused).toBe(true)
 })
 
@@ -966,7 +966,7 @@ test('uses the latest rendered baseline when a command awaits derived state', as
   await typing
 
   expect(EditorStates.get(1).oldState).toBe(pending)
-  expect(EditorStates.get(1).newState.lines).toEqual(['edited'])
+  expect(EditorStates.get(1).newState.lines).toStrictEqual(['edited'])
 })
 
 test('defers gutter providers for an edit but retains synchronous refresh on initial load', async () => {
@@ -1087,7 +1087,7 @@ test('does not restore a split editor disposed while its synchronized derived st
     return newState
   })
   await WrapCommands.wrapCommand((state: any) => ({ ...state, lines: ['edited'] }))(1)
-  expect(EditorStates.get(1).newState.lines).toEqual(['edited'])
+  expect(EditorStates.get(1).newState.lines).toStrictEqual(['edited'])
   expect(EditorStates.get(2)).toBeUndefined()
 })
 
@@ -1143,7 +1143,7 @@ test('a pending status render does not hold the edit queue', async () => {
   const result = [firstCompleted, secondCompleted, notifyStatusMock.mock.calls.length]
   resolve()
   await Promise.all([first, second])
-  expect(result).toEqual([true, true, 2])
+  expect(result).toStrictEqual([true, true, 2])
 })
 
 test('failed status delivery does not reject the editing command', async () => {

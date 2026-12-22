@@ -121,7 +121,7 @@ test('closeColorPicker restores editor focus', () => {
     focused: false,
     widgets: [otherWidget, colorPicker],
   }
-  expect(EditorCommandColorPicker.closeColorPicker(editor)).toEqual({
+  expect(EditorCommandColorPicker.closeColorPicker(editor)).toStrictEqual({
     additionalFocus: 0,
     focus: WhenExpression.FocusEditorText,
     focused: true,

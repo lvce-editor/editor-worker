@@ -78,7 +78,7 @@ test('selection restore keeps content changes pending until render', async () =>
   EditorStates.set(21, rendered as any, editor as any)
   await ExternalGetPositionAtCursor.setSelections2(21, new Uint32Array([1, 0, 1, 2]))
   expect(EditorStates.get(21).oldState).toBe(rendered)
-  expect(EditorStates.get(21).newState.lines).toEqual(['one', 'two'])
+  expect(EditorStates.get(21).newState.lines).toStrictEqual(['one', 'two'])
 })
 
 test('selection restore uses a render completed while derived state was pending', async () => {
@@ -134,7 +134,7 @@ test('concurrent selection restores commit in command order', async () => {
   const second = ExternalGetPositionAtCursor.setSelections2(24, new Uint32Array([1, 0, 1, 2]))
   resolve()
   await Promise.all([first, second])
-  expect(EditorStates.get(24).newState.selections).toEqual(new Uint32Array([1, 0, 1, 2]))
+  expect(EditorStates.get(24).newState.selections).toStrictEqual(new Uint32Array([1, 0, 1, 2]))
 })
 
 test('a selection restore queued before replacement cannot affect the new editor', async () => {

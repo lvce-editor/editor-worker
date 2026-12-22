@@ -13,8 +13,8 @@ test.each([
     deleted: abbreviation.length,
     inserted,
   })
-  expect(result.selectionChanges).toEqual(new Uint32Array([1, column, 1, column]))
-  expect(result.changes).toEqual([
+  expect(result.selectionChanges).toStrictEqual(new Uint32Array([1, column, 1, column]))
+  expect(result.changes).toStrictEqual([
     expect.objectContaining({
       end: { columnIndex: endColumn, rowIndex: 1 },
       inserted: [inserted.replace('$0', '')],
@@ -29,8 +29,8 @@ test('places a multiline placeholder after applied indentation', () => {
     deleted: 1,
     inserted: '<body>\n  <section>$0</section>\n</body>',
   })
-  expect(result.selectionChanges).toEqual(new Uint32Array([3, 13, 3, 13]))
-  expect(result.changes).toEqual([
+  expect(result.selectionChanges).toStrictEqual(new Uint32Array([3, 13, 3, 13]))
+  expect(result.changes).toStrictEqual([
     expect.objectContaining({
       end: { columnIndex: 3, rowIndex: 2 },
       inserted: ['<body>', '    <section></section>', '  </body>'],
@@ -45,8 +45,8 @@ test('keeps the existing end position for multiline snippets without a placehold
     deleted: 1,
     inserted: '<html>\n</html>',
   })
-  expect(result.selectionChanges).toEqual(new Uint32Array([1, 10, 1, 10]))
-  expect(result.changes[0].inserted).toEqual(['<html>', '  </html>'])
+  expect(result.selectionChanges).toStrictEqual(new Uint32Array([1, 10, 1, 10]))
+  expect(result.changes[0].inserted).toStrictEqual(['<html>', '  </html>'])
 })
 
 test('removes numbered placeholders and reports ordered tab stops', () => {
@@ -54,9 +54,9 @@ test('removes numbered placeholders and reports ordered tab stops', () => {
     deleted: 5,
     inserted: '<input type="$0">$1',
   })
-  expect(result.changes[0].inserted).toEqual(['<input type="">'])
-  expect(result.selectionChanges).toEqual(new Uint32Array([0, 13, 0, 13]))
-  expect(result.tabStops).toEqual([
+  expect(result.changes[0].inserted).toStrictEqual(['<input type="">'])
+  expect(result.selectionChanges).toStrictEqual(new Uint32Array([0, 13, 0, 13]))
+  expect(result.tabStops).toStrictEqual([
     { columnIndex: 13, index: 0, rowIndex: 0 },
     { columnIndex: 15, index: 1, rowIndex: 0 },
   ])
@@ -67,8 +67,8 @@ test('keeps numbered placeholder positions after multiline indentation', () => {
     deleted: 1,
     inserted: '<main>\n<section>$1</section>\n$0',
   })
-  expect(result.changes[0].inserted).toEqual(['<main>', '  <section></section>', '  '])
-  expect(result.tabStops).toEqual([
+  expect(result.changes[0].inserted).toStrictEqual(['<main>', '  <section></section>', '  '])
+  expect(result.tabStops).toStrictEqual([
     { columnIndex: 11, index: 1, rowIndex: 1 },
     { columnIndex: 2, index: 0, rowIndex: 2 },
   ])

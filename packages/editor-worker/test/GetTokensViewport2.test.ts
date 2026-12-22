@@ -60,7 +60,7 @@ test('a new editor reuses persisted tokens and reconstructs continuation state o
   const cold = await getTokensViewport2(createEditor(), 0, 2, false)
   expect(tokenizeLine).toHaveBeenCalledTimes(2)
   const reopened = createEditor()
-  expect(await getTokensViewport2(reopened, 0, 2, false)).toEqual({
+  expect(await getTokensViewport2(reopened, 0, 2, false)).toStrictEqual({
     ...cold,
     tokens: cold.tokens.map(({ tokens }: any) => ({ tokens })),
   })
@@ -110,7 +110,7 @@ test('a worker cache hit does not claim lines were sent; a miss sends all lines 
   await getTokensViewport2(reopened, 1, 2, true)
   expect(invoke).toHaveBeenCalledTimes(2)
   expect(invoke.mock.calls[1][4]).toBe(true)
-  expect(invoke.mock.calls[1][6]).toEqual(reopened.lines)
+  expect(invoke.mock.calls[1][6]).toStrictEqual(reopened.lines)
 })
 
 test('disposal while a cache read is pending prevents further highlighting and writes', async () => {
@@ -119,7 +119,7 @@ test('disposal while a cache read is pending prevents further highlighting and w
     editor.lifecycle.disposed = true
     return null
   })
-  expect(await getTokensViewport2(editor, 0, 2, false)).toEqual({ embeddedResults: [], tokenizersToLoad: [], tokens: [] })
+  expect(await getTokensViewport2(editor, 0, 2, false)).toStrictEqual({ embeddedResults: [], tokenizersToLoad: [], tokens: [] })
   expect(tokenizeLine).not.toHaveBeenCalled()
   expect(setCacheStorageItem).not.toHaveBeenCalled()
 })
@@ -144,7 +144,7 @@ for (const syncIncremental of [false, true]) {
     const editor = createEditor({ languageId: 'plaintext', lines: ['before', '', 'é🙂\t', 'after'], tokenizerId: 0 })
     editor.lifecycle.sentLines = editor.lines
     const result = await getTokensViewport2(editor, 1, 3, syncIncremental)
-    expect(result).toEqual({
+    expect(result).toStrictEqual({
       embeddedResults: [],
       tokenizersToLoad: [],
       tokens: ['', 'é🙂\t'].map((line) => TokenizePlainText.tokenizeLine(line, TokenizePlainText.initialLineState)),
@@ -155,7 +155,7 @@ for (const syncIncremental of [false, true]) {
     expect(fingerprint).not.toHaveBeenCalled()
     expect(editor.lifecycle.sentLines).toBeUndefined()
     expect(editor.invalidStartIndex).toBe(0)
-    expect(editor.lineCache).toEqual([])
+    expect(editor.lineCache).toStrictEqual([])
   })
 }
 
@@ -187,8 +187,8 @@ test('a locally registered custom plaintext tokenizer is preserved', async () =>
 
 test('disposed plaintext does no rendering or worker invalidation', async () => {
   const editor = createEditor({ languageId: 'plaintext', lifecycle: { disposed: true, sentLines: ['sent'] }, tokenizerId: 0 })
-  expect(await getTokensViewport2(editor, 0, 2, true)).toEqual({ embeddedResults: [], tokenizersToLoad: [], tokens: [] })
-  expect(editor.lifecycle.sentLines).toEqual(['sent'])
+  expect(await getTokensViewport2(editor, 0, 2, true)).toStrictEqual({ embeddedResults: [], tokenizersToLoad: [], tokens: [] })
+  expect(editor.lifecycle.sentLines).toStrictEqual(['sent'])
   expect(invoke).not.toHaveBeenCalled()
 })
 
@@ -196,7 +196,7 @@ test('the exact bundled plaintext tokenizer uses local tokens', async () => {
   SyntaxHighlightingState.setEnabled(true)
   TokenizerState.setTokenizePath('plaintext', '/build-a/extensions/builtin.language-basics-plaintext/src/tokenizePlaintext.js')
   const editor = createEditor({ languageId: 'plaintext', lines: ['text'], tokenizerId: 0 })
-  expect((await getTokensViewport2(editor, 0, 1, true)).tokens[0].tokens).toEqual([1, 4])
+  expect((await getTokensViewport2(editor, 0, 1, true)).tokens[0].tokens).toStrictEqual([1, 4])
   expect(invoke).not.toHaveBeenCalled()
 })
 

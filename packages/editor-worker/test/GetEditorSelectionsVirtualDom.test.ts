@@ -4,12 +4,12 @@ import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomE
 
 test('getEditorSelectionsVirtualDom', () => {
   const dom = GetEditorSelectionsVirtualDom.getEditorSelectionsVirtualDom([1, 2, 3, 4, 5, 6, 7, 8])
-  expect(dom[0]).toEqual({
+  expect(dom[0]).toStrictEqual({
     childCount: 2,
     className: 'Selections',
     type: VirtualDomElements.Div,
   })
-  expect(dom.slice(1)).toEqual([
+  expect(dom.slice(1)).toStrictEqual([
     {
       childCount: 0,
       className: 'EditorSelection',
@@ -33,7 +33,7 @@ test('getEditorSelectionsVirtualDom', () => {
 
 test('getEditorSelectionsVirtualDom - unfocused', () => {
   const dom = GetEditorSelectionsVirtualDom.getEditorSelectionsVirtualDom([1, 2, 3, 4], false)
-  expect(dom.slice(1)).toEqual([
+  expect(dom.slice(1)).toStrictEqual([
     {
       childCount: 0,
       className: 'EditorSelection SelectionUnfocused',

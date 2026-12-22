@@ -30,8 +30,8 @@ test('getProblems returns cached diagnostics and preserves fractional editor ids
     'Extensions.executeDiagnosticProvider': () => [{ message: 'new problem' }],
   })
 
-  await expect(getProblems()).resolves.toEqual(diagnostics)
-  expect(mockRpc.invocations).toEqual([])
+  await expect(getProblems()).resolves.toStrictEqual(diagnostics)
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('getProblems adds the editor uri to diagnostics that omit it', async () => {
@@ -49,7 +49,7 @@ test('getProblems adds the editor uri to diagnostics that omit it', async () => 
   }
   EditorStates.set(1, editor as any, editor as any)
 
-  await expect(getProblems()).resolves.toEqual([
+  await expect(getProblems()).resolves.toStrictEqual([
     {
       message: 'language server problem',
       uri: '/src/Main.elm',
@@ -75,7 +75,7 @@ test('getProblems ignores open editors without diagnostics', async () => {
   EditorStates.set(1, javascriptEditor as any, javascriptEditor as any)
   EditorStates.set(2, settingsEditor as any, settingsEditor as any)
 
-  await expect(getProblems()).resolves.toEqual(javascriptEditor.diagnostics)
+  await expect(getProblems()).resolves.toStrictEqual(javascriptEditor.diagnostics)
 })
 
 test('getProblems ignores editor entries without a readable state', async () => {
@@ -89,7 +89,7 @@ test('getProblems ignores editor entries without a readable state', async () => 
   EditorStates.set(undefined as any, editor as any, editor as any)
 
   try {
-    await expect(getProblems()).resolves.toEqual([])
+    await expect(getProblems()).resolves.toStrictEqual([])
   } finally {
     EditorStates.dispose(undefined as any)
   }

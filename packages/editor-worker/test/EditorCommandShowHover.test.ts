@@ -47,7 +47,7 @@ test('removes an existing hover when the new pointer position has no content', a
 
   const result = await EditorCommandShowHover.showHover(editor, { columnIndex: 20, rowIndex: 0 })
 
-  expect(result.widgets).toEqual([])
+  expect(result.widgets).toStrictEqual([])
   expect(result.additionalFocus).toBe(0)
   expect(result.focused).toBe(true)
 })
@@ -62,7 +62,7 @@ test('updates an existing hover at the new pointer position', async () => {
 
   const result = await EditorCommandShowHover.showHover(editor, { columnIndex: 8, rowIndex: 0 })
 
-  expect(result.widgets).toEqual([
+  expect(result.widgets).toStrictEqual([
     {
       ...hoverWidget,
       newState,

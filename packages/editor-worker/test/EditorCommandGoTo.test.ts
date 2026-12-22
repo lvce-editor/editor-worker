@@ -36,7 +36,7 @@ test('goTo shows a message when the provider returns no definition', async () =>
     isNoProviderFoundError: () => false,
   })
 
-  expect(result.widgets).toEqual([
+  expect(result.widgets).toStrictEqual([
     {
       id: 9,
       newState: {

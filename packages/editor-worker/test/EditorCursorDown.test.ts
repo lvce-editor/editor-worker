@@ -104,6 +104,6 @@ test.each([['line 1', 'line 2'], [''], ['line 1', '']])('editorCursorDown stays 
   }
   for (let i = 0; i < 4; i++) {
     editor = EditorCursorDown.cursorDown(editor)
-    expect(editor.selections).toEqual(EditorSelection.fromRange(Math.min(i + 1, lines.length - 1), 0, Math.min(i + 1, lines.length - 1), 0))
+    expect(editor.selections).toStrictEqual(EditorSelection.fromRange(Math.min(i + 1, lines.length - 1), 0, Math.min(i + 1, lines.length - 1), 0))
   }
 })

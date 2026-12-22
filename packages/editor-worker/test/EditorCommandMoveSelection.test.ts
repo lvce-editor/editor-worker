@@ -26,8 +26,8 @@ test('editorMoveSelection - uses editor selection anchor position', () => {
     rowIndex: 1,
   })
 
-  expect(resultA.selections).toEqual(new Uint32Array([0, 1, 0, 4]))
-  expect(resultB.selections).toEqual(new Uint32Array([1, 2, 1, 5]))
+  expect(resultA.selections).toStrictEqual(new Uint32Array([0, 1, 0, 4]))
+  expect(resultB.selections).toStrictEqual(new Uint32Array([1, 2, 1, 5]))
 })
 
 test('editorMoveSelection - can update the selection without revealing it', () => {
@@ -50,5 +50,5 @@ test('editorMoveSelection - can update the selection without revealing it', () =
   )
 
   expect(result.deltaY).toBe(10)
-  expect(result.selections).toEqual(new Uint32Array([0, 1, 3, 4]))
+  expect(result.selections).toStrictEqual(new Uint32Array([0, 1, 3, 4]))
 })

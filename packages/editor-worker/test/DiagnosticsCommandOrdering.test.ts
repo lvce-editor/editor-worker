@@ -62,7 +62,7 @@ test('diagnostics completing during a layout command are not overwritten by its 
   await Promise.all([scrolling, diagnostics])
 
   expect(EditorStates.get(1).newState.deltaY).toBe(800)
-  expect(EditorStates.get(1).newState.diagnostics).toEqual([diagnostic])
+  expect(EditorStates.get(1).newState.diagnostics).toStrictEqual([diagnostic])
 })
 
 test('waiting for a diagnostics provider does not block editor commands', async () => {
@@ -163,15 +163,15 @@ test('editing a shared document refreshes diagnostics in every editor showing it
     await edit(1)
     await jest.advanceTimersByTimeAsync(0)
     // Provider requests wait until typing pauses.
-    expect(checkedTexts).toEqual([])
+    expect(checkedTexts).toStrictEqual([])
     await jest.advanceTimersByTimeAsync(diagnosticsDelay)
     jest.useRealTimers()
     await new Promise<void>((resolve) => setImmediate(resolve))
 
     expect(checkedTexts).toContain('return')
-    expect(EditorStates.get(1).newState.diagnostics).toEqual([])
-    expect(EditorStates.get(2).newState.lines).toEqual(['return'])
-    expect(EditorStates.get(2).newState.diagnostics).toEqual([])
+    expect(EditorStates.get(1).newState.diagnostics).toStrictEqual([])
+    expect(EditorStates.get(2).newState.lines).toStrictEqual(['return'])
+    expect(EditorStates.get(2).newState.diagnostics).toStrictEqual([])
   } finally {
     jest.useRealTimers()
     EditorStates.dispose(2)

@@ -36,9 +36,9 @@ test('saving the same uri writes and clears dirty status only in its application
 
   const results = await Promise.all([save(source), save(preview)])
 
-  expect(results.map((result) => result.modified)).toEqual([false, false])
+  expect(results.map((result) => result.modified)).toStrictEqual([false, false])
   for (const editor of [source, preview]) {
-    expect(rpc.invocations.filter((invocation) => invocation[1] === editor.applicationId)).toEqual([
+    expect(rpc.invocations.filter((invocation) => invocation[1] === editor.applicationId)).toStrictEqual([
       ['Application.execute', editor.applicationId, 'FileSystem.isReadonly', editor.uri],
       ['Application.execute', editor.applicationId, 'FileSystem.writeFile', editor.uri, editor.lines[0], 'utf8', false],
       ['Application.execute', editor.applicationId, 'Main.handleModifiedStatusChange', editor.uri, false],
@@ -60,8 +60,8 @@ test('routes diagnostic, formatting, and language providers to the document owne
       lines: ['let value = 1'],
       uri: 'memfs:///main.ts',
     }
-    await expect(executeDiagnosticProvider(editor)).resolves.toEqual([applicationId])
-    await expect(getFormattingEdits(editor)).resolves.toEqual([applicationId])
+    await expect(executeDiagnosticProvider(editor)).resolves.toStrictEqual([applicationId])
+    await expect(getFormattingEdits(editor)).resolves.toStrictEqual([applicationId])
     await expect(execute({ args: [], editor, kind: 'Definition', method: 'provideDefinition' })).resolves.toBe(applicationId)
   }
   expect(rpc.invocations).toHaveLength(6)
@@ -75,5 +75,5 @@ test('rejects failed scoped callbacks instead of falling back to the default wor
     },
   })
   await expect(ApplicationRpc.invoke('preview', 'FileSystem.isReadonly', 'memfs:///main.ts')).rejects.toThrow('Application disposed')
-  expect(rpc.invocations).toEqual([['Application.execute', 'preview', 'FileSystem.isReadonly', 'memfs:///main.ts']])
+  expect(rpc.invocations).toStrictEqual([['Application.execute', 'preview', 'FileSystem.isReadonly', 'memfs:///main.ts']])
 })

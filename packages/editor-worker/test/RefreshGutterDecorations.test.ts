@@ -24,7 +24,9 @@ test('refreshGutterDecorations returns the latest provider decorations', async (
   })
   const editor = createEditor(901, 'file:///workspace/first.txt')
 
-  await expect(refreshGutterDecorations(editor)).resolves.toEqual(expect.objectContaining({ gutterDecorations: [{ rowIndex: 0, type: 'modified' }] }))
+  await expect(refreshGutterDecorations(editor)).resolves.toStrictEqual(
+    expect.objectContaining({ gutterDecorations: [{ rowIndex: 0, type: 'modified' }] }),
+  )
 })
 
 test('refreshGutterDecorations does not restore a disposed editor', async () => {
@@ -63,7 +65,7 @@ test('refreshGutterDecorationsAll refreshes every open editor', async () => {
 
   await refreshGutterDecorationsAll()
 
-  expect(EditorStates.get(first.id).newState.gutterDecorations).toEqual([{ rowIndex: 0, type: 'added' }])
-  expect(EditorStates.get(second.id).newState.gutterDecorations).toEqual([{ rowIndex: 0, type: 'deleted' }])
-  expect(renderedEditors).toEqual([903, 904])
+  expect(EditorStates.get(first.id).newState.gutterDecorations).toStrictEqual([{ rowIndex: 0, type: 'added' }])
+  expect(EditorStates.get(second.id).newState.gutterDecorations).toStrictEqual([{ rowIndex: 0, type: 'deleted' }])
+  expect(renderedEditors).toStrictEqual([903, 904])
 })

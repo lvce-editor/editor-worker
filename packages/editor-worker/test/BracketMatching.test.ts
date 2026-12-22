@@ -8,7 +8,7 @@ test.each([
   ['nested mixed brackets', ['({[value]})'], 0, 0, 0, 10],
   ['multiline brackets', ['{', '  value', '}'], 0, 0, 2, 0],
 ] as const)('findMatchingBracket - %s', (name, lines, rowIndex, columnIndex, matchRowIndex, matchColumnIndex) => {
-  expect(findMatchingBracket(lines, rowIndex, columnIndex)).toEqual({
+  expect(findMatchingBracket(lines, rowIndex, columnIndex)).toStrictEqual({
     match: { columnIndex: matchColumnIndex, rowIndex: matchRowIndex },
     source: { columnIndex, rowIndex },
     sourceIsBeforeCursor: false,
@@ -16,7 +16,7 @@ test.each([
 })
 
 test('findMatchingBracket finds an opening bracket from its closing bracket', () => {
-  expect(findMatchingBracket(['({x})'], 0, 4)).toEqual({
+  expect(findMatchingBracket(['({x})'], 0, 4)).toStrictEqual({
     match: { columnIndex: 0, rowIndex: 0 },
     source: { columnIndex: 4, rowIndex: 0 },
     sourceIsBeforeCursor: false,
@@ -24,7 +24,7 @@ test('findMatchingBracket finds an opening bracket from its closing bracket', ()
 })
 
 test('findMatchingBracket detects a bracket immediately before the cursor', () => {
-  expect(findMatchingBracket(['(x)'], 0, 1)).toEqual({
+  expect(findMatchingBracket(['(x)'], 0, 1)).toStrictEqual({
     match: { columnIndex: 2, rowIndex: 0 },
     source: { columnIndex: 0, rowIndex: 0 },
     sourceIsBeforeCursor: true,
@@ -32,7 +32,7 @@ test('findMatchingBracket detects a bracket immediately before the cursor', () =
 })
 
 test('findMatchingBracket prefers the bracket at the cursor', () => {
-  expect(findMatchingBracket(['()[]'], 0, 2)).toEqual({
+  expect(findMatchingBracket(['()[]'], 0, 2)).toStrictEqual({
     match: { columnIndex: 3, rowIndex: 0 },
     source: { columnIndex: 2, rowIndex: 0 },
     sourceIsBeforeCursor: false,
@@ -50,7 +50,7 @@ test.each([
 })
 
 test('findEnclosingBrackets returns the innermost mixed pair', () => {
-  expect(findEnclosingBrackets(['({[value]})'], 0, 5)).toEqual({
+  expect(findEnclosingBrackets(['({[value]})'], 0, 5)).toStrictEqual({
     match: { columnIndex: 8, rowIndex: 0 },
     source: { columnIndex: 2, rowIndex: 0 },
     sourceIsBeforeCursor: false,
@@ -58,11 +58,11 @@ test('findEnclosingBrackets returns the innermost mixed pair', () => {
 })
 
 test('findNextBracket searches across lines', () => {
-  expect(findNextBracket(['value', 'next {'], 0, 2)).toEqual({ columnIndex: 5, rowIndex: 1 })
+  expect(findNextBracket(['value', 'next {'], 0, 2)).toStrictEqual({ columnIndex: 5, rowIndex: 1 })
 })
 
 test('findBracketPair falls back from an enclosing pair to the next pair', () => {
-  expect(findBracketPair(['value', 'next []'], 0, 2)).toEqual({
+  expect(findBracketPair(['value', 'next []'], 0, 2)).toStrictEqual({
     match: { columnIndex: 6, rowIndex: 1 },
     source: { columnIndex: 5, rowIndex: 1 },
     sourceIsBeforeCursor: false,

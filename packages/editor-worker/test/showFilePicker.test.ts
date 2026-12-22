@@ -14,7 +14,7 @@ test('showFilePicker - returns file path', async () => {
 
   expect(result).toBe('file.txt')
   expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0]).toEqual(['Open.showSaveDialog', 'Save File', [], 0])
+  expect(mockRpc.invocations[0]).toStrictEqual(['Open.showSaveDialog', 'Save File', [], 0])
 })
 
 test('showFilePicker - returns undefined when no file selected', async () => {
@@ -41,5 +41,5 @@ test('showFilePicker - passes correct dialog options', async () => {
 
   expect(result).toBe('result.ts')
   expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0]).toEqual(['Open.showSaveDialog', 'Save File', [], 0])
+  expect(mockRpc.invocations[0]).toStrictEqual(['Open.showSaveDialog', 'Save File', [], 0])
 })

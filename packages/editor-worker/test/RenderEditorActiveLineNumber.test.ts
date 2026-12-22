@@ -42,7 +42,7 @@ test('renderEditor moves the active line number with the primary cursor', async 
   EditorStates.set(uid, oldState as any, newState as any)
 
   try {
-    await expect(RenderEditor.renderEditor(uid)).resolves.toEqual([
+    await expect(RenderEditor.renderEditor(uid)).resolves.toStrictEqual([
       [
         'renderGutter',
         [
@@ -82,7 +82,7 @@ test('renderEditor does not rerender the gutter for horizontal cursor movement',
   EditorStates.set(uid, oldState as any, newState as any)
 
   try {
-    await expect(RenderEditor.renderEditor(uid)).resolves.toEqual([])
+    await expect(RenderEditor.renderEditor(uid)).resolves.toStrictEqual([])
   } finally {
     EditorStates.dispose(uid)
   }
@@ -100,7 +100,10 @@ test('renderEditor removes the active line number highlight when disabled', asyn
   try {
     const commands = await RenderEditor.renderEditor(uid)
     expect(commands).toHaveLength(1)
-    expect(commands[0]).toEqual(['renderGutter', expect.not.arrayContaining([expect.objectContaining({ className: 'LineNumber LineNumberActive' })])])
+    expect(commands[0]).toStrictEqual([
+      'renderGutter',
+      expect.not.arrayContaining([expect.objectContaining({ className: 'LineNumber LineNumberActive' })]),
+    ])
   } finally {
     EditorStates.dispose(uid)
   }
@@ -119,7 +122,7 @@ test('renderEditor does not rerender the gutter for vertical cursor movement whe
   EditorStates.set(uid, oldState as any, newState as any)
 
   try {
-    await expect(RenderEditor.renderEditor(uid)).resolves.toEqual([])
+    await expect(RenderEditor.renderEditor(uid)).resolves.toStrictEqual([])
   } finally {
     EditorStates.dispose(uid)
   }
@@ -137,7 +140,7 @@ test('renderEditor rerenders the gutter when gutter decorations change', async (
   try {
     const commands = await RenderEditor.renderEditor(uid)
     expect(commands).toHaveLength(1)
-    expect(commands[0]).toEqual([
+    expect(commands[0]).toStrictEqual([
       'renderGutter',
       expect.arrayContaining([
         expect.objectContaining({

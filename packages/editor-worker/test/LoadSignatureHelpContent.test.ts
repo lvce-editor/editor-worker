@@ -20,7 +20,7 @@ beforeEach(() => {
 test('renders signature parameter documentation into the hover virtual DOM', async () => {
   const hover = HoverWidgetFactory.create().newState
   const result = await LoadSignatureHelpContent.loadSignatureHelpContent(hover)
-  expect(result?.documentationVirtualDom).toEqual(documentationVirtualDom)
+  expect(result?.documentationVirtualDom).toStrictEqual(documentationVirtualDom)
   expect(getVirtualDomFromMarkdown).toHaveBeenCalledWith('First argument.')
 })
 
@@ -28,7 +28,7 @@ test('clears previous rendered documentation when the new signature has no docum
   state.info = { ...createInfo(), documentation: '' }
   const hover = { ...HoverWidgetFactory.create().newState, documentationVirtualDom }
   const result = await LoadSignatureHelpContent.loadSignatureHelpContent(hover)
-  expect(result?.documentationVirtualDom).toEqual([])
+  expect(result?.documentationVirtualDom).toStrictEqual([])
   expect(getVirtualDomFromMarkdown).not.toHaveBeenCalled()
 })
 

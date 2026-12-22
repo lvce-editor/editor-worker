@@ -197,7 +197,7 @@ test('loadContent returns error state when reading file fails', async () => {
   expect(result.loadError).toBe('Failed to read file')
   expect(result.focused).toBe(true)
   expect(result.initial).toBe(false)
-  expect(result.textInfos).toEqual([])
+  expect(result.textInfos).toStrictEqual([])
   expect(result.height).toBe(200)
   expect(readFileMock).toHaveBeenCalledWith('file:///test.txt')
 })
@@ -246,8 +246,8 @@ test('loadContent shares a pending file read for the same application and uri', 
   resolve('shared content')
 
   const [firstResult, secondResult] = await Promise.all([firstLoad, secondLoad])
-  expect(firstResult.lines).toEqual(['shared content'])
-  expect(secondResult.lines).toEqual(['shared content'])
+  expect(firstResult.lines).toStrictEqual(['shared content'])
+  expect(secondResult.lines).toStrictEqual(['shared content'])
 })
 
 test('loadContent keeps pending file reads separate across applications', async () => {
@@ -257,8 +257,8 @@ test('loadContent keeps pending file reads separate across applications', async 
 
   const [firstResult, secondResult] = await Promise.all([firstLoad, secondLoad])
 
-  expect(firstResult.lines).toEqual(['first content'])
-  expect(secondResult.lines).toEqual(['second content'])
+  expect(firstResult.lines).toStrictEqual(['first content'])
+  expect(secondResult.lines).toStrictEqual(['second content'])
   expect(
     rendererInvokeMock.mock.calls.filter(
       ([method, , operation]: readonly unknown[]) => method === 'Application.execute' && operation === 'FileSystem.readFile',
@@ -273,7 +273,7 @@ test('loadContent removes failed pending reads so a later load retries', async (
   const secondResult = await LoadContent.loadContent({ ...createState(), id: 2 }, undefined)
 
   expect(firstResult.loadError).toBe('Failed to read file')
-  expect(secondResult.lines).toEqual(['retried content'])
+  expect(secondResult.lines).toStrictEqual(['retried content'])
   expect(readFileMock).toHaveBeenCalledTimes(2)
 })
 
@@ -285,10 +285,10 @@ test('loadContent forceReload bypasses a pending file read', async () => {
   await new Promise((resolve) => setImmediate(resolve))
   const reloaded = await LoadContent.loadContent({ ...createState(), id: 2 }, undefined, false, true, true)
 
-  expect(reloaded.lines).toEqual(['fresh content'])
+  expect(reloaded.lines).toStrictEqual(['fresh content'])
   expect(readFileMock).toHaveBeenCalledTimes(2)
   resolve('stale content')
-  expect((await pendingLoad).lines).toEqual(['stale content'])
+  expect((await pendingLoad).lines).toStrictEqual(['stale content'])
 })
 
 test('loadContent reads again after a previous read completes', async () => {
@@ -297,8 +297,8 @@ test('loadContent reads again after a previous read completes', async () => {
   const firstResult = await LoadContent.loadContent(createState(), undefined)
   const secondResult = await LoadContent.loadContent({ ...createState(), id: 2 }, undefined)
 
-  expect(firstResult.lines).toEqual(['original content'])
-  expect(secondResult.lines).toEqual(['changed externally'])
+  expect(firstResult.lines).toStrictEqual(['original content'])
+  expect(secondResult.lines).toStrictEqual(['changed externally'])
   expect(readFileMock).toHaveBeenCalledTimes(2)
 })
 
@@ -315,7 +315,7 @@ test('loadContent uses a matching cached file after checking filesystem metadata
 
   const result = await LoadContent.loadContent({ ...createState(), editorFileCacheEnabled: true }, undefined)
 
-  expect(result.lines).toEqual(['cached'])
+  expect(result.lines).toStrictEqual(['cached'])
   expect(readFileMock).not.toHaveBeenCalled()
   expect(rendererInvokeMock).toHaveBeenCalledWith('CacheStorage.getEditorFileCache', '', 'file:///test.txt', '[7,6,123]')
 })
@@ -335,7 +335,7 @@ test('loadContent writes a cacheable file asynchronously after a cache miss', as
   const result = await LoadContent.loadContent({ ...createState(), editorFileCacheEnabled: true }, undefined)
   await new Promise((resolve) => setImmediate(resolve))
 
-  expect(result.lines).toEqual(['text'])
+  expect(result.lines).toStrictEqual(['text'])
   expect(rendererInvokeMock).toHaveBeenCalledWith('CacheStorage.setEditorFileCache', '', 'file:///test.txt', '[7,4,123]', 'text')
 })
 
@@ -353,8 +353,8 @@ test('loadContent does not cache excluded files or files without reliable metada
   })
   const unsupportedStat = await LoadContent.loadContent({ ...createState(), editorFileCacheEnabled: true, id: 2 }, undefined)
 
-  expect(excluded.lines).toEqual(['secret'])
-  expect(unsupportedStat.lines).toEqual(['secret'])
+  expect(excluded.lines).toStrictEqual(['secret'])
+  expect(unsupportedStat.lines).toStrictEqual(['secret'])
   expect(rendererInvokeMock).not.toHaveBeenCalledWith('CacheStorage.getEditorFileCache', expect.anything(), expect.anything(), expect.anything())
   expect(rendererInvokeMock).not.toHaveBeenCalledWith(
     'CacheStorage.setEditorFileCache',
@@ -380,7 +380,7 @@ test('loadContent caches files larger than 500 kB', async () => {
   const result = await LoadContent.loadContent({ ...createState(), editorFileCacheEnabled: true }, undefined)
   await new Promise((resolve) => setImmediate(resolve))
 
-  expect(result.lines).toEqual(['large'])
+  expect(result.lines).toStrictEqual(['large'])
   expect(rendererInvokeMock).toHaveBeenCalledWith('CacheStorage.getEditorFileCache', '', 'file:///test.txt', '[7,500001,123]')
   expect(rendererInvokeMock).toHaveBeenCalledWith('CacheStorage.setEditorFileCache', '', 'file:///test.txt', '[7,500001,123]', 'large')
 })
@@ -391,7 +391,7 @@ test('loadContent skips caching when metadata exceeds 10 MiB', async () => {
 
   const result = await LoadContent.loadContent({ ...createState(), editorFileCacheEnabled: true }, undefined)
 
-  expect(result.lines).toEqual(['large'])
+  expect(result.lines).toStrictEqual(['large'])
   expect(rendererInvokeMock).not.toHaveBeenCalledWith('CacheStorage.getEditorFileCache', expect.anything(), expect.anything(), expect.anything())
   expect(rendererInvokeMock).not.toHaveBeenCalledWith(
     'CacheStorage.setEditorFileCache',
@@ -435,11 +435,11 @@ test('loads a separate document for the same uri in another application', async 
 
   const result = await LoadContent.loadContent(preview, undefined)
 
-  expect(result.lines).toEqual(['preview file'])
+  expect(result.lines).toStrictEqual(['preview file'])
   expect(result.modified).toBe(false)
   expect(result.applicationId).toBe('preview')
   expect(rendererInvokeMock).toHaveBeenCalledWith('Application.execute', 'preview', 'FileSystem.readFile', preview.uri)
-  expect(EditorStates.get(2).newState.lines).toEqual(['unsaved source'])
+  expect(EditorStates.get(2).newState.lines).toStrictEqual(['unsaved source'])
 })
 
 test('reuses an unsaved document only within its application', async () => {
@@ -449,9 +449,9 @@ test('reuses an unsaved document only within its application', async () => {
 
   const result = await LoadContent.loadContent({ ...createState(), applicationId: 'source' }, undefined)
 
-  expect(result.lines).toEqual(['unsaved source'])
+  expect(result.lines).toStrictEqual(['unsaved source'])
   expect(result.modified).toBe(true)
-  expect(rendererInvokeMock.mock.calls).toEqual([['Application.execute', 'source', 'Preferences.get', 'editor.completionsOnType']])
+  expect(rendererInvokeMock.mock.calls).toStrictEqual([['Application.execute', 'source', 'Preferences.get', 'editor.completionsOnType']])
 })
 
 test('loadContent returns loaded text without requesting diagnostics', async () => {
@@ -476,7 +476,7 @@ test('loadContent returns loaded text without requesting diagnostics', async () 
 
   const result = await LoadContent.loadContent(createState(), undefined)
 
-  expect(result.lines).toEqual(['test'])
+  expect(result.lines).toStrictEqual(['test'])
   expect(result.highlightActiveLineNumber).toBe(false)
   expect(result.hoverEnabled).toBe(true)
   expect(extensionHostInvoke).not.toHaveBeenCalled()
@@ -488,7 +488,7 @@ test('loadContent does not focus the editor when focus is false', async () => {
 
   const result = await LoadContent.loadContent(createState(), undefined, false, false)
 
-  expect(result.lines).toEqual(['test'])
+  expect(result.lines).toStrictEqual(['test'])
   expect(result.focused).toBe(false)
 })
 
@@ -542,7 +542,7 @@ test('loadContent reuses unsaved content from another editor for the same uri', 
 
   const result = await LoadContent.loadContent(createState(), undefined)
 
-  expect(result.lines).toEqual(['unsaved content'])
+  expect(result.lines).toStrictEqual(['unsaved content'])
   expect(result.modified).toBe(true)
   expect(result.redoStack).toBe(existingEditor.redoStack)
   expect(result.undoStack).toBe(existingEditor.undoStack)
@@ -573,8 +573,8 @@ test('loadContent discards saved history when the file content changed', async (
     undoStack: [['undo']],
   })
 
-  expect(result.redoStack).toEqual([])
-  expect(result.undoStack).toEqual([])
+  expect(result.redoStack).toStrictEqual([])
+  expect(result.undoStack).toStrictEqual([])
 })
 
 test('loadContent ignores malformed saved history', async () => {
@@ -586,8 +586,8 @@ test('loadContent ignores malformed saved history', async () => {
     undoStack: [['undo']],
   })
 
-  expect(result.redoStack).toEqual([])
-  expect(result.undoStack).toEqual([])
+  expect(result.redoStack).toStrictEqual([])
+  expect(result.undoStack).toStrictEqual([])
 })
 
 for (const formatOnSave of [true, false]) {
@@ -612,7 +612,7 @@ test('hot reload restores a draft and history even when the file is unavailable'
     redoStack,
     undoStack,
   })
-  expect(result.lines).toEqual(['unsaved', 'draft'])
+  expect(result.lines).toStrictEqual(['unsaved', 'draft'])
   expect(result.modified).toBe(true)
   expect(result.endOfLine).toBe('crlf')
   expect(result.undoStack).toBe(undoStack)
@@ -628,7 +628,7 @@ test('ordinary reload never applies an unsaved draft snapshot without the explic
     redoStack: [],
     undoStack: [],
   })
-  expect(result.lines).toEqual(['disk content'])
+  expect(result.lines).toStrictEqual(['disk content'])
   expect(result.modified).toBe(false)
 })
 

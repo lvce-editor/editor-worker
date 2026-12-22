@@ -14,11 +14,11 @@ const conflict = {
 }
 
 test('inserts an actions row before each conflict marker', () => {
-  expect(EditorViewRows.getViewLineIndices(7, () => false, [conflict])).toEqual([0, -2, 1, 2, 3, 4, 5, 6])
+  expect(EditorViewRows.getViewLineIndices(7, () => false, [conflict])).toStrictEqual([0, -2, 1, 2, 3, 4, 5, 6])
 })
 
 test('omits the actions row when its marker is folded', () => {
-  expect(EditorViewRows.getViewLineIndices(7, (rowIndex) => rowIndex === 1, [conflict])).toEqual([0, 2, 3, 4, 5, 6])
+  expect(EditorViewRows.getViewLineIndices(7, (rowIndex) => rowIndex === 1, [conflict])).toStrictEqual([0, 2, 3, 4, 5, 6])
 })
 
 test('maps between visual rows and document rows', () => {
@@ -30,8 +30,8 @@ test('maps between visual rows and document rows', () => {
 
 test('slices a viewport while excluding action rows from document lines', () => {
   const visibleViewRows = EditorViewRows.getVisibleViewLineIndices([0, -2, 1, 2, 3], 1, 3)
-  expect(visibleViewRows).toEqual([-2, 1, 2])
-  expect(EditorViewRows.getVisibleLineIndices(visibleViewRows)).toEqual([1, 2])
+  expect(visibleViewRows).toStrictEqual([-2, 1, 2])
+  expect(EditorViewRows.getVisibleLineIndices(visibleViewRows)).toStrictEqual([1, 2])
 })
 
 test('keeps code lenses and conflict actions distinct and out of document row indices', () => {
@@ -42,6 +42,6 @@ test('keeps code lenses and conflict actions distinct and out of document row in
   expect(EditorViewRows.isCodeLensRow(codeLensRow)).toBe(true)
   expect(EditorViewRows.getVisualRowForDocumentRow(1, viewRows)).toBe(3)
   expect(EditorViewRows.getDocumentRowForVisualRow(2, viewRows)).toBe(1)
-  expect(EditorViewRows.getVisibleLineIndices(viewRows)).toEqual([0, 1, 2])
-  expect(EditorViewRows.getViewLineIndices(3, (row) => row === 1, [conflict], { 1: true })).toEqual([0, 2])
+  expect(EditorViewRows.getVisibleLineIndices(viewRows)).toStrictEqual([0, 1, 2])
+  expect(EditorViewRows.getViewLineIndices(3, (row) => row === 1, [conflict], { 1: true })).toStrictEqual([0, 2])
 })

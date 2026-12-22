@@ -12,7 +12,7 @@ const line = 'const x'
 const tokens = [1, 5, 2, 1, 3, 1]
 
 test('returns the token at the start of its range', () => {
-  expect(GetTokenAtPosition.getTokenAtPosition(line, tokens, 0, tokenMap)).toEqual({
+  expect(GetTokenAtPosition.getTokenAtPosition(line, tokens, 0, tokenMap)).toStrictEqual({
     endColumn: 5,
     startColumn: 0,
     text: 'const',
@@ -21,7 +21,7 @@ test('returns the token at the start of its range', () => {
 })
 
 test('returns the token in the middle of its range', () => {
-  expect(GetTokenAtPosition.getTokenAtPosition(line, tokens, 2, tokenMap)).toEqual({
+  expect(GetTokenAtPosition.getTokenAtPosition(line, tokens, 2, tokenMap)).toStrictEqual({
     endColumn: 5,
     startColumn: 0,
     text: 'const',
@@ -30,7 +30,7 @@ test('returns the token in the middle of its range', () => {
 })
 
 test('a column on the boundary between tokens returns the token to its right', () => {
-  expect(GetTokenAtPosition.getTokenAtPosition(line, tokens, 5, tokenMap)).toEqual({
+  expect(GetTokenAtPosition.getTokenAtPosition(line, tokens, 5, tokenMap)).toStrictEqual({
     endColumn: 6,
     startColumn: 5,
     text: ' ',
@@ -39,7 +39,7 @@ test('a column on the boundary between tokens returns the token to its right', (
 })
 
 test('a column at the end of the line returns the token before it', () => {
-  expect(GetTokenAtPosition.getTokenAtPosition(line, tokens, 7, tokenMap)).toEqual({
+  expect(GetTokenAtPosition.getTokenAtPosition(line, tokens, 7, tokenMap)).toStrictEqual({
     endColumn: 7,
     startColumn: 6,
     text: 'x',
@@ -60,7 +60,7 @@ test('an empty line returns undefined', () => {
 })
 
 test('an unknown token type is reported as Unknown', () => {
-  expect(GetTokenAtPosition.getTokenAtPosition('abc', [99, 3], 1, tokenMap)).toEqual({
+  expect(GetTokenAtPosition.getTokenAtPosition('abc', [99, 3], 1, tokenMap)).toStrictEqual({
     endColumn: 3,
     startColumn: 0,
     text: 'abc',

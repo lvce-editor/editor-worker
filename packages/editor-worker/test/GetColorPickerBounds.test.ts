@@ -15,7 +15,7 @@ const editor = {
 }
 
 test('positions the picker above the edited line when space is available', () => {
-  expect(GetColorPickerBounds.getColorPickerBounds(editor)).toEqual({
+  expect(GetColorPickerBounds.getColorPickerBounds(editor)).toStrictEqual({
     height: 200,
     width: 300,
     x: 100,
@@ -29,7 +29,7 @@ test('positions the picker below the edited line near the top', () => {
       ...editor,
       selections: new Uint32Array([1, 10, 1, 10]),
     }),
-  ).toEqual({
+  ).toStrictEqual({
     height: 200,
     width: 300,
     x: 100,
@@ -44,7 +44,7 @@ test('accounts for vertical scrolling', () => {
       deltaY: 280,
       selections: new Uint32Array([15, 10, 15, 10]),
     }),
-  ).toEqual({
+  ).toStrictEqual({
     height: 200,
     width: 300,
     x: 100,
@@ -58,7 +58,7 @@ test('accounts for folded rows', () => {
       ...editor,
       foldingRanges: [{ end: 10, start: 2 }],
     }),
-  ).toEqual({
+  ).toStrictEqual({
     height: 200,
     width: 300,
     x: 100,
@@ -73,7 +73,7 @@ test('keeps the picker within the editor horizontally', () => {
       deltaX: 20,
       selections: new Uint32Array([15, 100, 15, 100]),
     }),
-  ).toEqual({
+  ).toStrictEqual({
     height: 200,
     width: 300,
     x: 500,
@@ -89,7 +89,7 @@ test('keeps the picker within a small editor', () => {
       selections: new Uint32Array([1, 10, 1, 10]),
       width: 250,
     }),
-  ).toEqual({
+  ).toStrictEqual({
     height: 150,
     width: 250,
     x: 0,

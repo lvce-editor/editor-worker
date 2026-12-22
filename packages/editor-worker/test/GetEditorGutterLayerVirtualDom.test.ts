@@ -8,7 +8,7 @@ test('renders frozen gutter infos without mutating them', () => {
   const gutterInfo = Object.freeze({ gutterDecorations, lineNumber: 2, showLineNumber: true })
   const gutterInfos = Object.freeze([gutterInfo])
 
-  expect(GetEditorGutterLayerVirtualDom.getEditorGutterVirtualDom(gutterInfos, 2, true)).toEqual([
+  expect(GetEditorGutterLayerVirtualDom.getEditorGutterVirtualDom(gutterInfos, 2, true)).toStrictEqual([
     { childCount: 1, className: 'Gutter EditorBreadcrumbsOffset', type: VirtualDomElements.Div },
     { childCount: 1, className: 'GutterRows', type: VirtualDomElements.Div },
     { childCount: 2, className: 'LineNumber LineNumberActive', type: VirtualDomElements.Span },

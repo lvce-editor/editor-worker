@@ -28,7 +28,7 @@ test('executes input in the editor worker before requesting a foreground render'
   await events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'a')
   expect(input).toHaveBeenCalledWith(101, 'insertText', 'a')
   expect(invoke).toHaveBeenCalledWith('Viewlet.requestRender', 101, false)
-  expect(order).toEqual(['input', 'render'])
+  expect(order).toStrictEqual(['input', 'render'])
 })
 
 test('retains widget namespaces', async () => {
@@ -132,7 +132,7 @@ test('an unchanged event waits for an earlier render that has not run yet instea
   await Promise.all([inputDone, keyUpDone])
   expect(keyUp).toHaveBeenCalledWith(101, 'a')
   expect(invoke).toHaveBeenCalledTimes(1)
-  expect(order).toEqual(['render', 'keyUp'])
+  expect(order).toStrictEqual(['render', 'keyUp'])
 })
 
 test('an unchanged event requests a render when the earlier render already ran before newer state arrived', async () => {
@@ -181,7 +181,7 @@ test('rapid input waits for an earlier render that has not run yet instead of re
   const third = events['Viewlet.executeViewletCommand'](101, 'handleBeforeInput', 'insertText', 'c')
   finishRender(undefined)
   await Promise.all([first, second, third])
-  expect(Editors.get(101).newState.lines).toEqual(['abc'])
+  expect(Editors.get(101).newState.lines).toStrictEqual(['abc'])
   expect(Editors.get(101).oldState).toBe(rendered)
   expect(invoke).toHaveBeenCalledTimes(1)
 })

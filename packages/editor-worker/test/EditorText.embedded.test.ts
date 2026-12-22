@@ -59,7 +59,7 @@ test('getVisible - renders partial embedded tokens when the viewport contains a 
 
   const { textInfos } = await EditorText.getVisible(editor, false)
 
-  expect(textInfos).toEqual([
+  expect(textInfos).toStrictEqual([
     [
       '<style>',
       'Token Html',

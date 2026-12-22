@@ -21,7 +21,7 @@ test('handleError prepares and prints the full error using the error worker', as
 
   await ErrorHandling.handleError(error, 'Failed to update diagnostics: ')
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Errors.prepare', error],
     ['Errors.print', prettyError, 'Failed to update diagnostics: '],
   ])
@@ -42,5 +42,5 @@ test('handleError logs the original error when the error worker fails', async ()
 
   expect(consoleWarn).toHaveBeenCalledWith('ErrorHandling error', workerError)
   expect(consoleError).toHaveBeenCalledWith('Failed to update diagnostics: ', error)
-  expect(mockRpc.invocations).toEqual([['Errors.prepare', error]])
+  expect(mockRpc.invocations).toStrictEqual([['Errors.prepare', error]])
 })

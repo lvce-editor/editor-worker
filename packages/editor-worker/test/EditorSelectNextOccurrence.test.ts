@@ -33,7 +33,7 @@ test('editorSelectNextOccurrence - no selection and cursor position at start of 
     width: 1000,
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRange(0, 0, 0, 4))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRange(0, 0, 0, 4))
 })
 
 test('editorSelectNextOccurrence - word with underscore', () => {
@@ -53,7 +53,7 @@ test('editorSelectNextOccurrence - word with underscore', () => {
     width: 1000,
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRange(0, 0, 0, 14))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRange(0, 0, 0, 14))
 })
 
 test('editorSelectNextOccurrence - no selection and cursor position at end of word', () => {
@@ -73,7 +73,7 @@ test('editorSelectNextOccurrence - no selection and cursor position at end of wo
     width: 1000,
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRange(0, 0, 0, 4))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRange(0, 0, 0, 4))
 })
 
 test('editorSelectNextOccurrence - one selection and more selections possible after', () => {
@@ -89,7 +89,7 @@ test('editorSelectNextOccurrence - one selection and more selections possible af
     width: 1000,
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 4], [1, 0, 1, 4]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 4], [1, 0, 1, 4]))
 })
 
 test('editorSelectNextOccurrence - reversed selection and more selections possible after', () => {
@@ -105,7 +105,7 @@ test('editorSelectNextOccurrence - reversed selection and more selections possib
     width: 1000,
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 3, 0, 0], [0, 4, 0, 7]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 3, 0, 0], [0, 4, 0, 7]))
 })
 
 test('editorSelectNextOccurrence - case-insensitive matching finds a differently cased occurrence on the same line', () => {
@@ -122,7 +122,7 @@ test('editorSelectNextOccurrence - case-insensitive matching finds a differently
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
 
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 3], [0, 4, 0, 7]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 3], [0, 4, 0, 7]))
 })
 
 test('editorSelectNextOccurrence - case-sensitive matching skips differently cased occurrences', () => {
@@ -139,7 +139,7 @@ test('editorSelectNextOccurrence - case-sensitive matching skips differently cas
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
 
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 3], [1, 0, 1, 3]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 3], [1, 0, 1, 3]))
 })
 
 test('editorSelectNextOccurrence - case-insensitive matching retains source offsets for Unicode case mappings', () => {
@@ -156,7 +156,7 @@ test('editorSelectNextOccurrence - case-insensitive matching retains source offs
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
 
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 1], [0, 4, 0, 5]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 1], [0, 4, 0, 5]))
 })
 
 test('editorSelectNextOccurrence - one selection and more selections possible before', () => {
@@ -172,7 +172,7 @@ test('editorSelectNextOccurrence - one selection and more selections possible be
     width: 1000,
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 4], [1, 0, 1, 4]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 4], [1, 0, 1, 4]))
 })
 
 test('editorSelectNextOccurrence - one selection and more selections possible in middle', () => {
@@ -191,7 +191,7 @@ test('editorSelectNextOccurrence - one selection and more selections possible in
   //   rowIndex: 1,
   //   columnIndex: 4,
   // })
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 4], [1, 0, 1, 4], [2, 0, 2, 4]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 4], [1, 0, 1, 4], [2, 0, 2, 4]))
 })
 
 test('editorSelectNextOccurrence - one selection and more selections possible in middle in first line', () => {
@@ -209,7 +209,7 @@ test('editorSelectNextOccurrence - one selection and more selections possible in
     width: 1000,
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 4], [0, 7, 0, 11], [0, 14, 0, 18], [2, 0, 2, 4]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 4], [0, 7, 0, 11], [0, 14, 0, 18], [2, 0, 2, 4]))
 })
 
 test.skip('editorSelectNextOccurrence - one selection and more selections possible before in same line', () => {
@@ -221,7 +221,7 @@ test.skip('editorSelectNextOccurrence - one selection and more selections possib
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
 
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 4], [0, 7, 0, 11]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 4], [0, 7, 0, 11]))
 })
 
 test('editorSelectNextOccurrence - one selection and no more selections possible', () => {
@@ -233,7 +233,7 @@ test('editorSelectNextOccurrence - one selection and no more selections possible
     selections: EditorSelection.fromRange(0, 0, 0, 4),
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRange(0, 0, 0, 4))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRange(0, 0, 0, 4))
 })
 
 test('editorSelectNextOccurrence - multiple selections and no more selections possible', () => {
@@ -244,7 +244,7 @@ test('editorSelectNextOccurrence - multiple selections and no more selections po
     selections: EditorSelection.fromRanges([0, 0, 0, 4], [1, 0, 1, 4]),
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 4], [1, 0, 1, 4]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 4], [1, 0, 1, 4]))
 })
 
 test('editorSelectNextOccurrence - multiple selections in same line and no more selections possible', () => {
@@ -255,7 +255,7 @@ test('editorSelectNextOccurrence - multiple selections in same line and no more 
     selections: EditorSelection.fromRanges([0, 0, 0, 4], [0, 7, 0, 11]),
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(newEditor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 4], [0, 7, 0, 11]))
+  expect(newEditor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 4], [0, 7, 0, 11]))
 })
 // TODO add tests when there is selection
 
@@ -298,6 +298,6 @@ test.skip('editorSelectNextOccurrence - new word out of viewport', () => {
     selections: EditorSelection.fromRange(0, 0, 0, 11),
   }
   const newEditor = EditorSelectNextOccurrence.selectNextOccurrence(editor)
-  expect(editor.selections).toEqual(EditorSelection.fromRanges([0, 0, 0, 11], [12, 0, 12, 11]))
+  expect(editor.selections).toStrictEqual(EditorSelection.fromRanges([0, 0, 0, 11], [12, 0, 12, 11]))
   expect(newEditor.deltaY).toBe(140) // scroll down by 7 lines
 })

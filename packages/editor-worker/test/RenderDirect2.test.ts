@@ -24,7 +24,7 @@ beforeEach(() => {
 test('queues editor patches directly and returns only the ordered commit token', async () => {
   const commands = await renderDirect2(101)
   expect(invoke).toHaveBeenCalledWith('Viewlet.queueCommands', 101, [['Viewlet.setPatches', 101, ['patches']]])
-  expect(commands).toEqual([['Viewlet.commitPending', 101, 42]])
+  expect(commands).toStrictEqual([['Viewlet.commitPending', 101, 42]])
   expect(Editors.get(101).oldState).toBe(fixture.next)
 })
 
@@ -38,7 +38,7 @@ test('preserves widget declarations, child patches and focus ordering', async ()
     ['Viewlet.focusSelector', 101, '.EditorInput'],
   ]
   applyRender.mockReturnValue(commands)
-  expect(await renderDirect2(101)).toEqual([commands[0], ['Viewlet.commitPending', 101, 42], ...commands.slice(2)])
+  expect(await renderDirect2(101)).toStrictEqual([commands[0], ['Viewlet.commitPending', 101, 42], ...commands.slice(2)])
 })
 
 test('background and sibling renders cannot move focus', async () => {
@@ -47,7 +47,7 @@ test('background and sibling renders cannot move focus', async () => {
     ['Viewlet.setPatches', 101, ['patches']],
     ['Viewlet.focusSelector', 101, '.EditorInput'],
   ])
-  expect(await renderDirect2(101, true)).toEqual([['Viewlet.commitPending', 101, 42]])
+  expect(await renderDirect2(101, true)).toStrictEqual([['Viewlet.commitPending', 101, 42]])
 })
 
 test('a failed queue restores the baseline and preserves changes arriving during the RPC', async () => {
@@ -63,7 +63,7 @@ test('a failed queue restores the baseline and preserves changes arriving during
   expect(Editors.get(101)).toMatchObject({ newState: newer, oldState: fixture.old })
   expect(Doms.get(101)).toBe(dom)
   invoke.mockResolvedValue(43)
-  expect(await renderDirect2(101)).toEqual([['Viewlet.commitPending', 101, 43]])
+  expect(await renderDirect2(101)).toStrictEqual([['Viewlet.commitPending', 101, 43]])
 })
 
 test('serializes renders and ignores work queued for an editor that is recreated', async () => {
@@ -80,7 +80,7 @@ test('serializes renders and ignores work queued for an editor that is recreated
   Editors.set(101, replacement, replacement)
   resolve(42)
   await first
-  expect(await second).toEqual([])
+  expect(await second).toStrictEqual([])
   expect(applyRender).toHaveBeenCalledTimes(1)
   expect(Editors.get(101).newState).toBe(replacement)
 })

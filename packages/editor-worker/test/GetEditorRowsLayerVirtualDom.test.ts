@@ -13,14 +13,14 @@ test('getEditorRowsVirtualDom', () => {
     [0, 4],
   )
 
-  expect(dom[0]).toEqual({
+  expect(dom[0]).toStrictEqual({
     childCount: 2,
     className: 'EditorRows',
     onMouseDown: DomEventListenerFunctions.HandleMouseDown,
     onPointerDown: DomEventListenerFunctions.HandlePointerDown,
     type: VirtualDomElements.Div,
   })
-  expect(dom.slice(1)).toEqual([
+  expect(dom.slice(1)).toStrictEqual([
     {
       childCount: 1,
       className: 'EditorRow',
@@ -63,7 +63,7 @@ test('getEditorRowsVirtualDom renders decorations at the end of their visible li
     },
   )
 
-  expect(dom.slice(-4)).toEqual([
+  expect(dom.slice(-4)).toStrictEqual([
     {
       childCount: 1,
       className: 'Token B',

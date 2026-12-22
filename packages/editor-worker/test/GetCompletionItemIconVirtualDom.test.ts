@@ -4,7 +4,7 @@ import * as GetCompletionItemIconVirtualDom from '../src/parts/GetCompletionItem
 test('getIconDom - symbol - default', () => {
   const fileIcon = ''
   const symbolName = 'SymbolDefault'
-  expect(GetCompletionItemIconVirtualDom.getIconDom(fileIcon, symbolName)).toEqual({
+  expect(GetCompletionItemIconVirtualDom.getIconDom(fileIcon, symbolName)).toStrictEqual({
     childCount: 0,
     className: 'ColoredMaskIcon SymbolDefault',
     type: 4,
@@ -14,7 +14,7 @@ test('getIconDom - symbol - default', () => {
 test('getIconDom - fileIcon', () => {
   const fileIcon = '/test/xyz.svg'
   const symbolName = ''
-  expect(GetCompletionItemIconVirtualDom.getIconDom(fileIcon, symbolName)).toEqual({
+  expect(GetCompletionItemIconVirtualDom.getIconDom(fileIcon, symbolName)).toStrictEqual({
     childCount: 0,
     className: 'FileIcon',
     role: 'none',

@@ -44,7 +44,7 @@ test('slow gutter providers do not hold the editor queue; completed decorations 
   expect(render).not.toHaveBeenCalled()
   pending.resolve([{ rowIndex: 0, type: 'added' }])
   await flush()
-  expect(Editors.get(1).newState.gutterDecorations).toEqual([{ rowIndex: 0, type: 'added' }])
+  expect(Editors.get(1).newState.gutterDecorations).toStrictEqual([{ rowIndex: 0, type: 'added' }])
   expect(render).toHaveBeenCalledWith('Editor.renderPending', 1)
 })
 
@@ -61,10 +61,10 @@ test('coalesces rapid edits and drops a response for older lines', async () => {
   Editors.set(1, editor, latest)
   pending.resolve([{ rowIndex: 0, type: 'deleted' }])
   await flush()
-  expect(getDecorations.mock.calls.map(([state]) => state.lines)).toEqual([['a'], ['abc']])
+  expect(getDecorations.mock.calls.map(([state]) => state.lines)).toStrictEqual([['a'], ['abc']])
   expect(derive).toHaveBeenCalledTimes(1)
   expect(Editors.get(1).newState.lines).toBe(latest.lines)
-  expect(Editors.get(1).newState.gutterDecorations).toEqual([{ rowIndex: 0, type: 'modified' }])
+  expect(Editors.get(1).newState.gutterDecorations).toStrictEqual([{ rowIndex: 0, type: 'modified' }])
 })
 
 test.each(['uri', 'languageId', 'applicationId', 'lifecycle', 'gutterDecorations'])('rejects a response after %s changes', async (key) => {
@@ -157,7 +157,7 @@ test('waits until typing pauses and then queries decorations once for the latest
     await flush()
     expect(getDecorations).toHaveBeenCalledTimes(1)
     expect(getDecorations.mock.calls[0][0].lines).toBe(latest.lines)
-    expect(Editors.get(1).newState.gutterDecorations).toEqual([{ rowIndex: 0, type: 'modified' }])
+    expect(Editors.get(1).newState.gutterDecorations).toStrictEqual([{ rowIndex: 0, type: 'modified' }])
     expect(render).toHaveBeenCalledTimes(1)
   } finally {
     jest.useRealTimers()

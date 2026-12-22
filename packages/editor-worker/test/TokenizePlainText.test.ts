@@ -6,7 +6,7 @@ test('tokenizeLine', () => {
   const lineState = {
     state: 0,
   }
-  expect(TokenizePlainText.tokenizeLine(line, lineState)).toEqual({
+  expect(TokenizePlainText.tokenizeLine(line, lineState)).toStrictEqual({
     state: 0,
     tokens: [1, 3],
   })

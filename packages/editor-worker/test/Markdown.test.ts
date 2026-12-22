@@ -9,7 +9,7 @@ test('converts Markdown to HTML before requesting virtual DOM', async () => {
   const renderMarkdown = jest.fn<(markdown: string, options: { linksExternal: boolean }) => Promise<string>>(async () => html)
   const getVirtualDom = jest.fn<(html: string) => Promise<typeof dom>>(async () => dom)
   RendererWorker.set(createMockRpc({ commandMap: { 'Markdown.getVirtualDom': getVirtualDom, 'Markdown.renderMarkdown': renderMarkdown } }))
-  await expect(Markdown.getVirtualDomFromMarkdown('1 < 2 & 3 > 2')).resolves.toEqual(dom)
+  await expect(Markdown.getVirtualDomFromMarkdown('1 < 2 & 3 > 2')).resolves.toStrictEqual(dom)
   expect(renderMarkdown).toHaveBeenCalledWith('1 < 2 & 3 > 2', { linksExternal: true })
   expect(getVirtualDom).toHaveBeenCalledWith(html)
 })

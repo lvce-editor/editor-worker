@@ -29,7 +29,7 @@ test.skip('setDeltaY - scroll down', async () => {
     scrollBarHeight: 0,
   }
   const value = 100
-  expect(await EditorScrolling.setDeltaY(editor, value)).toEqual({
+  expect(await EditorScrolling.setDeltaY(editor, value)).toStrictEqual({
     deltaY: 100,
     finalDeltaY: 400,
     height: 400,

@@ -50,7 +50,7 @@ test('handleBlur clears focus without saving an unmodified editor', async () => 
 
   const result = await EditorCommandBlur.handleBlur(editor)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     focused: false,
     widgetRevision: 1,
@@ -70,7 +70,7 @@ test('handleBlur closes transient widgets and clears additional focus', async ()
 
   const result = await EditorCommandBlur.handleBlur(editor)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     additionalFocus: 0,
     completionWidgetDismissedOnBlur: true,
@@ -92,7 +92,7 @@ test('handleBlur preserves a focused hover and disables editor focus context', a
 
   const result = await EditorCommandBlur.handleBlur(editor)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     additionalFocus: FocusKey.FocusEditorHover,
     focus: FocusKey.Empty,
@@ -108,7 +108,7 @@ test('handleBlur does not save when auto save is off', async () => {
 
   const result = await EditorCommandBlur.handleBlur(editor)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     focused: false,
     widgetRevision: 1,
@@ -123,7 +123,7 @@ test('handleBlur does not save when auto save is after delay', async () => {
 
   const result = await EditorCommandBlur.handleBlur(editor)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     focused: false,
     widgetRevision: 1,
@@ -138,7 +138,7 @@ test('handleBlur does not save an untitled file when auto save is on focus chang
 
   const result = await EditorCommandBlur.handleBlur(editor)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     focused: false,
     widgetRevision: 1,

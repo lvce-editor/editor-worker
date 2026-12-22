@@ -35,7 +35,7 @@ const closeTag = { endColumnIndex: 5, endRowIndex: 2, kind: 'write', startColumn
 test('getVisibleDocumentHighlights positions highlights', async () => {
   const editor = createEditor(['<div>', '  a', '</div>'], [openTag, closeTag])
 
-  await expect(getVisibleDocumentHighlights(editor)).resolves.toEqual([
+  await expect(getVisibleDocumentHighlights(editor)).resolves.toStrictEqual([
     { height: 20, kind: 'text', width: 24, x: 8, y: 0 },
     { height: 20, kind: 'write', width: 24, x: 16, y: 40 },
   ])
@@ -50,20 +50,20 @@ test('getVisibleDocumentHighlights only renders visible rows', async () => {
     visibleLineIndices: [1, 2],
   }
 
-  await expect(getVisibleDocumentHighlights(editor)).resolves.toEqual([{ height: 20, kind: 'write', width: 24, x: 16, y: 20 }])
+  await expect(getVisibleDocumentHighlights(editor)).resolves.toStrictEqual([{ height: 20, kind: 'write', width: 24, x: 16, y: 20 }])
 })
 
 test('getVisibleDocumentHighlights splits multiline highlights per row', async () => {
   const editor = createEditor(['ab', '', 'cd'], [{ endColumnIndex: 1, endRowIndex: 2, kind: 'text', startColumnIndex: 1, startRowIndex: 0 }])
 
-  await expect(getVisibleDocumentHighlights(editor)).resolves.toEqual([
+  await expect(getVisibleDocumentHighlights(editor)).resolves.toStrictEqual([
     { height: 20, kind: 'text', width: 8, x: 8, y: 0 },
     { height: 20, kind: 'text', width: 8, x: 0, y: 40 },
   ])
 })
 
 test('getVisibleDocumentHighlights returns no infos without highlights', async () => {
-  await expect(getVisibleDocumentHighlights(createEditor(['a'], []))).resolves.toEqual([])
+  await expect(getVisibleDocumentHighlights(createEditor(['a'], []))).resolves.toStrictEqual([])
 })
 
 test('getRetainedDocumentHighlights keeps new provider results', () => {
@@ -78,7 +78,7 @@ test('getRetainedDocumentHighlights clears highlights on edits', () => {
   const oldState = createEditor(['<div>'], [openTag])
   const newState = { ...oldState, lines: ['<divx>'] }
 
-  expect(getRetainedDocumentHighlights(oldState, newState)).toEqual([])
+  expect(getRetainedDocumentHighlights(oldState, newState)).toStrictEqual([])
 })
 
 test('getRetainedDocumentHighlights keeps highlights while the cursor stays inside one', () => {
@@ -92,12 +92,12 @@ test('getRetainedDocumentHighlights keeps highlights while the cursor stays insi
 test('getRetainedDocumentHighlights clears highlights when the cursor leaves them or selects text', () => {
   const oldState = createEditor(['<div> text'], [openTag], new Uint32Array([0, 1, 0, 1]))
 
-  expect(getRetainedDocumentHighlights(oldState, { ...oldState, selections: new Uint32Array([0, 8, 0, 8]) })).toEqual([])
-  expect(getRetainedDocumentHighlights(oldState, { ...oldState, selections: new Uint32Array([0, 1, 0, 3]) })).toEqual([])
+  expect(getRetainedDocumentHighlights(oldState, { ...oldState, selections: new Uint32Array([0, 8, 0, 8]) })).toStrictEqual([])
+  expect(getRetainedDocumentHighlights(oldState, { ...oldState, selections: new Uint32Array([0, 1, 0, 3]) })).toStrictEqual([])
 })
 
 test('getRetainedDocumentHighlights clears highlights when disabled', () => {
   const oldState = createEditor(['<div>'], [openTag])
 
-  expect(getRetainedDocumentHighlights(oldState, { ...oldState, documentHighlightsEnabled: false })).toEqual([])
+  expect(getRetainedDocumentHighlights(oldState, { ...oldState, documentHighlightsEnabled: false })).toStrictEqual([])
 })

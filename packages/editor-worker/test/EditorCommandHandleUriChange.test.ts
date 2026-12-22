@@ -12,7 +12,7 @@ test('handleUriChange retargets the editor without changing content', async () =
 
   const result = await handleUriChange(editor as any, '/test/renamed.txt')
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     uri: '/test/renamed.txt',
   })

@@ -56,7 +56,7 @@ test('requests highlights after a debounce and renders them', async () => {
 
   expect(getDocumentHighlights).toHaveBeenCalledTimes(1)
   expect(getDocumentHighlights).toHaveBeenCalledWith(newState, 2)
-  expect(EditorStates.get(uid).newState.documentHighlights).toEqual([highlight])
+  expect(EditorStates.get(uid).newState.documentHighlights).toStrictEqual([highlight])
   expect(rendererInvoke).toHaveBeenCalledWith('Editor.renderPending', uid)
 })
 

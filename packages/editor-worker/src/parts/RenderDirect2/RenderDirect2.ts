@@ -20,18 +20,20 @@ const renderDirect = async (uid: number, preserveFocus: boolean): Promise<readon
   const oldPaths = RenderedDoms.getTextAppendPaths(uid)
   try {
     const commands = render2(uid, [])
-    const result = []
-    for (const command of commands) {
-      if (preserveFocus && focusCommands.has(command[0])) continue
-      // Widget creation/declarations and focus contexts must still pass through
-      // renderer-worker. Replace only DOM patches, preserving command order.
-      if (RendererProcess.isConnected() && command[0] === 'Viewlet.setPatches' && command[1] === uid) {
-        const transactionId = await RendererProcess.invoke('Viewlet.queueCommands', uid, [command])
-        result.push(['Viewlet.commitPending', uid, transactionId])
-      } else {
-        result.push(command)
-      }
-    }
+    // Widget creation/declarations and focus contexts must still pass through
+    // renderer-worker. Replace only DOM patches, preserving command order: the
+    // queue requests are sent in command order and Promise.all keeps the result order.
+    const result = await Promise.all(
+      commands
+        .filter((command) => !(preserveFocus && focusCommands.has(command[0])))
+        .map(async (command) => {
+          if (RendererProcess.isConnected() && command[0] === 'Viewlet.setPatches' && command[1] === uid) {
+            const transactionId = await RendererProcess.invoke('Viewlet.queueCommands', uid, [command])
+            return ['Viewlet.commitPending', uid, transactionId]
+          }
+          return command
+        }),
+    )
     return result
   } catch (error) {
     const latest = EditorStates.get(uid)

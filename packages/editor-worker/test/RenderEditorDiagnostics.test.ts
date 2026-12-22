@@ -58,7 +58,7 @@ test('renderEditor rerenders token classes when diagnostics change', async () =>
   EditorStates.set(uid, oldState as any, newState as any)
 
   try {
-    await expect(RenderEditor.renderEditor(uid)).resolves.toEqual([
+    await expect(RenderEditor.renderEditor(uid)).resolves.toStrictEqual([
       [
         'setText',
         expect.arrayContaining([expect.objectContaining({ className: 'Token EditorTokenUnnecessary' }), expect.objectContaining({ text: 'bcd' })]),
@@ -117,10 +117,10 @@ test('renderEditor keeps diagnostic columns absolute within horizontally clipped
   try {
     const [command] = await RenderEditor.renderEditor(uid)
     const dom = command[1]
-    expect(dom).toEqual(
+    expect(dom).toStrictEqual(
       expect.arrayContaining([expect.objectContaining({ className: 'Token EditorTokenUnnecessary' }), expect.objectContaining({ text: 'fg' })]),
     )
-    expect(dom).not.toEqual(expect.arrayContaining([expect.objectContaining({ text: 'EOL' })]))
+    expect(dom).not.toStrictEqual(expect.arrayContaining([expect.objectContaining({ text: 'EOL' })]))
   } finally {
     EditorStates.dispose(uid)
   }
@@ -151,7 +151,7 @@ test('getEditorRowsVirtualDom maps diagnostic columns after expanded tabs', () =
     width: 10,
   })
 
-  expect(dom).toEqual(
+  expect(dom).toStrictEqual(
     expect.arrayContaining([expect.objectContaining({ className: 'Token EditorTokenUnnecessary' }), expect.objectContaining({ text: 'b' })]),
   )
 })

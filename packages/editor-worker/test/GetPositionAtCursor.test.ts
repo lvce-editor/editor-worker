@@ -12,7 +12,7 @@ test('returns editor bounds alongside cursor coordinates for popup placement', (
     x: 300,
     y: 50,
   }
-  expect(getPositionAtCursor(editor)).toEqual({
+  expect(getPositionAtCursor(editor)).toStrictEqual({
     columnIndex: 10,
     editorWidth: 180,
     editorX: 300,

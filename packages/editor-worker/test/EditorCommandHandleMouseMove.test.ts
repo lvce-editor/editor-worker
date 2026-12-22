@@ -55,7 +55,7 @@ test('handleMouseMove - uses definition hover when Alt is pressed', async () => 
 
   const result = await EditorCommandHandleMouseMove.handleMouseMove(editor, 0, 10, true)
 
-  expect(result.decorations).toEqual([0, 6, DecorationType.DefinitionLink, 0])
+  expect(result.decorations).toStrictEqual([0, 6, DecorationType.DefinitionLink, 0])
 })
 
 test('handleMouseMove - clears the definition link when Alt is not pressed', async () => {
@@ -66,7 +66,7 @@ test('handleMouseMove - clears the definition link when Alt is not pressed', asy
 
   const result = await EditorCommandHandleMouseMove.handleMouseMove(editorWithDefinitionLink, 0, 10, false)
 
-  expect(result.decorations).toEqual([])
+  expect(result.decorations).toStrictEqual([])
 })
 
 test('handleMouseMove - opens hover at the mouse position after the hover delay', async () => {
@@ -94,7 +94,7 @@ test('handleMouseMove - opens hover at the mouse position after the hover delay'
       rowIndex: 0,
     }),
   )
-  expect(Editors.get(editor.uid).newState.widgets).toEqual([{ id: 'hover' }])
+  expect(Editors.get(editor.uid).newState.widgets).toStrictEqual([{ id: 'hover' }])
 })
 
 test('handleMouseMove - does not open automatic hover when disabled', async () => {
@@ -155,7 +155,7 @@ test('handleMouseMove - ignores a slow hover result after the pointer moves', as
   await EditorCommandHandleMouseMove.handleMouseMove(editorWithHover, 100, 10, false)
   await jest.advanceTimersByTimeAsync(10)
   expect(showHover.mock.calls[1][1].columnIndex).not.toBe(showHover.mock.calls[0][1].columnIndex)
-  expect(Editors.get(editor.uid).newState.widgets).toEqual([{ id: 'latest' }])
+  expect(Editors.get(editor.uid).newState.widgets).toStrictEqual([{ id: 'latest' }])
 
   resolveSlowHover?.({
     ...editorWithHover,
@@ -163,7 +163,7 @@ test('handleMouseMove - ignores a slow hover result after the pointer moves', as
   })
   await Promise.resolve()
   await Promise.resolve()
-  expect(Editors.get(editor.uid).newState.widgets).toEqual([{ id: 'latest' }])
+  expect(Editors.get(editor.uid).newState.widgets).toStrictEqual([{ id: 'latest' }])
 })
 
 test('handleMouseMove - commits hover removal after moving away', async () => {
@@ -185,7 +185,7 @@ test('handleMouseMove - commits hover removal after moving away', async () => {
   await EditorCommandHandleMouseMove.handleMouseMove(editorWithHover, 100, 10, false)
   await jest.advanceTimersByTimeAsync(200)
 
-  expect(Editors.get(editor.uid).newState.widgets).toEqual([])
+  expect(Editors.get(editor.uid).newState.widgets).toStrictEqual([])
 })
 
 const codeLensViewRow = -0x1_00_00_00_00
@@ -236,6 +236,6 @@ test('handleMouseMove - dismisses an open hover after moving onto a code lens', 
   await jest.advanceTimersByTimeAsync(200)
 
   expect(showHover).not.toHaveBeenCalled()
-  expect(Editors.get(editor.uid).newState.widgets).toEqual([{ id: 'other' }])
+  expect(Editors.get(editor.uid).newState.widgets).toStrictEqual([{ id: 'other' }])
   expect(renderPending).toHaveBeenCalledWith(editor.uid)
 })

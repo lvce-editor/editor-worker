@@ -4,7 +4,7 @@ import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomE
 
 test('getIconVirtualDom', () => {
   const dom = GetIconVirtualDom.getIconVirtualDom('Test')
-  expect(dom).toEqual({
+  expect(dom).toStrictEqual({
     childCount: 0,
     className: 'MaskIcon MaskIconTest',
     role: 'none',

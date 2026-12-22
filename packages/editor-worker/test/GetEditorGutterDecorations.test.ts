@@ -22,12 +22,12 @@ test('gets gutter decorations from extensions', async () => {
     uri: 'file:///workspace/file.txt',
   } as any
 
-  await expect(getEditorGutterDecorations(editor)).resolves.toEqual([
+  await expect(getEditorGutterDecorations(editor)).resolves.toStrictEqual([
     { rowIndex: 0, type: 'added' },
     { rowIndex: 1, type: 'modified' },
     { rowIndex: 2, type: 'deleted' },
   ])
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     [
       'onEditorGutterDecoration',
       'ExtensionApi.executeEditorGutterDecorationProvider',
@@ -53,7 +53,7 @@ test('ignores invalid provider decorations', async () => {
     uri: 'file:///workspace/file.txt',
   } as any
 
-  await expect(getEditorGutterDecorations(editor)).resolves.toEqual([])
+  await expect(getEditorGutterDecorations(editor)).resolves.toStrictEqual([])
 })
 
 test('returns no decorations when an optional provider fails', async () => {
@@ -68,5 +68,5 @@ test('returns no decorations when an optional provider fails', async () => {
     uri: 'file:///workspace/file.txt',
   } as any
 
-  await expect(getEditorGutterDecorations(editor)).resolves.toEqual([])
+  await expect(getEditorGutterDecorations(editor)).resolves.toStrictEqual([])
 })

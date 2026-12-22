@@ -6,7 +6,7 @@ test('closeWidgetsMaybe keeps persistent widgets and closes transient widgets', 
   const findWidget = { id: WidgetId.Find }
   const completionWidget = { id: WidgetId.Completion }
 
-  expect(CloseWidgetsMaybe.closeWidgetsMaybe([findWidget, completionWidget])).toEqual([findWidget])
+  expect(CloseWidgetsMaybe.closeWidgetsMaybe([findWidget, completionWidget])).toStrictEqual([findWidget])
 })
 
 test('closeWidgetsMaybe preserves an empty widget array', () => {

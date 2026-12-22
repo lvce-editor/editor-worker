@@ -34,7 +34,7 @@ test('executeDiagnosticProvider returns isolated diagnostics first', async () =>
   }
 
   await expect(ExtensionHostDiagnostic.executeDiagnosticProvider(editor)).resolves.toBe(diagnostics)
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     [
       'Extensions.executeDiagnosticProvider',
       {
@@ -64,5 +64,5 @@ test('executeDiagnosticProvider returns empty isolated diagnostics', async () =>
     uri: '/test.js',
   }
 
-  await expect(ExtensionHostDiagnostic.executeDiagnosticProvider(editor)).resolves.toEqual([])
+  await expect(ExtensionHostDiagnostic.executeDiagnosticProvider(editor)).resolves.toStrictEqual([])
 })

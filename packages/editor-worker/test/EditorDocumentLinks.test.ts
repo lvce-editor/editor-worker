@@ -49,9 +49,9 @@ test('request - stores provider links and link decorations', async () => {
   await EditorDocumentLinks.request(editor)
 
   const { newState } = EditorStates.get(1)
-  expect(newState.documentLinks).toEqual([{ columnIndex: 9, endColumnIndex: 19, endRowIndex: 0, rowIndex: 0, target: '/test/other.html' }])
-  expect(newState.decorations).toEqual([9, 10, DecorationType.Link, 0])
-  expect(rendererRpc.invocations).toEqual([['Editor.renderPending', 1]])
+  expect(newState.documentLinks).toStrictEqual([{ columnIndex: 9, endColumnIndex: 19, endRowIndex: 0, rowIndex: 0, target: '/test/other.html' }])
+  expect(newState.decorations).toStrictEqual([9, 10, DecorationType.Link, 0])
+  expect(rendererRpc.invocations).toStrictEqual([['Editor.renderPending', 1]])
 })
 
 test('request - discards links for a changed document', async () => {
@@ -77,7 +77,7 @@ test('request - discards links for a changed document', async () => {
   await request
 
   expect(EditorStates.get(1).newState.documentLinks).toBeUndefined()
-  expect(rendererRpc.invocations).toEqual([])
+  expect(rendererRpc.invocations).toStrictEqual([])
 })
 
 test('request - does not render when there are no links', async () => {
@@ -90,7 +90,7 @@ test('request - does not render when there are no links', async () => {
 
   await EditorDocumentLinks.request(editor)
 
-  expect(rendererRpc.invocations).toEqual([])
+  expect(rendererRpc.invocations).toStrictEqual([])
 })
 
 test('requestIfChanged - debounces requests after edits', async () => {
@@ -107,7 +107,7 @@ test('requestIfChanged - debounces requests after edits', async () => {
   EditorDocumentLinks.requestIfChanged(editor2, editor3)
   EditorDocumentLinks.requestIfChanged(editor3, { ...editor3, deltaY: 10 })
   jest.advanceTimersByTime(EditorDocumentLinks.documentLinksDelay - 1)
-  expect(extensionRpc.invocations).toEqual([])
+  expect(extensionRpc.invocations).toStrictEqual([])
   jest.advanceTimersByTime(1)
 
   expect(extensionRpc.invocations).toHaveLength(1)
@@ -123,5 +123,5 @@ test('requestIfChanged - skips large files', () => {
   EditorDocumentLinks.requestIfChanged({ ...editor, initial: true }, editor)
   jest.runAllTimers()
 
-  expect(extensionRpc.invocations).toEqual([])
+  expect(extensionRpc.invocations).toStrictEqual([])
 })

@@ -64,7 +64,7 @@ test('updateDiagnosticsAll refreshes every open editor', async () => {
 
   await updateDiagnosticsAll()
 
-  expect(extensionManagementWorkerRpc.invocations).toEqual([
+  expect(extensionManagementWorkerRpc.invocations).toStrictEqual([
     [
       'Extensions.streamDiagnosticProvider',
       {
@@ -84,19 +84,19 @@ test('updateDiagnosticsAll refreshes every open editor', async () => {
       },
     ],
   ])
-  expect(EditorStates.get(1)?.newState.diagnostics).toEqual([
+  expect(EditorStates.get(1)?.newState.diagnostics).toStrictEqual([
     {
       message: 'diagnostic for file:///first.js',
       uri: 'file:///first.js',
     },
   ])
-  expect(EditorStates.get(2)?.newState.diagnostics).toEqual([
+  expect(EditorStates.get(2)?.newState.diagnostics).toStrictEqual([
     {
       message: 'diagnostic for file:///second.ts',
       uri: 'file:///second.ts',
     },
   ])
-  expect(rendererWorkerRpc.invocations).toEqual([
+  expect(rendererWorkerRpc.invocations).toStrictEqual([
     ['Workspace.getPath'],
     ['Editor.renderPending', 1],
     ['Layout.handleDiagnosticsChange', 'file:///first.js'],
@@ -154,7 +154,7 @@ test('updateDiagnostics preserves unnecessary tags from extension providers', as
   await updateDiagnostics(editor)
 
   expect(extensionManagementWorkerRpc.invocations[0][0]).toBe('Extensions.streamDiagnosticProvider')
-  expect(EditorStates.get(1)?.newState.diagnostics).toEqual([diagnostic])
+  expect(EditorStates.get(1)?.newState.diagnostics).toStrictEqual([diagnostic])
   const rows = getEditorRowsVirtualDom([['unused', 'Token TokenVariable']], [0], {
     diagnostics: EditorStates.get(1).newState.diagnostics,
     endOfLineDecorations: [],
@@ -165,7 +165,11 @@ test('updateDiagnostics preserves unnecessary tags from extension providers', as
     visibleViewLineIndices: [],
   })
   expect(rows.some((node) => node.className === 'Token TokenVariable EditorTokenUnnecessary')).toBe(true)
-  expect(rendererWorkerRpc.invocations).toEqual([['Workspace.getPath'], ['Editor.renderPending', 1], ['Layout.handleDiagnosticsChange', '/test.ts']])
+  expect(rendererWorkerRpc.invocations).toStrictEqual([
+    ['Workspace.getPath'],
+    ['Editor.renderPending', 1],
+    ['Layout.handleDiagnosticsChange', '/test.ts'],
+  ])
 })
 
 test('updateDiagnostics applies a completed provider before slower providers finish and preserves both results', async () => {
@@ -235,15 +239,15 @@ test('updateDiagnostics applies a completed provider before slower providers fin
   const pendingUpdate = updateDiagnostics(editor)
   await firstRender.promise
 
-  expect(EditorStates.get(1)?.newState.diagnostics).toEqual([fastDiagnostic])
+  expect(EditorStates.get(1)?.newState.diagnostics).toStrictEqual([fastDiagnostic])
   expect(resolveSlowProvider).toBeDefined()
 
   resolveSlowProvider!()
   await pendingUpdate
 
-  expect(EditorStates.get(1)?.newState.diagnostics).toEqual([fastDiagnostic, slowDiagnostic])
+  expect(EditorStates.get(1)?.newState.diagnostics).toStrictEqual([fastDiagnostic, slowDiagnostic])
   expect(extensionManagementWorkerRpc.invocations).toHaveLength(1)
-  expect(rendererWorkerRpc.invocations).toEqual([
+  expect(rendererWorkerRpc.invocations).toStrictEqual([
     ['Workspace.getPath'],
     ['Editor.renderPending', 1],
     ['Layout.handleDiagnosticsChange', '/test.ts'],
@@ -323,7 +327,7 @@ test('updateDiagnostics retains the latest accepted provider results across rapi
 
   const initialUpdate = updateDiagnostics(editor)
   await rendered[1].promise
-  expect(EditorStates.get(1)?.newState.diagnostics).toEqual([getDiagnostic('fast 1'), getDiagnostic('slow 1')])
+  expect(EditorStates.get(1)?.newState.diagnostics).toStrictEqual([getDiagnostic('fast 1'), getDiagnostic('slow 1')])
   await initialUpdate
 
   const secondEdit = { ...EditorStates.get(1).newState, lines: ['const value = 2'] }
@@ -332,7 +336,7 @@ test('updateDiagnostics retains the latest accepted provider results across rapi
   await secondRequestStarted.promise
   await rendered[2].promise
   await diagnosticsChanged[2].promise
-  expect(EditorStates.get(1)?.newState.diagnostics).toEqual([getDiagnostic('fast 2'), getDiagnostic('slow 1')])
+  expect(EditorStates.get(1)?.newState.diagnostics).toStrictEqual([getDiagnostic('fast 2'), getDiagnostic('slow 1')])
 
   const thirdEdit = { ...EditorStates.get(1).newState, lines: ['const value = 3'] }
   EditorStates.set(1, thirdEdit, thirdEdit)
@@ -340,11 +344,11 @@ test('updateDiagnostics retains the latest accepted provider results across rapi
   await thirdRequestStarted.promise
   await rendered[3].promise
   await diagnosticsChanged[3].promise
-  expect(EditorStates.get(1)?.newState.diagnostics).toEqual([getDiagnostic('fast 2'), getDiagnostic('slow 3')])
+  expect(EditorStates.get(1)?.newState.diagnostics).toStrictEqual([getDiagnostic('fast 2'), getDiagnostic('slow 3')])
 
   releaseSecondRequest.resolve()
   await secondUpdate
-  expect(EditorStates.get(1)?.newState.diagnostics).toEqual([getDiagnostic('fast 2'), getDiagnostic('slow 3')])
+  expect(EditorStates.get(1)?.newState.diagnostics).toStrictEqual([getDiagnostic('fast 2'), getDiagnostic('slow 3')])
   releaseThirdRequest.resolve()
   await Promise.all([initialUpdate, secondUpdate, thirdUpdate])
   expect(extensionManagementWorkerRpc.invocations).toHaveLength(3)
@@ -376,7 +380,7 @@ test('updateDiagnostics reports failures through the error worker', async () => 
   EditorStates.set(1, editor as any, editor as any)
 
   await expect(updateDiagnostics(editor)).resolves.toBe(editor)
-  expect(extensionManagementWorkerRpc.invocations).toEqual([
+  expect(extensionManagementWorkerRpc.invocations).toStrictEqual([
     [
       'Extensions.streamDiagnosticProvider',
       {
@@ -387,7 +391,7 @@ test('updateDiagnostics reports failures through the error worker', async () => 
       },
     ],
   ])
-  expect(errorWorkerRpc.invocations).toEqual([
+  expect(errorWorkerRpc.invocations).toStrictEqual([
     ['Errors.prepare', error],
     ['Errors.print', prettyError, 'Failed to update diagnostics: '],
   ])
@@ -519,7 +523,7 @@ test.each(['stale response finishes first', 'fresh response finishes first'])(
     const currentUpdate = editorDiagnosticEffect.apply(edited as any)
     await requested[1].promise
 
-    expect(extensionManagementWorkerRpc.invocations).toEqual([
+    expect(extensionManagementWorkerRpc.invocations).toStrictEqual([
       [
         'Extensions.streamDiagnosticProvider',
         {
@@ -557,8 +561,8 @@ test.each(['stale response finishes first', 'fresh response finishes first'])(
 
     const expectedDiagnosticsAfterStaleResponse = completionOrder === 'stale response finishes first' ? edited.diagnostics : currentDiagnostics
     expect(diagnosticsAfterStaleResponse).toBe(expectedDiagnosticsAfterStaleResponse)
-    expect(EditorStates.get(1)?.newState.diagnostics).toEqual(currentDiagnostics)
-    expect(rendererWorkerRpc.invocations).toEqual([
+    expect(EditorStates.get(1)?.newState.diagnostics).toStrictEqual(currentDiagnostics)
+    expect(rendererWorkerRpc.invocations).toStrictEqual([
       ['Workspace.getPath'],
       ['Editor.renderPending', 1],
       ['Layout.handleDiagnosticsChange', '/test.ts'],
@@ -630,7 +634,7 @@ test('updateDiagnostics preserves scrolling and skips rendering for unchanged em
 
   expect(extensionManagementWorkerRpc.invocations).toHaveLength(1)
   expect(EditorStates.get(1)?.newState.deltaY).toBe(100)
-  expect(rendererWorkerRpc.invocations).toEqual([['Workspace.getPath']])
+  expect(rendererWorkerRpc.invocations).toStrictEqual([['Workspace.getPath']])
 })
 
 test('updateDiagnostics preserves scrolling while diagnostic decorations are calculated', async () => {
@@ -698,7 +702,7 @@ test('updateDiagnostics preserves scrolling while diagnostic decorations are cal
   expect(extensionManagementWorkerRpc.invocations).toHaveLength(1)
   expect(textMeasurementWorkerRpc.invocations).toHaveLength(4)
   expect(EditorStates.get(1)?.newState.deltaY).toBe(100)
-  expect(rendererWorkerRpc.invocations).toEqual([
+  expect(rendererWorkerRpc.invocations).toStrictEqual([
     ['Workspace.getPath'],
     ['Editor.renderPending', 1],
     ['Layout.handleDiagnosticsChange', 'file:///test.ts'],
@@ -779,7 +783,7 @@ test('updateDiagnostics notifies Problems when an edit already cleared the cache
   results = []
   await updateDiagnostics(edited)
   await updateDiagnostics(EditorStates.get(901).newState)
-  expect(rendererRpc.invocations).toEqual([
+  expect(rendererRpc.invocations).toStrictEqual([
     ['Workspace.getPath'],
     ['Editor.renderPending', 901],
     ['Layout.handleDiagnosticsChange', '/test.ts'],
@@ -818,9 +822,9 @@ test('updateDiagnostics clears diagnostics of files ignored by source control wi
   await updateDiagnostics(editor)
   await updateDiagnostics(EditorStates.get(1).newState)
 
-  expect(extensionManagementWorkerRpc.invocations).toEqual([])
-  expect(EditorStates.get(1).newState.diagnostics).toEqual([])
-  expect(rendererWorkerRpc.invocations).toEqual([
+  expect(extensionManagementWorkerRpc.invocations).toStrictEqual([])
+  expect(EditorStates.get(1).newState.diagnostics).toStrictEqual([])
+  expect(rendererWorkerRpc.invocations).toStrictEqual([
     ['Workspace.getPath'],
     ['ExtensionHostSourceControl.getEnabledProviderIds', '', '/repo'],
     ['ExtensionHostSourceControl.getFileDecorations', 'git', ['/repo/.tmp/dist/main.js']],
@@ -843,7 +847,7 @@ test('updateDiagnostics waits successfully for files ignored by source control',
   EditorStates.set(1, editor as any, editor as any)
 
   await expect(updateDiagnostics(editor, 1000)).resolves.toBe(editor)
-  expect(extensionManagementWorkerRpc.invocations).toEqual([])
+  expect(extensionManagementWorkerRpc.invocations).toStrictEqual([])
 })
 
 test('updateDiagnostics queries diagnostic providers for files not ignored by source control', async () => {
@@ -864,8 +868,8 @@ test('updateDiagnostics queries diagnostic providers for files not ignored by so
   await updateDiagnostics(editor)
 
   expect(extensionManagementWorkerRpc.invocations).toHaveLength(1)
-  expect(EditorStates.get(1).newState.diagnostics).toEqual([getDiagnostic('unused variable')])
-  expect(rendererWorkerRpc.invocations.slice(0, 3)).toEqual([
+  expect(EditorStates.get(1).newState.diagnostics).toStrictEqual([getDiagnostic('unused variable')])
+  expect(rendererWorkerRpc.invocations.slice(0, 3)).toStrictEqual([
     ['Workspace.getPath'],
     ['ExtensionHostSourceControl.getEnabledProviderIds', '', '/repo'],
     ['ExtensionHostSourceControl.getFileDecorations', 'git', ['/repo/src/main.ts']],
@@ -897,5 +901,5 @@ test('updateDiagnostics queries diagnostic providers when source control fails',
   await updateDiagnostics(editor)
 
   expect(extensionManagementWorkerRpc.invocations).toHaveLength(1)
-  expect(EditorStates.get(1).newState.diagnostics).toEqual([getDiagnostic('unused variable')])
+  expect(EditorStates.get(1).newState.diagnostics).toStrictEqual([getDiagnostic('unused variable')])
 })

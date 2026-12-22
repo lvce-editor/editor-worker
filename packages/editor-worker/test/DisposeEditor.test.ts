@@ -32,13 +32,13 @@ test('disposes editor widgets and state', async () => {
   }
   EditorStates.set(editorUid, editor as any, editor as any)
 
-  await expect(DisposeEditor.disposeEditor(editorUid)).resolves.toEqual([['Viewlet.setWidgets', 900_001, 1, []]])
+  await expect(DisposeEditor.disposeEditor(editorUid)).resolves.toStrictEqual([['Viewlet.setWidgets', 900_001, 1, []]])
   expect(ColorPickerWorker.invoke).toHaveBeenCalledWith('ColorPicker.dispose', 900_002)
   expect(EditorStates.get(editorUid)).toBeUndefined()
 })
 
 test('does nothing when editor is already disposed', async () => {
-  await expect(DisposeEditor.disposeEditor(900_003)).resolves.toEqual([])
+  await expect(DisposeEditor.disposeEditor(900_003)).resolves.toStrictEqual([])
 })
 
 test('notifies the application after removing a disposed editor from problems', async () => {
@@ -61,7 +61,7 @@ test('notifies the application after removing a disposed editor from problems', 
 
   await DisposeEditor.disposeEditor(editor.uid)
 
-  expect(rendererWorkerRpc.invocations).toEqual([
+  expect(rendererWorkerRpc.invocations).toStrictEqual([
     ['Application.execute', 'test-application', 'Layout.handleDiagnosticsChange', 'app://settings.json'],
   ])
   expect(stateWasRemovedWhenNotified).toBe(true)
@@ -112,7 +112,7 @@ test('clears editor status only for the application whose last editor closed', a
     await DisposeEditor.disposeEditor(second.uid)
     expect(changed).not.toHaveBeenCalled()
     await DisposeEditor.disposeEditor(first.uid)
-    expect(changed.mock.calls).toEqual([[undefined, 'app-a']])
+    expect(changed.mock.calls).toStrictEqual([[undefined, 'app-a']])
   } finally {
     EditorStates.dispose(third.uid)
     EditorListeners.clearAll()

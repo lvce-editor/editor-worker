@@ -11,7 +11,7 @@ test('getIconVirtualDom', () => {
     title: 'Test',
   }
   const dom = GetSearchFieldButtonVirtualDom.getSearchFieldButtonVirtualDom(button)
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       ariaChecked: false,
       childCount: 1,

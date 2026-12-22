@@ -16,13 +16,13 @@ test('gets line decorations from extensions for the clicked row', async () => {
     uri: 'file:///workspace/file.txt',
   } as any
 
-  await expect(getEditorLineDecorations(editor, 1)).resolves.toEqual([
+  await expect(getEditorLineDecorations(editor, 1)).resolves.toStrictEqual([
     {
       rowIndex: 1,
       text: 'Test User, 2026-08-18 • Initial commit',
     },
   ])
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     [
       'onEditorLineDecoration',
       'ExtensionApi.executeEditorLineDecorationProvider',
@@ -48,5 +48,5 @@ test('returns no decorations when an optional provider fails', async () => {
     uri: 'file:///workspace/file.txt',
   } as any
 
-  await expect(getEditorLineDecorations(editor, 0)).resolves.toEqual([])
+  await expect(getEditorLineDecorations(editor, 0)).resolves.toStrictEqual([])
 })

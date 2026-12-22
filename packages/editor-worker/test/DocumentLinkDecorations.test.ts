@@ -10,7 +10,7 @@ test('detectAllLinksAsDecorations - merges provider links with regex links sorte
     documentLinks: [{ ...link, endRowIndex: 1, rowIndex: 1 }],
     lines: ['https://a.com', '<a href="other.html">'],
   }
-  expect(LinkDetection.detectAllLinksAsDecorations(editor)).toEqual([0, 13, DecorationType.Link, 0, 23, 10, DecorationType.Link, 0])
+  expect(LinkDetection.detectAllLinksAsDecorations(editor)).toStrictEqual([0, 13, DecorationType.Link, 0, 23, 10, DecorationType.Link, 0])
 })
 
 test('detectAllLinksAsDecorations - provider links win over overlapping regex links', () => {
@@ -18,7 +18,7 @@ test('detectAllLinksAsDecorations - provider links win over overlapping regex li
     documentLinks: [{ columnIndex: 9, endColumnIndex: 28, endRowIndex: 0, rowIndex: 0, target: 'https://example.com/' }],
     lines: ['<a href="https://example.com/">'],
   }
-  expect(LinkDetection.detectAllLinksAsDecorations(editor)).toEqual([9, 19, DecorationType.Link, 0])
+  expect(LinkDetection.detectAllLinksAsDecorations(editor)).toStrictEqual([9, 19, DecorationType.Link, 0])
 })
 
 test('detectAllLinksAsDecorations - ignores provider links outside of the document', () => {
@@ -26,11 +26,11 @@ test('detectAllLinksAsDecorations - ignores provider links outside of the docume
     documentLinks: [{ ...link, endRowIndex: 3, rowIndex: 3 }],
     lines: ['abc'],
   }
-  expect(LinkDetection.detectAllLinksAsDecorations(editor)).toEqual([])
+  expect(LinkDetection.detectAllLinksAsDecorations(editor)).toStrictEqual([])
 })
 
 test('detectAllLinksAsDecorations - skips large files', () => {
-  expect(LinkDetection.detectAllLinksAsDecorations({ documentLinks: [link], largeFile: true, lines: ['<a href="other.html">'] })).toEqual([])
+  expect(LinkDetection.detectAllLinksAsDecorations({ documentLinks: [link], largeFile: true, lines: ['<a href="other.html">'] })).toStrictEqual([])
 })
 
 test('getDocumentLinkAtOffset - returns the provider link at the offset', () => {
@@ -47,5 +47,5 @@ test('updateLinkDecorations - keeps other decorations', () => {
     documentLinks: [link],
     lines: ['<a href="other.html">'],
   }
-  expect(updateLinkDecorations(editor)).toEqual([0, 2, 99, 0, 9, 10, DecorationType.Link, 0])
+  expect(updateLinkDecorations(editor)).toStrictEqual([0, 2, 99, 0, 9, 10, DecorationType.Link, 0])
 })

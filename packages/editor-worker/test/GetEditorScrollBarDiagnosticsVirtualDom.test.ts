@@ -3,7 +3,7 @@ import { getEditorScrollBarDiagnosticsVirtualDom } from '../src/parts/GetEditorS
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
 test('renders an empty track even when no scrollbar or diagnostics are needed', () => {
-  expect(getEditorScrollBarDiagnosticsVirtualDom([])).toEqual([
+  expect(getEditorScrollBarDiagnosticsVirtualDom([])).toStrictEqual([
     {
       childCount: 0,
       className: 'ScrollBarDiagnostics',
@@ -18,7 +18,7 @@ test('renders error and warning markers', () => {
       { height: 3, top: 10, type: 'error' },
       { height: 3, top: 20, type: 'warning' },
     ]),
-  ).toEqual([
+  ).toStrictEqual([
     {
       childCount: 2,
       className: 'ScrollBarDiagnostics',
@@ -44,5 +44,5 @@ test('renders error and warning markers', () => {
 test('uses error styling for unknown severities', () => {
   const dom = getEditorScrollBarDiagnosticsVirtualDom([{ height: 3, top: 10, type: 'unknown' }])
 
-  expect(dom[1]).toEqual(expect.objectContaining({ className: 'ScrollBarDiagnostic ScrollBarDiagnosticError' }))
+  expect(dom[1]).toStrictEqual(expect.objectContaining({ className: 'ScrollBarDiagnostic ScrollBarDiagnosticError' }))
 })

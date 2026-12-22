@@ -32,8 +32,8 @@ test('getEditorSourceActions returns matching extension contributions', async ()
     'Extensions.getAllExtensions': () => [{ codeActions: [action, { languageId: 'javascript', name: 'Other' }] }, {}],
   })
 
-  await expect(getEditorSourceActions(editorId)).resolves.toEqual([action])
-  expect(mockRpc.invocations).toEqual([['Extensions.getAllExtensions', '/assets', 7]])
+  await expect(getEditorSourceActions(editorId)).resolves.toStrictEqual([action])
+  expect(mockRpc.invocations).toStrictEqual([['Extensions.getAllExtensions', '/assets', 7]])
 })
 
 test('getEditorSourceActions excludes contributions from disabled extensions', async () => {
@@ -67,10 +67,10 @@ test('getEditorSourceActions excludes contributions from disabled extensions', a
     ],
   })
 
-  await expect(getEditorSourceActions(editorId)).resolves.toEqual([eslintAction])
-  expect(mockRpc.invocations).toEqual([['Extensions.getAllExtensions', '/assets', 7]])
+  await expect(getEditorSourceActions(editorId)).resolves.toStrictEqual([eslintAction])
+  expect(mockRpc.invocations).toStrictEqual([['Extensions.getAllExtensions', '/assets', 7]])
 })
 
 test('getEditorSourceActions returns no actions without an editor id', async () => {
-  await expect(getEditorSourceActions()).resolves.toEqual([])
+  await expect(getEditorSourceActions()).resolves.toStrictEqual([])
 })

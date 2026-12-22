@@ -12,5 +12,5 @@ test('returns the visible editor row range with an exclusive end', () => {
   }
   EditorStates.set(editorUid, editor as any, editor as any)
 
-  expect(getVisibleLineRange(editorUid)).toEqual([1, 4])
+  expect(getVisibleLineRange(editorUid)).toStrictEqual([1, 4])
 })

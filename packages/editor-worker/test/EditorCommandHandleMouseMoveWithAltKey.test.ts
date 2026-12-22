@@ -36,7 +36,7 @@ test('handleMouseMoveWithAltKey - decorates the hovered word when a definition e
 
   const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 90, 10)
 
-  expect(result.decorations).toEqual([7, 6, DecorationType.DefinitionLink, 0])
+  expect(result.decorations).toStrictEqual([7, 6, DecorationType.DefinitionLink, 0])
   expect(mockRpc.invocations[0][4]).toBe(9)
 })
 
@@ -48,7 +48,7 @@ test('handleMouseMoveWithAltKey - computes offsets on later lines', async () => 
 
   const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 20, 25)
 
-  expect(result.decorations).toEqual([6, 6, DecorationType.DefinitionLink, 0])
+  expect(result.decorations).toStrictEqual([6, 6, DecorationType.DefinitionLink, 0])
   expect(mockRpc.invocations[0][4]).toBe(8)
 })
 
@@ -60,7 +60,7 @@ test('handleMouseMoveWithAltKey - preserves existing decorations', async () => {
 
   const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 20, 10)
 
-  expect(result.decorations).toEqual([10, 3, DecorationType.Link, 0, 0, 6, DecorationType.DefinitionLink, 0])
+  expect(result.decorations).toStrictEqual([10, 3, DecorationType.Link, 0, 0, 6, DecorationType.DefinitionLink, 0])
 })
 
 test('handleMouseMoveWithAltKey - replaces a previous definition link', async () => {
@@ -71,7 +71,7 @@ test('handleMouseMoveWithAltKey - replaces a previous definition link', async ()
 
   const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 90, 10)
 
-  expect(result.decorations).toEqual([7, 6, DecorationType.DefinitionLink, 0])
+  expect(result.decorations).toStrictEqual([7, 6, DecorationType.DefinitionLink, 0])
 })
 
 test('handleMouseMoveWithAltKey - avoids another provider request within the decorated word', async () => {
@@ -83,7 +83,7 @@ test('handleMouseMoveWithAltKey - avoids another provider request within the dec
   const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 40, 10)
 
   expect(result).toBe(editor)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleMouseMoveWithAltKey - clears the previous link when there is no definition', async () => {
@@ -94,7 +94,7 @@ test('handleMouseMoveWithAltKey - clears the previous link when there is no defi
 
   const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 0, 10)
 
-  expect(result.decorations).toEqual([])
+  expect(result.decorations).toStrictEqual([])
 })
 
 test('handleMouseMoveWithAltKey - clears the previous link when no provider exists', async () => {
@@ -105,7 +105,7 @@ test('handleMouseMoveWithAltKey - clears the previous link when no provider exis
 
   const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 0, 10)
 
-  expect(result.decorations).toEqual([])
+  expect(result.decorations).toStrictEqual([])
 })
 
 test('handleMouseMoveWithAltKey - does not request a definition over whitespace', async () => {
@@ -116,8 +116,8 @@ test('handleMouseMoveWithAltKey - does not request a definition over whitespace'
 
   const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 0, 10)
 
-  expect(result.decorations).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result.decorations).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleMouseMoveWithAltKey - rethrows definition provider errors', async () => {

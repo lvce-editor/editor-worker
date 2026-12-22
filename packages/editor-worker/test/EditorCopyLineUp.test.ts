@@ -27,6 +27,6 @@ test('editorCopyLineUp', async () => {
     undoStack: [],
   }
   const newEditor = await EditorCopyLineUp.copyLineUp(editor)
-  expect(newEditor.lines).toEqual(['line 1', 'line 2', 'line 3', 'line 3'])
-  expect(newEditor.selections).toEqual(new Uint32Array([3, 0, 3, 0]))
+  expect(newEditor.lines).toStrictEqual(['line 1', 'line 2', 'line 3', 'line 3'])
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([3, 0, 3, 0]))
 })

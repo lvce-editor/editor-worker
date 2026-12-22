@@ -22,7 +22,7 @@ test('resize updates bounds and visible lines', () => {
     y: 2,
   }
 
-  expect(Resize.resize(state, { height: 60, width: 120, x: 10, y: 20 })).toEqual({
+  expect(Resize.resize(state, { height: 60, width: 120, x: 10, y: 20 })).toStrictEqual({
     columnWidth: 9,
     deltaY: 0,
     finalDeltaY: 40,
@@ -62,7 +62,7 @@ test('resize clamps scroll position when height increases', () => {
     y: 2,
   }
 
-  expect(Resize.resize(state, { height: 400 })).toEqual({
+  expect(Resize.resize(state, { height: 400 })).toStrictEqual({
     columnWidth: 9,
     deltaY: 1600,
     finalDeltaY: 1600,
@@ -99,8 +99,8 @@ test('resize reserves minimap width while preserving the outer width', () => {
     y: 0,
   }
 
-  expect(Resize.resize(state, {})).toEqual(expect.objectContaining({ outerWidth: 800, width: 680 }))
-  expect(Resize.resize(state, { width: 900 })).toEqual(expect.objectContaining({ outerWidth: 900, width: 780 }))
+  expect(Resize.resize(state, {})).toStrictEqual(expect.objectContaining({ outerWidth: 800, width: 680 }))
+  expect(Resize.resize(state, { width: 900 })).toStrictEqual(expect.objectContaining({ outerWidth: 900, width: 780 }))
 })
 
 test('resize reserves breadcrumb height while preserving the outer height', () => {
@@ -120,8 +120,8 @@ test('resize reserves breadcrumb height while preserving the outer height', () =
     y: 0,
   }
 
-  expect(Resize.resize(state, {})).toEqual(expect.objectContaining({ height: 78, numberOfVisibleLines: 3, outerHeight: 100 }))
-  expect(Resize.resize(state, { height: 122 })).toEqual(expect.objectContaining({ height: 100, numberOfVisibleLines: 5, outerHeight: 122 }))
+  expect(Resize.resize(state, {})).toStrictEqual(expect.objectContaining({ height: 78, numberOfVisibleLines: 3, outerHeight: 100 }))
+  expect(Resize.resize(state, { height: 122 })).toStrictEqual(expect.objectContaining({ height: 100, numberOfVisibleLines: 5, outerHeight: 122 }))
 })
 
 test('resize is available as an editor command', () => {

@@ -34,11 +34,11 @@ const createState = (overrides: Record<string, unknown> = {}) => ({
 })
 
 test('returns no breadcrumbs when disabled', () => {
-  expect(getEditorBreadcrumbs(createState({ breadcrumbsEnabled: false }))).toEqual([])
+  expect(getEditorBreadcrumbs(createState({ breadcrumbsEnabled: false }))).toStrictEqual([])
 })
 
 test('returns workspace-relative file breadcrumbs', () => {
-  expect(getEditorBreadcrumbs(createState({ documentSymbols: [] }))).toEqual([
+  expect(getEditorBreadcrumbs(createState({ documentSymbols: [] }))).toStrictEqual([
     { kind: 'file', label: 'src' },
     { kind: 'file', label: 'components' },
     { kind: 'file', label: 'App.ts' },
@@ -46,7 +46,7 @@ test('returns workspace-relative file breadcrumbs', () => {
 })
 
 test('appends the complete active symbol hierarchy', () => {
-  expect(getEditorBreadcrumbs(createState())).toEqual([
+  expect(getEditorBreadcrumbs(createState())).toStrictEqual([
     { kind: 'file', label: 'src' },
     { kind: 'file', label: 'components' },
     { kind: 'file', label: 'App.ts' },
@@ -57,7 +57,7 @@ test('appends the complete active symbol hierarchy', () => {
 
 test('shows only the containing parent outside a nested symbol', () => {
   const selections = new Uint32Array([0, 1, 0, 1])
-  expect(getEditorBreadcrumbs(createState({ selections }))).toEqual([
+  expect(getEditorBreadcrumbs(createState({ selections }))).toStrictEqual([
     { kind: 'file', label: 'src' },
     { kind: 'file', label: 'components' },
     { kind: 'file', label: 'App.ts' },
@@ -67,7 +67,7 @@ test('shows only the containing parent outside a nested symbol', () => {
 
 test('omits symbols when the cursor is outside their ranges', () => {
   const selections = new Uint32Array([4, 10, 4, 10])
-  expect(getEditorBreadcrumbs(createState({ selections }))).toEqual([
+  expect(getEditorBreadcrumbs(createState({ selections }))).toStrictEqual([
     { kind: 'file', label: 'src' },
     { kind: 'file', label: 'components' },
     { kind: 'file', label: 'App.ts' },
@@ -82,7 +82,7 @@ test('falls back to the file name outside a workspace', () => {
         uri: 'file:///other/project/Example.ts',
       }),
     ),
-  ).toEqual([{ kind: 'file', label: 'Example.ts' }])
+  ).toStrictEqual([{ kind: 'file', label: 'Example.ts' }])
 })
 
 test('decodes breadcrumb path segments', () => {
@@ -93,7 +93,7 @@ test('decodes breadcrumb path segments', () => {
         uri: 'file:///workspace/my%20folder/Example.ts',
       }),
     ),
-  ).toEqual([
+  ).toStrictEqual([
     { kind: 'file', label: 'my folder' },
     { kind: 'file', label: 'Example.ts' },
   ])

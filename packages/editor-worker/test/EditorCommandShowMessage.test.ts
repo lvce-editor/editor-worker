@@ -23,7 +23,7 @@ test('editorShowMessage positions an overlay message at the scrolled cursor', as
 
   const newEditor = await EditorCommandShowMessage.editorShowMessage(editor, 2, 3, 'No definition found', false)
 
-  expect(newEditor.widgets).toEqual([
+  expect(newEditor.widgets).toStrictEqual([
     {
       id: 9,
       newState: {
@@ -60,7 +60,7 @@ test('editorShowMessage replaces an existing overlay message widget', async () =
 
   const newEditor = await EditorCommandShowMessage.editorShowMessage(editorWithMessage, 3, 4, 'Second message', false)
 
-  expect(newEditor.widgets).toEqual([
+  expect(newEditor.widgets).toStrictEqual([
     {
       id: 9,
       newState: {

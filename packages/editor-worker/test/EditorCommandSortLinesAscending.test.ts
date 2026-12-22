@@ -25,7 +25,7 @@ test('sortLinesAscending - two unsorted lines', async () => {
     undoStack: [],
   }
   const newEditor = await EditorCommandSortLinesAscending.sortLinesAscending(editor)
-  expect(newEditor.lines).toEqual(['a', 'b'])
+  expect(newEditor.lines).toStrictEqual(['a', 'b'])
 })
 
 // TODO
@@ -36,5 +36,5 @@ test.skip('sortLinesAscending - with underscores - https://github.com/microsoft/
     undoStack: [],
   }
   const newEditor = await EditorCommandSortLinesAscending.sortLinesAscending(editor)
-  expect(newEditor.lines).toEqual(['a_b.txt', 'a_b_c.txt'])
+  expect(newEditor.lines).toStrictEqual(['a_b.txt', 'a_b_c.txt'])
 })

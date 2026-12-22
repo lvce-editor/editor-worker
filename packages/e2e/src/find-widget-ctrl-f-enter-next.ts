@@ -51,7 +51,6 @@ eventX five`
   await editorRow.click()
   await expect(editorInput).toBeFocused()
   // Native focus precedes the asynchronous editor focus/keybinding update.
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Editor.handleFocus')
   await KeyBoard.press('Control+f')
   await expect(findWidgetInput).toBeFocused()

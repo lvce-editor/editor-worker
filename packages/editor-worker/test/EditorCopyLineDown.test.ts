@@ -242,10 +242,10 @@ test('editorCopyLineDown - undo restores a copied line', async () => {
   const copiedEditor = await EditorCopyLineDown.copyLineDown(editor)
   const undoneEditor = await EditorCommandUndo.undo(copiedEditor)
 
-  expect(undoneEditor.lines).toEqual(['one', 'two'])
-  expect(undoneEditor.selections).toEqual(EditorSelection.fromRange(0, 1, 0, 1))
+  expect(undoneEditor.lines).toStrictEqual(['one', 'two'])
+  expect(undoneEditor.selections).toStrictEqual(EditorSelection.fromRange(0, 1, 0, 1))
 
   const redoneEditor = await EditorCommandRedo.redo(undoneEditor)
-  expect(redoneEditor.lines).toEqual(['one', 'one', 'two'])
-  expect(redoneEditor.selections).toEqual(EditorSelection.fromRange(1, 1, 1, 1))
+  expect(redoneEditor.lines).toStrictEqual(['one', 'one', 'two'])
+  expect(redoneEditor.selections).toStrictEqual(EditorSelection.fromRange(1, 1, 1, 1))
 })

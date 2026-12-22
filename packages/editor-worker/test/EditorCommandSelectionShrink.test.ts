@@ -22,7 +22,7 @@ test('restores smart selections in reverse order', () => {
   const secondResult = selectionShrink(firstResult)
 
   expect(firstResult.selections).toBe(identifier)
-  expect(firstResult.cursorUndoStack).toEqual([cursor])
+  expect(firstResult.cursorUndoStack).toStrictEqual([cursor])
   expect(secondResult.selections).toBe(cursor)
-  expect(secondResult.cursorUndoStack).toEqual([])
+  expect(secondResult.cursorUndoStack).toStrictEqual([])
 })

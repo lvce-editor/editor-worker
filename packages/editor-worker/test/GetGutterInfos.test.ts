@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import { getGutterInfos } from '../src/parts/GetGutterInfos/GetGutterInfos.ts'
 
 test('marks breakpoint rows in the visible gutter', () => {
-  expect(getGutterInfos(1, 4, [2])).toEqual([
+  expect(getGutterInfos(1, 4, [2])).toStrictEqual([
     2,
     {
       isBreakpoint: true,
@@ -13,7 +13,7 @@ test('marks breakpoint rows in the visible gutter', () => {
 })
 
 test('hides line numbers while preserving breakpoint markers', () => {
-  expect(getGutterInfos(0, 2, [1], false)).toEqual([
+  expect(getGutterInfos(0, 2, [1], false)).toStrictEqual([
     '',
     {
       isBreakpoint: true,
@@ -23,7 +23,7 @@ test('hides line numbers while preserving breakpoint markers', () => {
 })
 
 test('marks the lightbulb row and preserves breakpoint state', () => {
-  expect(getGutterInfos(1, 4, [2], true, undefined, 2)).toEqual([
+  expect(getGutterInfos(1, 4, [2], true, undefined, 2)).toStrictEqual([
     2,
     {
       isBreakpoint: true,
@@ -40,7 +40,7 @@ test('includes gutter decorations on matching rows', () => {
       { rowIndex: 0, type: 'added' },
       { rowIndex: 2, type: 'modified' },
     ]),
-  ).toEqual([
+  ).toStrictEqual([
     {
       gutterDecorations: [{ rowIndex: 0, type: 'added' }],
       lineNumber: 1,
@@ -56,7 +56,7 @@ test('includes gutter decorations on matching rows', () => {
 })
 
 test('preserves gutter decorations when line numbers are hidden', () => {
-  expect(getGutterInfos(0, 1, [], false, undefined, -1, [{ rowIndex: 0, type: 'deleted' }])).toEqual([
+  expect(getGutterInfos(0, 1, [], false, undefined, -1, [{ rowIndex: 0, type: 'deleted' }])).toStrictEqual([
     {
       gutterDecorations: [{ rowIndex: 0, type: 'deleted' }],
       lineNumber: 1,
@@ -66,5 +66,5 @@ test('preserves gutter decorations when line numbers are hidden', () => {
 })
 
 test('adds an unnumbered gutter row for merge conflict actions', () => {
-  expect(getGutterInfos(0, 2, [], true, [0, -2, 1])).toEqual([1, { isMergeConflictActions: true, lineNumber: 0, showLineNumber: false }, 2])
+  expect(getGutterInfos(0, 2, [], true, [0, -2, 1])).toStrictEqual([1, { isMergeConflictActions: true, lineNumber: 0, showLineNumber: false }, 2])
 })

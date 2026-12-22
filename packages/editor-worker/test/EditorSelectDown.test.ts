@@ -20,7 +20,7 @@ test.each([
   ['preserves both columns', [3, 2, 1, 3], [3, 2, 2, 3]],
   ['updates every cursor independently', [3, 0, 1, 0, 0, 2, 2, 2], [3, 0, 2, 0, 0, 2, 3, 2]],
 ])('%s', (name, selections, expected) => {
-  expect(selectDown(selections)).toEqual(new Uint32Array(expected))
+  expect(selectDown(selections)).toStrictEqual(new Uint32Array(expected))
 })
 
 test('does not mutate the existing selections', () => {
@@ -31,7 +31,7 @@ test('does not mutate the existing selections', () => {
     selections,
   }
   EditorSelectDown.selectDown(editor)
-  expect(selections).toEqual(new Uint32Array([3, 0, 1, 0]))
+  expect(selections).toStrictEqual(new Uint32Array([3, 0, 1, 0]))
 })
 
 test('selectDown - scrolls to reveal the active end', () => {

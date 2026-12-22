@@ -47,9 +47,9 @@ const getRanges = (editor: any): readonly LinkedEditingRange[] | undefined => Li
 test('typing inside the opening tag also edits the closing tag', async () => {
   const editor = createEditor(['<div></div>'], [0, 4, 0, 4], divRanges)
   const newEditor = await EditorCommandType.type(editor, 'x')
-  expect(newEditor.lines).toEqual(['<divx></divx>'])
-  expect(newEditor.selections).toEqual(new Uint32Array([0, 5, 0, 5]))
-  expect(getRanges(newEditor)).toEqual([
+  expect(newEditor.lines).toStrictEqual(['<divx></divx>'])
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 5, 0, 5]))
+  expect(getRanges(newEditor)).toStrictEqual([
     { endColumnIndex: 5, rowIndex: 0, startColumnIndex: 1 },
     { endColumnIndex: 12, rowIndex: 0, startColumnIndex: 8 },
   ])
@@ -60,15 +60,15 @@ test('typing inside the opening tag also edits the closing tag', async () => {
 test('typing inside the closing tag also edits the opening tag and keeps the cursor in the closing tag', async () => {
   const editor = createEditor(['<div></div>'], [0, 7, 0, 7], divRanges)
   const newEditor = await EditorCommandType.type(editor, 'a')
-  expect(newEditor.lines).toEqual(['<adiv></adiv>'])
-  expect(newEditor.selections).toEqual(new Uint32Array([0, 9, 0, 9]))
+  expect(newEditor.lines).toStrictEqual(['<adiv></adiv>'])
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 9, 0, 9]))
 })
 
 test('replacing a selected tag name edits all linked ranges', async () => {
   const editor = createEditor(['<div></div>'], [0, 1, 0, 4], divRanges)
   const newEditor = await EditorCommandType.type(editor, 'span')
-  expect(newEditor.lines).toEqual(['<span></span>'])
-  expect(newEditor.selections).toEqual(new Uint32Array([0, 5, 0, 5]))
+  expect(newEditor.lines).toStrictEqual(['<span></span>'])
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 5, 0, 5]))
 })
 
 test('ranges on different lines', async () => {
@@ -79,30 +79,30 @@ test('ranges on different lines', async () => {
   ]
   const editor = createEditor(lines, [2, 5, 2, 5], ranges)
   const newEditor = await DeleteCharacterLeft.deleteCharacterLeft(editor)
-  expect(newEditor.lines).toEqual(['<di>', '  text', '</di>'])
-  expect(newEditor.selections).toEqual(new Uint32Array([2, 4, 2, 4]))
+  expect(newEditor.lines).toStrictEqual(['<di>', '  text', '</di>'])
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([2, 4, 2, 4]))
 })
 
 test('delete left and delete right are mirrored', async () => {
   const editor = createEditor(['<div></div>'], [0, 2, 0, 2], divRanges)
   const afterDeleteLeft = await DeleteCharacterLeft.deleteCharacterLeft(editor)
-  expect(afterDeleteLeft.lines).toEqual(['<iv></iv>'])
+  expect(afterDeleteLeft.lines).toStrictEqual(['<iv></iv>'])
   const afterDeleteRight = await DeleteCharacterRight.deleteCharacterRight(afterDeleteLeft)
-  expect(afterDeleteRight.lines).toEqual(['<v></v>'])
+  expect(afterDeleteRight.lines).toStrictEqual(['<v></v>'])
 })
 
 test('paste is mirrored', async () => {
   const editor = createEditor(['<div></div>'], [0, 1, 0, 4], divRanges)
   const newEditor = await EditorCommandPasteText.pasteText(editor, 'section')
-  expect(newEditor.lines).toEqual(['<section></section>'])
+  expect(newEditor.lines).toStrictEqual(['<section></section>'])
 })
 
 test('undo reverts all linked edits in one step', async () => {
   const editor = createEditor(['<div></div>'], [0, 1, 0, 4], divRanges)
   const newEditor = await EditorCommandType.type(editor, 'span')
   const undone = await EditorCommandUndo.undo(newEditor)
-  expect(undone.lines).toEqual(['<div></div>'])
-  expect(undone.selections).toEqual(new Uint32Array([0, 1, 0, 4]))
+  expect(undone.lines).toStrictEqual(['<div></div>'])
+  expect(undone.selections).toStrictEqual(new Uint32Array([0, 1, 0, 4]))
 })
 
 test('consecutive typing is merged into one undo step', async () => {
@@ -110,11 +110,11 @@ test('consecutive typing is merged into one undo step', async () => {
   for (const character of 'abc') {
     editor = await EditorCommandType.type(editor, character)
   }
-  expect(editor.lines).toEqual(['<divabc></divabc>'])
+  expect(editor.lines).toStrictEqual(['<divabc></divabc>'])
   expect(editor.undoStack).toHaveLength(1)
   const undone = await EditorCommandUndo.undo(editor)
-  expect(undone.lines).toEqual(['<div></div>'])
-  expect(undone.selections).toEqual(new Uint32Array([0, 4, 0, 4]))
+  expect(undone.lines).toStrictEqual(['<div></div>'])
+  expect(undone.selections).toStrictEqual(new Uint32Array([0, 4, 0, 4]))
 })
 
 test('edit outside the ranges ends linked editing', async () => {
@@ -127,42 +127,42 @@ test('edit outside the ranges ends linked editing', async () => {
     ],
   )
   const newEditor = await EditorCommandType.type(editor, 'x')
-  expect(newEditor.lines).toEqual(['<div>x </div>'])
+  expect(newEditor.lines).toStrictEqual(['<div>x </div>'])
   expect(newEditor.linkedEditing).toBeUndefined()
 })
 
 test('content not matching the word pattern ends linked editing', async () => {
   const editor = createEditor(['<div></div>'], [0, 4, 0, 4], divRanges, '[a-z]+')
   const newEditor = await EditorCommandType.type(editor, ' ')
-  expect(newEditor.lines).toEqual(['<div ></div>'])
+  expect(newEditor.lines).toStrictEqual(['<div ></div>'])
   expect(newEditor.linkedEditing).toBeUndefined()
   const next = await EditorCommandType.type(newEditor, 'x')
-  expect(next.lines).toEqual(['<div x></div>'])
+  expect(next.lines).toStrictEqual(['<div x></div>'])
 })
 
 test('default word pattern rejects whitespace', async () => {
   const editor = createEditor(['<div></div>'], [0, 4, 0, 4], divRanges)
   const newEditor = await EditorCommandType.type(editor, ' ')
-  expect(newEditor.lines).toEqual(['<div ></div>'])
+  expect(newEditor.lines).toStrictEqual(['<div ></div>'])
 })
 
 test('multiple cursors are not linked', async () => {
   const editor = createEditor(['<div></div>'], [0, 4, 0, 4, 0, 10, 0, 10], divRanges)
   const newEditor = await EditorCommandType.type(editor, 'x')
-  expect(newEditor.lines).toEqual(['<divx></divx>'])
+  expect(newEditor.lines).toStrictEqual(['<divx></divx>'])
   expect(newEditor.linkedEditing).toBeUndefined()
 })
 
 test('stale ranges are ignored', async () => {
   const editor = { ...createEditor(['<div></div>'], [0, 4, 0, 4], divRanges), lines: ['<div></div>'] }
   const newEditor = await EditorCommandType.type(editor, 'x')
-  expect(newEditor.lines).toEqual(['<divx></div>'])
+  expect(newEditor.lines).toStrictEqual(['<divx></div>'])
 })
 
 test('disabled setting is respected', async () => {
   const editor = { ...createEditor(['<div></div>'], [0, 4, 0, 4], divRanges), linkedEditingEnabled: false }
   const newEditor = await EditorCommandType.type(editor, 'x')
-  expect(newEditor.lines).toEqual(['<divx></div>'])
+  expect(newEditor.lines).toStrictEqual(['<divx></div>'])
 })
 
 test('toLinkedEditingRanges converts offsets', () => {
@@ -176,7 +176,7 @@ test('toLinkedEditingRanges converts offsets', () => {
       ],
       2,
     ),
-  ).toEqual([
+  ).toStrictEqual([
     { endColumnIndex: 4, rowIndex: 0, startColumnIndex: 1 },
     { endColumnIndex: 5, rowIndex: 1, startColumnIndex: 2 },
   ])

@@ -49,5 +49,5 @@ test('clicking uses the configured editor letter spacing', async () => {
 
   const result = await EditorCommandHandleMouseDown.handleMouseDown(editor as any, 0, false, false, 47, 0, 1)
 
-  expect(result.selections).toEqual(new Uint32Array([0, 5, 0, 5]))
+  expect(result.selections).toStrictEqual(new Uint32Array([0, 5, 0, 5]))
 })

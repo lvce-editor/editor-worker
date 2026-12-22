@@ -18,7 +18,7 @@ test('getEditorContentVirtualDom', () => {
     textInfos: [['x', 'Token X']],
   })
 
-  expect(dom[0]).toEqual({
+  expect(dom[0]).toStrictEqual({
     childCount: 5,
     className: 'EditorContent',
     onMouseMove: DomEventListenerFunctions.HandleMouseMove,
@@ -26,12 +26,12 @@ test('getEditorContentVirtualDom', () => {
     type: VirtualDomElements.Div,
   })
 
-  expect(dom.find((node) => node.className === 'ScrollBarThumb ScrollBarThumbVertical')).toEqual({
+  expect(dom.find((node) => node.className === 'ScrollBarThumb ScrollBarThumbVertical')).toStrictEqual({
     childCount: 0,
     className: 'ScrollBarThumb ScrollBarThumbVertical',
     type: VirtualDomElements.Div,
   })
-  expect(dom.find((node) => node.className === 'ScrollBarThumb ScrollBarThumbHorizontal')).toEqual({
+  expect(dom.find((node) => node.className === 'ScrollBarThumb ScrollBarThumbHorizontal')).toStrictEqual({
     childCount: 0,
     className: 'ScrollBarThumb ScrollBarThumbHorizontal',
     style: 'width:24px;translate:0px 0px',

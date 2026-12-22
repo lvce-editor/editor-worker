@@ -16,14 +16,14 @@ test('toDocumentLinks - converts offsets to positions', () => {
       { endOffset: 50, startOffset: 44, target: '/test/app.js' },
       { endOffset: 19, startOffset: 9, target: '/test/other.html', tooltip: 'Open file' },
     ]),
-  ).toEqual([
+  ).toStrictEqual([
     { columnIndex: 9, endColumnIndex: 19, endRowIndex: 0, rowIndex: 0, target: '/test/other.html', tooltip: 'Open file' },
     { columnIndex: 22, endColumnIndex: 28, endRowIndex: 1, rowIndex: 1, target: '/test/app.js' },
   ])
 })
 
 test('toDocumentLinks - supports links spanning lines and ending at the document end', () => {
-  expect(toDocumentLinks(['ab', 'cd'], [{ endOffset: 5, startOffset: 1, target: '/x' }])).toEqual([
+  expect(toDocumentLinks(['ab', 'cd'], [{ endOffset: 5, startOffset: 1, target: '/x' }])).toStrictEqual([
     { columnIndex: 1, endColumnIndex: 2, endRowIndex: 1, rowIndex: 0, target: '/x' },
   ])
 })
@@ -42,8 +42,8 @@ test('toDocumentLinks - ignores invalid links', () => {
         { endOffset: 1.5, startOffset: 0, target: '/x' },
       ],
     ),
-  ).toEqual([])
-  expect(toDocumentLinks(['abc'], undefined)).toEqual([])
+  ).toStrictEqual([])
+  expect(toDocumentLinks(['abc'], undefined)).toStrictEqual([])
 })
 
 test('getDocumentLinks - requests document links from extensions', async () => {
@@ -53,8 +53,10 @@ test('getDocumentLinks - requests document links from extensions', async () => {
       result: [{ endOffset: 19, startOffset: 9, target: '/test/other.html' }],
     }),
   })
-  expect(await getDocumentLinks(editor)).toEqual([{ columnIndex: 9, endColumnIndex: 19, endRowIndex: 0, rowIndex: 0, target: '/test/other.html' }])
-  expect(mockRpc.invocations).toEqual([
+  expect(await getDocumentLinks(editor)).toStrictEqual([
+    { columnIndex: 9, endColumnIndex: 19, endRowIndex: 0, rowIndex: 0, target: '/test/other.html' },
+  ])
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'Extensions.executeLanguageProvider',
       'document link',
@@ -70,11 +72,11 @@ test('getDocumentLinks - returns no links when the provider fails', async () => 
       throw new Error('No document link provider found for html')
     },
   })
-  expect(await getDocumentLinks(editor)).toEqual([])
+  expect(await getDocumentLinks(editor)).toStrictEqual([])
 })
 
 test('getDocumentLinks - skips large files', async () => {
   using mockRpc = ExtensionManagementWorker.registerMockRpc({})
-  expect(await getDocumentLinks({ ...editor, largeFile: true })).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(await getDocumentLinks({ ...editor, largeFile: true })).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

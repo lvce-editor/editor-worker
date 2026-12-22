@@ -119,7 +119,7 @@ test('handleInput preserves an editor transition while the widget remains open',
 
   const result = await handleInput(editorUid, 'value')
 
-  expect(result.lines).toEqual(['after'])
+  expect(result.lines).toStrictEqual(['after'])
   expect(result.widgets[0].newState.commands).toBe(renderCommands)
   expect(Editors.get(editorUid).oldState).toBe(originalEditor)
   expect(Editors.get(editorUid).newState).toBe(result)

@@ -5,7 +5,7 @@ import * as GetCodeGeneratorVirtualDom from '../src/parts/GetCodeGeneratorVirtua
 test('getCodeGeneratorVirtualDom', () => {
   const { newState } = CodeGeneratorWidgetFactory.create()
   const dom = GetCodeGeneratorVirtualDom.getCodeGeneratorVirtualDom(newState)
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       childCount: 2,
       className: 'Viewlet CodeGeneratorWidget',

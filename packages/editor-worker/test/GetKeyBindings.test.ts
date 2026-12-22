@@ -13,7 +13,7 @@ test('Escape closes the focused color picker', () => {
 })
 
 test('source action keybindings use the editor source action widget commands', () => {
-  expect(GetKeyBindings.getKeyBindings()).toEqual(
+  expect(GetKeyBindings.getKeyBindings()).toStrictEqual(
     expect.arrayContaining([
       {
         command: 'EditorSourceAction.focusNext',
@@ -151,7 +151,7 @@ test('Alt+Down moves lines down', () => {
 })
 
 test('Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y redo the last edit', () => {
-  expect(GetKeyBindings.getKeyBindings()).toEqual(
+  expect(GetKeyBindings.getKeyBindings()).toStrictEqual(
     expect.arrayContaining([
       {
         command: 'Editor.redo',
@@ -176,7 +176,7 @@ test('Ctrl/Cmd+U restores the last cursor operation', () => {
 })
 
 test('Alt+Shift+Left and Alt+Shift+Right shrink and grow smart selection', () => {
-  expect(GetKeyBindings.getKeyBindings()).toEqual(
+  expect(GetKeyBindings.getKeyBindings()).toStrictEqual(
     expect.arrayContaining([
       {
         command: 'Editor.selectionShrink',
@@ -193,7 +193,7 @@ test('Alt+Shift+Left and Alt+Shift+Right shrink and grow smart selection', () =>
 })
 
 test('F8 and Shift+F8 navigate diagnostics while the editor is focused', () => {
-  expect(GetKeyBindings.getKeyBindings()).toEqual(
+  expect(GetKeyBindings.getKeyBindings()).toStrictEqual(
     expect.arrayContaining([
       {
         command: 'Editor.nextDiagnostic',
@@ -218,7 +218,7 @@ test('Ctrl/Cmd+Shift+K deletes the active line', () => {
 })
 
 test('Ctrl/Cmd+Home and Ctrl/Cmd+End move to document boundaries', () => {
-  expect(GetKeyBindings.getKeyBindings()).toEqual(
+  expect(GetKeyBindings.getKeyBindings()).toStrictEqual(
     expect.arrayContaining([
       {
         command: 'Editor.cursorDocumentStart',
@@ -269,7 +269,7 @@ test('Shift+F12 finds all references', () => {
 test('Ctrl/Cmd+Shift+Space grows the selection', () => {
   const key = KeyModifier.CtrlCmd | KeyModifier.Shift | KeyCode.Space
   const bindings = GetKeyBindings.getKeyBindings().filter((binding) => binding.key === key)
-  expect(bindings).toEqual([{ command: 'Editor.selectionGrow', key, when: WhenExpression.FocusEditorText }])
+  expect(bindings).toStrictEqual([{ command: 'Editor.selectionGrow', key, when: WhenExpression.FocusEditorText }])
 })
 
 test('Ctrl/Cmd+H shows hover', () => {
@@ -305,7 +305,7 @@ test('PageUp moves the editor cursor to the start of the document', () => {
 })
 
 test('Ctrl/Cmd+Shift+brackets fold and unfold', () => {
-  expect(GetKeyBindings.getKeyBindings()).toEqual(
+  expect(GetKeyBindings.getKeyBindings()).toStrictEqual(
     expect.arrayContaining([
       {
         command: 'Editor.fold',

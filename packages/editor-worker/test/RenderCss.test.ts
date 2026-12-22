@@ -16,7 +16,7 @@ test('renderCss', () => {
     width: 80,
   }
 
-  expect(renderCss({} as any, newState as any)).toEqual([
+  expect(renderCss({} as any, newState as any)).toStrictEqual([
     ViewletCommand.SetCss,
     1,
     `.Editor[data-uid="1"] {

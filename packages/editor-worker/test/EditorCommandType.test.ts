@@ -11,12 +11,12 @@ test('multiline typed input preserves document rows and a trailing newline', asy
   const text = 'first\nsecond\n'
   const editor = { lines: ['old', 'content'], selections: new Uint32Array([0, 0, 1, 7]) }
   const result = await type(editor, text)
-  expect(result.lines).toEqual(['first', 'second', ''])
-  expect(editor.lines).toEqual(['old', 'content'])
+  expect(result.lines).toStrictEqual(['first', 'second', ''])
+  expect(editor.lines).toStrictEqual(['old', 'content'])
 })
 
 test('single line typing inserts at the selected column', async () => {
   const editor = { lines: ['before after'], selections: new Uint32Array([0, 7, 0, 7]) }
   const result = await type(editor, 'typed ')
-  expect(result.lines).toEqual(['before typed after'])
+  expect(result.lines).toStrictEqual(['before typed after'])
 })

@@ -9,7 +9,7 @@ afterEach(() => {
 test('measures wrapped text through the renderer worker', async () => {
   using _mockRpc = RendererWorker.registerMockRpc({
     'MeasureTextHeight.measureTextBlockHeight'(text: string, fontFamily: string, fontSize: number, lineHeight: string, width: number) {
-      expect({ fontFamily, fontSize, lineHeight, text, width }).toEqual({
+      expect({ fontFamily, fontSize, lineHeight, text, width }).toStrictEqual({
         fontFamily: 'Fira Code',
         fontSize: 15,
         lineHeight: '20px',

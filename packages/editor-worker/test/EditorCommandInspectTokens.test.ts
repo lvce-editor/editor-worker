@@ -47,7 +47,7 @@ test('shows the name, text and columns of the token under the primary cursor', a
 
   expect(getTokensViewport2).toHaveBeenCalledWith(editor, 0, 1, false)
   expect(editorShowMessage).toHaveBeenCalledWith(editor, 0, 2, 'Keyword: "const" (columns 0-5, javascript)', false)
-  expect(result).toEqual({ ...editor, shown: true })
+  expect(result).toStrictEqual({ ...editor, shown: true })
 })
 
 test('uses the primary selection when several selections exist', async () => {

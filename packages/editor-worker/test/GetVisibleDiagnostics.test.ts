@@ -30,7 +30,7 @@ test('renders a diagnostic on its reported row', async () => {
     },
   ]
 
-  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toEqual([
+  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toStrictEqual([
     {
       height: 20,
       type: 'error',
@@ -69,7 +69,7 @@ test('renders a one-character highlight for an empty diagnostic range', async ()
     },
   ]
 
-  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toEqual([
+  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toStrictEqual([
     {
       height: 20,
       type: 'error',
@@ -115,7 +115,7 @@ test('measures diagnostic width from the rendered text range', async () => {
     },
   ]
 
-  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toEqual([
+  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toStrictEqual([
     {
       height: 20,
       type: 'error',
@@ -154,7 +154,7 @@ test('extends a multi-row diagnostic to the end of its start row', async () => {
     },
   ]
 
-  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toEqual([
+  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toStrictEqual([
     {
       height: 20,
       type: 'warning',
@@ -193,7 +193,7 @@ test('measures diagnostic width across tabs', async () => {
     },
   ]
 
-  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toEqual([
+  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toStrictEqual([
     {
       height: 20,
       type: 'error',

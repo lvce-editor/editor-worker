@@ -31,7 +31,8 @@ test('saveState persists find widget state and excludes transient widgets', asyn
     ],
   }
 
-  await expect(SaveState.saveState(state as any, undefined)).resolves.toEqual({
+  await expect(SaveState.saveState(state as any, undefined)).resolves.toStrictEqual({
+    deltaY: undefined,
     widgets: [{ id: WidgetId.Find, state: { value: 'saved query' } }],
   })
   expect(invokeMock).toHaveBeenCalledTimes(1)

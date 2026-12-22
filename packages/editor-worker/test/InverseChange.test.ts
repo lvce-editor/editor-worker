@@ -15,7 +15,7 @@ test('inverseChange - multiline inserted text', () => {
     },
   }
 
-  expect(InverseChange.inverseChange(change)).toEqual({
+  expect(InverseChange.inverseChange(change)).toStrictEqual({
     deleted: ['one', 'one'],
     end: {
       columnIndex: 3,
@@ -43,7 +43,7 @@ test('inverseChange - single-line inserted text', () => {
     },
   }
 
-  expect(InverseChange.inverseChange(change)).toEqual({
+  expect(InverseChange.inverseChange(change)).toStrictEqual({
     deleted: ['x'],
     end: {
       columnIndex: 3,

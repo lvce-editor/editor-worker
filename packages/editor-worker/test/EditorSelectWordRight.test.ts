@@ -48,7 +48,7 @@ test('editorSelectWordRight - remains at end of document', () => {
   for (let i = 0; i < 10; i++) {
     editor = EditorSelectWordRight.selectWordRight(editor)
   }
-  expect(editor.selections).toEqual(EditorSelection.fromRange(0, 0, 2, 0))
+  expect(editor.selections).toStrictEqual(EditorSelection.fromRange(0, 0, 2, 0))
 })
 
 test('editorSelectWordRight - remains at end without trailing newline', () => {
@@ -61,7 +61,7 @@ test('editorSelectWordRight - remains at end without trailing newline', () => {
   for (let i = 0; i < 10; i++) {
     editor = EditorSelectWordRight.selectWordRight(editor)
   }
-  expect(editor.selections).toEqual(EditorSelection.fromRange(0, 0, 0, 3))
+  expect(editor.selections).toStrictEqual(EditorSelection.fromRange(0, 0, 0, 3))
 })
 
 test('editorSelectWordRight - remains at end of empty document', () => {
@@ -71,7 +71,7 @@ test('editorSelectWordRight - remains at end of empty document', () => {
     primarySelectionIndex: 0,
     selections: EditorSelection.fromRange(0, 0, 0, 0),
   }
-  expect(EditorSelectWordRight.selectWordRight(editor).selections).toEqual(EditorSelection.fromRange(0, 0, 0, 0))
+  expect(EditorSelectWordRight.selectWordRight(editor).selections).toStrictEqual(EditorSelection.fromRange(0, 0, 0, 0))
 })
 
 test('editorSelectWordRight - supports multiple cursors at end', () => {
@@ -84,5 +84,5 @@ test('editorSelectWordRight - supports multiple cursors at end', () => {
   for (let i = 0; i < 10; i++) {
     editor = EditorSelectWordRight.selectWordRight(editor)
   }
-  expect(editor.selections).toEqual(EditorSelection.fromRanges(0, 0, 1, 3, 1, 0, 1, 3))
+  expect(editor.selections).toStrictEqual(EditorSelection.fromRanges(0, 0, 1, 3, 1, 0, 1, 3))
 })

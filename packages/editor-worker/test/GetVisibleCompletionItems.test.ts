@@ -16,7 +16,7 @@ test('getVisibleCompletionItems', () => {
   const minLineY = 0
   const maxLineY = 1
   const focusedIndex = 0
-  expect(GetVisibleCompletionItems.getVisibleItems(filteredItems, itemHeight, leadingWord, minLineY, maxLineY, focusedIndex)).toEqual([
+  expect(GetVisibleCompletionItems.getVisibleItems(filteredItems, itemHeight, leadingWord, minLineY, maxLineY, focusedIndex)).toStrictEqual([
     {
       deprecated: 0,
       fileIcon: '',

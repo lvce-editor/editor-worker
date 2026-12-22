@@ -37,10 +37,10 @@ test('handleBlur does not try to save a readonly file', async () => {
 
   const result = await EditorCommandBlur.handleBlur(editor)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...editor,
     focused: false,
     widgetRevision: 1,
   })
-  expect(mockRpc.invocations).toEqual([['FileSystem.isReadonly', 'app://startup-performance']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.isReadonly', 'app://startup-performance']])
 })
