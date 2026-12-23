@@ -136,3 +136,10 @@ test('includes fold all commands', () => {
     ]),
   )
 })
+
+test('includes Toggle Word Wrap', () => {
+  expect(getQuickPickMenuEntries()).toContainEqual({
+    id: 'Editor.toggleWordWrap',
+    label: 'View: Toggle Word Wrap',
+  })
+})

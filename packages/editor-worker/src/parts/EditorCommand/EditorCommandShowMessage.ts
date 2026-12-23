@@ -26,7 +26,7 @@ export const editorShowMessage = async (editor, rowIndex, columnIndex, message, 
   Assert.number(columnIndex)
   Assert.string(message)
   const x = await EditorPosition.getCursorX(editor, rowIndex, columnIndex)
-  const y = EditorPosition.y(editor, rowIndex)
+  const y = EditorPosition.y(editor, rowIndex, columnIndex)
   const existingWidget = editor.widgets.find((widget: any) => widget.id === LocalWidgetId.Message)
   const uid = existingWidget?.newState.uid ?? Id.create()
   const newState = { message, uid, x, y }

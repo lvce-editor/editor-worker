@@ -261,6 +261,10 @@ export const viewToggleMinimap = () => {
   return I18nString.i18nString(UiStrings.ViewToggleMinimap)
 }
 
+export const viewToggleWordWrap = () => {
+  return I18nString.i18nString(UiStrings.ViewToggleWordWrap)
+}
+
 export const viewToggleBreadcrumbs = () => {
   return I18nString.i18nString(UiStrings.ViewToggleBreadcrumbs)
 }

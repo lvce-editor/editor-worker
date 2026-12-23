@@ -3,6 +3,7 @@ import * as EditorViewport from '../EditorViewport/EditorViewport.ts'
 import * as EditorViewRows from '../EditorViewRows/EditorViewRows.ts'
 import { getMergeConflicts } from '../GetMergeConflicts/GetMergeConflicts.ts'
 import * as ScrollBarFunctions from '../ScrollBarFunctions/ScrollBarFunctions.ts'
+import * as WordWrap from '../WordWrap/WordWrap.ts'
 
 export interface FoldingRange {
   readonly end: number
@@ -103,10 +104,12 @@ const getLongestLineWidth = (lines: readonly string[], charWidth: number): numbe
 export const updateLayout = (editor: any, foldingRanges: readonly FoldingRange[]) => {
   const { height, itemHeight, lines, minimumSliderSize, numberOfVisibleLines, rowHeight } = editor
   const mergeConflicts = editor.mergeConflictActionsEnabled ? getMergeConflicts(lines) : []
-  const hasSyntheticRows = mergeConflicts.length > 0 || Boolean(editor.codeLensRows)
-  const viewLineIndices = hasSyntheticRows
+  const wrapBreaks = WordWrap.getWrapBreaks(editor)
+  const hasSyntheticRows = mergeConflicts.length > 0 || Boolean(editor.codeLensRows) || wrapBreaks !== undefined
+  const lineViewRows = hasSyntheticRows
     ? EditorViewRows.getViewLineIndices(lines.length, (rowIndex) => isRowHidden(rowIndex, foldingRanges), mergeConflicts, editor.codeLensRows)
     : []
+  const viewLineIndices = wrapBreaks ? EditorViewRows.addContinuationRows(lineViewRows, wrapBreaks) : lineViewRows
   const visibleLineCount = hasSyntheticRows ? viewLineIndices.length : getVisibleLineCount(lines.length, foldingRanges)
   const finalY = Math.max(visibleLineCount - numberOfVisibleLines, 0)
   const finalDeltaY = Math.max(visibleLineCount * itemHeight - height, 0)
@@ -127,6 +130,10 @@ export const updateLayout = (editor: any, foldingRanges: readonly FoldingRange[]
     deltaY,
     finalDeltaY,
     finalY,
+    ...((wrapBreaks || editor.wrapBreaks) && {
+      firstVisiblePartIndex: EditorViewRows.getPartIndex(viewLineIndices, startVisualRow),
+      wrapBreaks,
+    }),
     foldingRanges,
     maxLineY,
     ...(editor.largeFile && {

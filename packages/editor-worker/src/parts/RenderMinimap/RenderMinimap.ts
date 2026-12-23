@@ -7,7 +7,8 @@ export const renderMinimap = (oldState: EditorState, newState: EditorState): rea
     return []
   }
   const rectangles = GetMinimapRectangles.getMinimapRectangles(newState)
-  const revision = `${newState.minimapRevision}:${newState.minLineY}`
+  const position = newState.wrapBreaks ? `${newState.deltaY}:${newState.finalDeltaY}` : newState.minLineY
+  const revision = `${newState.minimapRevision}:${position}`
   return [
     'Viewlet.renderCanvas',
     newState.uid,

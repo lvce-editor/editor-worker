@@ -1,9 +1,8 @@
 import type { DocumentHighlight, DocumentHighlightInfo } from '../DocumentHighlight/DocumentHighlight.ts'
 import type { EditorState } from '../State/State.ts'
 import { emptyDocumentHighlightInfos, emptyDocumentHighlights } from '../DocumentHighlight/DocumentHighlight.ts'
-import * as EditorFolding from '../EditorFolding/EditorFolding.ts'
-import * as EditorViewRows from '../EditorViewRows/EditorViewRows.ts'
 import * as GetX from '../GetX/GetX.ts'
+import * as VisualPosition from '../VisualPosition/VisualPosition.ts'
 
 const containsCursor = (highlight: DocumentHighlight, rowIndex: number, columnIndex: number): boolean => {
   const { endColumnIndex, endRowIndex, startColumnIndex, startRowIndex } = highlight
@@ -46,26 +45,20 @@ export const getRetainedDocumentHighlights = (oldState: EditorState, newState: E
 
 const getInfo = async (
   editor: EditorState,
-  highlight: DocumentHighlight,
-  rowIndex: number,
+  kind: DocumentHighlight['kind'],
+  part: VisualPosition.RangePart,
   difference: number,
-  y: number,
+  startVisualRow: number,
 ): Promise<DocumentHighlightInfo | undefined> => {
-  const { charWidth, fontFamily, fontSize, fontWeight, isMonospaceFont, letterSpacing, lines, rowHeight, tabSize, width } = editor
-  const { endColumnIndex, endRowIndex, kind, startColumnIndex, startRowIndex } = highlight
-  const line = lines[rowIndex]
-  const start = rowIndex === startRowIndex ? startColumnIndex : 0
-  const end = rowIndex === endRowIndex ? endColumnIndex : line.length
-  if (end <= start) {
-    return undefined
-  }
+  const { charWidth, fontFamily, fontSize, fontWeight, isMonospaceFont, letterSpacing, rowHeight, tabSize, width } = editor
+  const { endColumn, startColumn, text, visualRow } = part
   const getX = (columnIndex: number): Promise<number> =>
-    GetX.getX(line, columnIndex, fontWeight, fontSize, fontFamily, isMonospaceFont, letterSpacing, tabSize, 0, width, charWidth, difference)
-  const [x, endX] = await Promise.all([getX(start), getX(end)])
+    GetX.getX(text, columnIndex, fontWeight, fontSize, fontFamily, isMonospaceFont, letterSpacing, tabSize, 0, width, charWidth, difference)
+  const [x, endX] = await Promise.all([getX(startColumn), getX(endColumn)])
   if (endX <= x) {
     return undefined
   }
-  return { height: rowHeight, kind, width: endX - x, x, y }
+  return { height: rowHeight, kind, width: endX - x, x, y: (visualRow - startVisualRow) * rowHeight }
 }
 
 export const getVisibleDocumentHighlights = async (editor: EditorState): Promise<readonly DocumentHighlightInfo[]> => {
@@ -73,7 +66,7 @@ export const getVisibleDocumentHighlights = async (editor: EditorState): Promise
   if (highlights.length === 0) {
     return emptyDocumentHighlightInfos
   }
-  const { deltaY, differences, foldingRanges, itemHeight, lines, maxLineY, minLineY, rowHeight, viewLineIndices, visibleLineIndices } = editor
+  const { deltaY, differences, itemHeight, lines, maxLineY, minLineY, visibleLineIndices } = editor
   const actualVisibleLineIndices = visibleLineIndices || Array.from({ length: Math.max(0, maxLineY - minLineY) }, (_, index) => minLineY + index)
   if (actualVisibleLineIndices.length === 0) {
     return emptyDocumentHighlightInfos
@@ -84,11 +77,7 @@ export const getVisibleDocumentHighlights = async (editor: EditorState): Promise
   }
   const firstVisibleRow = actualVisibleLineIndices[0]
   const lastVisibleRow = actualVisibleLineIndices.at(-1)!
-  const getVisualRow = (rowIndex: number): number =>
-    viewLineIndices
-      ? EditorViewRows.getVisualRowForDocumentRow(rowIndex, viewLineIndices)
-      : EditorFolding.getVisualRowForDocumentRow(rowIndex, foldingRanges)
-  const startVisualRow = itemHeight ? Math.floor(deltaY / itemHeight) : getVisualRow(minLineY)
+  const startVisualRow = itemHeight ? Math.floor(deltaY / itemHeight) : VisualPosition.getVisualRow(editor, minLineY)
   const pending: Promise<DocumentHighlightInfo | undefined>[] = []
   for (const highlight of highlights) {
     const from = Math.max(highlight.startRowIndex, firstVisibleRow)
@@ -98,8 +87,15 @@ export const getVisibleDocumentHighlights = async (editor: EditorState): Promise
       if (visibleIndex === undefined) {
         continue
       }
-      const y = (getVisualRow(rowIndex) - startVisualRow) * rowHeight
-      pending.push(getInfo(editor, highlight, rowIndex, differences?.[visibleIndex] ?? 0, y))
+      const start = rowIndex === highlight.startRowIndex ? highlight.startColumnIndex : 0
+      const end = rowIndex === highlight.endRowIndex ? highlight.endColumnIndex : lines[rowIndex].length
+      if (end <= start) {
+        continue
+      }
+      const parts = VisualPosition.getRangeParts(editor, rowIndex, start, end)
+      for (const part of parts) {
+        pending.push(getInfo(editor, highlight.kind, part, differences?.[visibleIndex] ?? 0, startVisualRow))
+      }
     }
   }
   const infos = await Promise.all(pending)

@@ -222,6 +222,7 @@ import { shouldOpenAutomaticCompletion } from '../ShouldOpenAutomaticCompletion/
 import * as TextDocument from '../TextDocument/TextDocument.ts'
 import * as ToggleBreadcrumbs from '../ToggleBreadcrumbs/ToggleBreadcrumbs.ts'
 import * as ToggleMinimap from '../ToggleMinimap/ToggleMinimap.ts'
+import * as ToggleWordWrap from '../ToggleWordWrap/ToggleWordWrap.ts'
 import { trackStateCommands } from '../TrackStateCommands/TrackStateCommands.ts'
 import * as UnregisterListener from '../UnregisterListener/UnregisterListener.ts'
 import * as UpdateDebugInfo from '../UpdateDebugInfo/UpdateDebugInfo.ts'
@@ -552,6 +553,7 @@ export const commandMap = {
   'Editor.toggleCompletion': wrapDeferredCommand(EditorCommandToggleCompletion.toggleCompletion),
   'Editor.toggleLineComment': wrapCommand(EditorToggleLineComment.editorToggleLineComment),
   'Editor.toggleMinimap': ToggleMinimap.toggleMinimap,
+  'Editor.toggleWordWrap': ToggleWordWrap.toggleWordWrap,
   'Editor.type': typeCommand,
   'Editor.typeWithAutoClosing': typeWithAutoClosingCommand,
   'Editor.undo': wrapCommand(EditorUndo.undo),

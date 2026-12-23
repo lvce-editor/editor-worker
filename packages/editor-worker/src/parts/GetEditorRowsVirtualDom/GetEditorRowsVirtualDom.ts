@@ -257,7 +257,9 @@ export const getEditorRowsVirtualDom = (
       continue
     }
     const line = lines[rowIndex] || ''
+    // A wrapped line has one range for each of its rows.
     const visibleRange =
+      (horizontalVisibleRanges[textInfoIndex]?.rowIndex === rowIndex && horizontalVisibleRanges[textInfoIndex]) ||
       horizontalVisibleRanges.find((range) => range.rowIndex === rowIndex) ||
       GetHorizontalVisibleRange.getHorizontalVisibleRange(line, deltaX, width, charWidth, tabSize, horizontalVirtualizationThreshold)
     const rowDecorations = endOfLineDecorations.filter(

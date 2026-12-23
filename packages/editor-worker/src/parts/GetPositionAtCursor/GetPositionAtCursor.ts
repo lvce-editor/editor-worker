@@ -5,7 +5,7 @@ export const getPositionAtCursor = (editor: any) => {
   const rowIndex = selections[0]
   const columnIndex = selections[1]
   const x = EditorPosition.x(editor, rowIndex, columnIndex) + (editor.gutterWidth || 0)
-  const y = EditorPosition.y(editor, rowIndex)
+  const y = EditorPosition.y(editor, rowIndex, columnIndex)
   return {
     columnIndex,
     editorWidth: editor.width,

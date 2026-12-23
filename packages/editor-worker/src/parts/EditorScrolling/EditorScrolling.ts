@@ -29,6 +29,7 @@ export const setDeltaY = async (state: EditorState, value: number): Promise<Edit
   const newEditor1 = {
     ...state,
     deltaY: newDeltaY,
+    ...(state.wrapBreaks && { firstVisiblePartIndex: EditorViewRows.getPartIndex(state.viewLineIndices, startVisualRow) }),
     maxLineY,
     minLineY,
     scrollBarY: ScrollingFunctions.getScrollBarY(newDeltaY, finalDeltaY, height, scrollBarHeight),

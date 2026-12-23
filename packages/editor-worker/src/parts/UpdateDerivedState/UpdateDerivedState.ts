@@ -18,6 +18,7 @@ import * as GetVisibleDocumentHighlights from '../GetVisibleDocumentHighlights/G
 import { getLinkedEditingVirtualDom } from '../LinkedEditing/GetLinkedEditingVirtualDom.ts'
 import * as SyncIncremental from '../SyncIncremental/SyncIncremental.ts'
 import { updateHorizontalLayout } from '../UpdateHorizontalLayout/UpdateHorizontalLayout.ts'
+import { preserveScrollPosition, updateWrapLayout } from '../UpdateWrapLayout/UpdateWrapLayout.ts'
 
 const shouldUpdateDiagnosticData = (oldState: EditorState, newState: EditorState): boolean => {
   return (
@@ -35,7 +36,8 @@ const shouldUpdateDiagnosticData = (oldState: EditorState, newState: EditorState
         oldState.rowHeight !== newState.rowHeight ||
         oldState.rtl !== newState.rtl ||
         oldState.tabSize !== newState.tabSize ||
-        oldState.width !== newState.width))
+        oldState.width !== newState.width ||
+        (Boolean(oldState.wrapBreaks || newState.wrapBreaks) && oldState.visibleViewLineIndices !== newState.visibleViewLineIndices)))
   )
 }
 
@@ -157,7 +159,11 @@ const mergeConflictsEqual = (oldState: EditorState, newState: EditorState): bool
 // When this function changes that layout (for example by clearing stale code lens
 // rows), the provided textInfos no longer match the visible document rows.
 const haveSameVisibleRows = (left: EditorState, right: EditorState): boolean => {
-  if (left.minLineY !== right.minLineY || left.maxLineY !== right.maxLineY) {
+  if (left.minLineY !== right.minLineY || left.maxLineY !== right.maxLineY || left.wrapBreaks !== right.wrapBreaks) {
+    return false
+  }
+  // Rows of the same line look different when it wraps and is scrolled.
+  if (right.wrapBreaks && left.deltaY !== right.deltaY) {
     return false
   }
   const leftRows = left.visibleLineIndices
@@ -187,7 +193,8 @@ export const updateDerivedState = async (oldState: EditorState, newState: Editor
     oldState.lineNumbers !== newState.lineNumbers ||
     oldState.breakPoints !== newState.breakPoints ||
     oldState.gutterDecorations !== newState.gutterDecorations ||
-    oldState.lightBulbRowIndex !== newState.lightBulbRowIndex
+    oldState.lightBulbRowIndex !== newState.lightBulbRowIndex ||
+    oldState.wordWrap !== newState.wordWrap
       ? await updateHorizontalLayout(newState)
       : newState
   const linesChanged = oldState.lines !== newState.lines
@@ -197,7 +204,9 @@ export const updateDerivedState = async (oldState: EditorState, newState: Editor
   const layoutState =
     (linesChanged || codeLensRowsChanged) && 'foldingRanges' in newState
       ? EditorFolding.updateLayout({ ...horizontalState, codeLensRows }, linesChanged ? [] : horizontalState.foldingRanges)
-      : horizontalState
+      : oldState.wrapBreaks || newState.wordWrap
+        ? preserveScrollPosition(oldState, updateWrapLayout(horizontalState))
+        : horizontalState
   const nextState =
     !codeLensRowsChanged && mergeConflictsEqual(oldState, layoutState) ? layoutState : { ...layoutState, incrementalEdits: emptyIncrementalEdits }
   let finalState = nextState

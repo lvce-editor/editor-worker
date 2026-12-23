@@ -20,6 +20,7 @@ export interface EditorVirtualDomOptions {
   readonly documentSymbols?: readonly DocumentSymbol[]
   readonly endOfLineDecorations?: readonly { readonly rowIndex: number; readonly text: string }[]
   readonly finalDeltaY?: number
+  readonly firstVisiblePartIndex?: number
   readonly focused?: boolean
   readonly gutterDecorations?: readonly EditorGutterDecoration[]
   readonly gutterInfos?: readonly any[]

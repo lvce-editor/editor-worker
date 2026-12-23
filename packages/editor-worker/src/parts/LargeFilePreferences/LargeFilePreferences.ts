@@ -11,4 +11,5 @@ export const getLargeFilePreferences = () => ({
   isQuickSuggestionsEnabled: false,
   mergeConflictActionsEnabled: false,
   minimapEnabled: false,
+  wordWrap: false,
 })

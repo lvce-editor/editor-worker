@@ -6,7 +6,9 @@ import { isDefaultPlainText } from '../IsDefaultPlainText/IsDefaultPlainText.ts'
 import * as SyntaxHighlightingWorker from '../SyntaxHighlightingWorker/SyntaxHighlightingWorker.ts'
 
 export const getIncrementalEdits = async (oldState: EditorState, newState: EditorState) => {
-  if (newState.lifecycle?.disposed || !newState.undoStack || oldState.undoStack === newState.undoStack) {
+  // Incremental edits address document rows, which can span multiple rows when they wrap.
+  const isWrapped = Boolean(oldState.wrapBreaks || newState.wrapBreaks)
+  if (isWrapped || newState.lifecycle?.disposed || !newState.undoStack || oldState.undoStack === newState.undoStack) {
     return emptyIncrementalEdits
   }
   const lastChanges = newState.undoStack.at(-1)

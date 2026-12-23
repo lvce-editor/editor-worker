@@ -134,6 +134,7 @@ const renderGutterInfo = {
   apply(oldState: EditorState, newState: EditorState) {
     const {
       breakPoints,
+      firstVisiblePartIndex,
       gutterDecorations,
       highlightActiveLineNumber,
       lightBulbRowIndex,
@@ -149,7 +150,16 @@ const renderGutterInfo = {
       return ['renderGutter', []]
     }
     const gutterLineIndices = visibleViewLineIndices.length > 0 ? visibleViewLineIndices : visibleLineIndices
-    const gutterInfos = getGutterInfos(minLineY, maxLineY, breakPoints, lineNumbers, gutterLineIndices, lightBulbRowIndex, gutterDecorations)
+    const gutterInfos = getGutterInfos(
+      minLineY,
+      maxLineY,
+      breakPoints,
+      lineNumbers,
+      gutterLineIndices,
+      lightBulbRowIndex,
+      gutterDecorations,
+      firstVisiblePartIndex,
+    )
     const primaryCursorRowIndex = getPrimaryCursorRowIndex(selections, primarySelectionIndex)
     const activeLineNumber = highlightActiveLineNumber ? primaryCursorRowIndex + 1 : -1
     const dom = GetEditorGutterVirtualDom.getEditorGutterVirtualDom(gutterInfos, activeLineNumber)
