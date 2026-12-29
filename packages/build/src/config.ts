@@ -20,7 +20,8 @@ import { root } from './root.ts'
 // Editor: Inspect Tokens command: baseline 1,216,264; candidate 1,217,840 bytes (+1,576 bytes, +0.13%). Minified: 1,167,772 -> 1,169,348 (+1,576). Keep ~1,160 bytes of headroom.
 // Fast horizontal scrolling of long rows (line cache, chunked measurement): Linux PR CI baseline 1,218,516; candidate 1,224,044 bytes (+5,528 bytes, +0.45%). Keep ~1,450 bytes of headroom.
 // Word wrap: baseline 1,227,168; candidate 1,238,528 bytes (+11,360 bytes, +0.93%). Keep ~1,270 bytes of headroom.
-export const threshold = 1_239_800
+// Light bulb requests outside the editor queue: Linux PR CI baseline 1,238,528; candidate 1,240,308 bytes (+1,780 bytes, +0.14%). Keep ~1,190 bytes of headroom.
+export const threshold = 1_241_500
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
