@@ -210,6 +210,7 @@ import * as RenderEventListeners from '../RenderEventListeners/RenderEventListen
 import * as Resize from '../Resize/Resize.ts'
 import * as RestorePersistentWidgets from '../RestorePersistentWidgets/RestorePersistentWidgets.ts'
 import { revealProblem } from '../RevealProblem/RevealProblem.ts'
+import { runGutterDecorationCommand } from '../RunGutterDecorationCommand/RunGutterDecorationCommand.ts'
 import * as Save from '../SaveCommand/SaveCommand.ts'
 import { saveState } from '../SaveState/SaveState.ts'
 import {
@@ -503,6 +504,7 @@ export const commandMap = {
   'Editor.resize': wrapCommand(resize),
   'Editor.restorePersistentWidgets': wrapCommand(RestorePersistentWidgets.restorePersistentWidgets),
   'Editor.revealProblem': wrapCommand(revealProblem),
+  'Editor.runGutterDecorationCommand': wrapCommand(runGutterDecorationCommand),
   'Editor.save': Save.save,
   'Editor.saveState': wrapGetter(saveState),
   'Editor.scrollByLines': wrapCommand(SetDelta.scrollByLines),

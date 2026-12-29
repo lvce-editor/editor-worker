@@ -20,7 +20,8 @@ export const getGutterInfos = (
     const lineNumber = rowIndex + 1
     const isContinuation = index === 0 ? firstVisiblePartIndex > 0 : rows[index - 1] === rowIndex
     if (isContinuation) {
-      const continuationDecorations = gutterDecorations.filter((decoration) => decoration.rowIndex === rowIndex)
+      // Command buttons belong to the first visual line of a wrapped row only.
+      const continuationDecorations = gutterDecorations.filter((decoration) => decoration.rowIndex === rowIndex && decoration.type !== 'command')
       gutterInfos.push(continuationDecorations.length > 0 ? { gutterDecorations: continuationDecorations, lineNumber, showLineNumber: false } : '')
       continue
     }

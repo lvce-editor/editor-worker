@@ -145,3 +145,53 @@ test('renders a gutter decoration without a line number', () => {
     type: VirtualDomElements.Text,
   })
 })
+
+test('renders a command decoration as a button with its row and command index', () => {
+  const gutterInfos = [
+    {
+      gutterDecorations: [
+        { commandId: 'npmScripts.run', label: 'Run build', rowIndex: 2, type: 'command' },
+        { commandId: 'npmScripts.run', label: 'Run test', rowIndex: 2, type: 'command' },
+      ],
+      lineNumber: 3,
+      showLineNumber: true,
+    },
+  ]
+  const dom = GetEditorGutterVirtualDom.getEditorGutterVirtualDom(gutterInfos)
+  const buttons = dom.filter((node: any) => node.type === VirtualDomElements.Button)
+  expect(buttons).toMatchObject([
+    {
+      'aria-label': 'Run build',
+      childCount: 0,
+      className: 'EditorGutterDecoration EditorGutterDecorationCommand',
+      'data-commandIndex': '0',
+      'data-rowIndex': '2',
+      title: 'Run build',
+      type: VirtualDomElements.Button,
+    },
+    {
+      'aria-label': 'Run test',
+      'data-commandIndex': '1',
+      'data-rowIndex': '2',
+    },
+  ])
+})
+
+test('command decoration data keys are safe to set through dataset', () => {
+  // The renderer writes data-* props via element.dataset, which throws a SyntaxError
+  // for keys containing a dash followed by a lowercase letter (for example data-row-index).
+  const gutterInfos = [
+    {
+      gutterDecorations: [{ commandId: 'npmScripts.run', label: 'Run build', rowIndex: 2, type: 'command' }],
+      lineNumber: 3,
+      showLineNumber: true,
+    },
+  ]
+  const dom = GetEditorGutterVirtualDom.getEditorGutterVirtualDom(gutterInfos)
+  const button = dom.find((node: any) => node.type === VirtualDomElements.Button)
+  const dataKeys = Object.keys(button).filter((key) => key.startsWith('data-'))
+  expect(dataKeys.length).toBeGreaterThan(0)
+  for (const key of dataKeys) {
+    expect(key.slice('data-'.length)).not.toMatch(/-[a-z]/)
+  }
+})

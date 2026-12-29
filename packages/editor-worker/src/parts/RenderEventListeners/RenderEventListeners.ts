@@ -16,6 +16,17 @@ export const renderEventListeners = (): readonly DomEventListener[] => {
       stopPropagation: true,
     },
     {
+      name: DomEventListenerFunctions.HandleGutterCommandClick,
+      params: ['runGutterDecorationCommand', 'event.target.dataset.rowIndex', 'event.target.dataset.commandIndex'],
+      preventDefault: true,
+      stopPropagation: true,
+    },
+    {
+      name: DomEventListenerFunctions.HandleGutterCommandPointerDown,
+      params: [],
+      stopPropagation: true,
+    },
+    {
       name: DomEventListenerFunctions.HandleHoverMouseDown,
       params: [],
       stopPropagation: true,

@@ -38,3 +38,5 @@ export const HandleMouseOver = 39
 export const HandleHoverMouseDown = 40
 export const HandleCodeLensClick = 41
 export const HandleCodeLensPointerDown = 42
+export const HandleGutterCommandClick = 43
+export const HandleGutterCommandPointerDown = 44

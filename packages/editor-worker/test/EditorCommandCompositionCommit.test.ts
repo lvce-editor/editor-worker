@@ -10,7 +10,9 @@ const rpc = MockRpc.create({ commandMap: {}, invoke: async () => undefined })
 ExtensionHost.set(rpc)
 RendererWorker.set(rpc)
 SyntaxHighlightingWorker.set(MockRpc.create({ commandMap: {}, invoke: async () => [{}] }))
-TextMeasurementWorker.set(MockRpc.create({ commandMap: {}, invoke: async (_method: string, text: string) => text.length * 8 }))
+TextMeasurementWorker.set(
+  MockRpc.create({ commandMap: {}, invoke: async (_method: string, ...params: readonly unknown[]) => (params[0] as string).length * 8 }),
+)
 
 beforeEach(() => {
   Composition.state.compositionText = ''

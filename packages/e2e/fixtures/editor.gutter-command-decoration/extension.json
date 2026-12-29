@@ -1,0 +1,8 @@
+{
+  "id": "test.editor-gutter-command-decoration",
+  "name": "Editor Gutter Command Decoration",
+  "description": "Provides a gutter command button for editor tests",
+  "activation": ["onEditorGutterDecoration"],
+  "browser": "dist/main.js",
+  "isolated": true
+}
