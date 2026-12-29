@@ -11,7 +11,7 @@ permissions:
 jobs:
   pr:
     # Keep the protected check name while using the current macOS ARM64 image.
-    name: pr (${{ matrix.os == 'macos-26' && 'macos-15' || matrix.os }})
+    name: pr (${{ matrix.os == 'macos-26' && 'macos-26' || matrix.os }})
     strategy:
       fail-fast: false
       matrix:
