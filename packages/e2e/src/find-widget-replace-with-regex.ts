@@ -5,9 +5,9 @@ export const name = 'find-widget-replace-with-regex'
 export const test: Test = async ({ Editor, FileSystem, FindWidget, Main, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(`${tmpDir}/file1.txt`, `v22.14.0`)
+  await FileSystem.writeFile(`${tmpDir}/find-widget-replace-with-regex.txt`, `v22.14.0`)
   await Workspace.setUri(tmpDir)
-  await Main.openUri(`${tmpDir}/file1.txt`)
+  await Main.openUri(`${tmpDir}/find-widget-replace-with-regex.txt`)
   await Editor.setSelections(new Uint32Array([0, 0, 0, 7]))
   await Editor.openFind()
   await FindWidget.setValue(`v.*`)

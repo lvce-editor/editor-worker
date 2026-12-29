@@ -72,6 +72,11 @@ jobs:
         timeout-minutes: 2
         env:
           PLAYWRIGHT_BROWSERS_PATH: 0
+      - name: native find widget select all regression
+        run: npm run test:find-widget-select-all --workspace=packages/build
+        timeout-minutes: 2
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: 0
       - name: native bidi interaction regression
         run: npm run test:bidi --workspace=packages/build
         timeout-minutes: 2
