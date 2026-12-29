@@ -2,10 +2,6 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'find-widget-ctrl-a-after-editor-click'
 
-// Needs @lvce-editor/find-widget-worker with the focus-context re-publish fix (find-widget-worker PR #497).
-// Enable this once the fixed release is consumed by the build used by this suite.
-export const skip = 1
-
 export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, KeyBoard, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.txt`, 'target target target\ntarget target target')
