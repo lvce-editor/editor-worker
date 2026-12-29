@@ -1,3 +1,4 @@
+import { dismissHoverOnScroll } from '../EditorHoverScroll/EditorHoverScroll.ts'
 import { getHorizontalScrollDimensions } from '../GetHorizontalScrollDimensions/GetHorizontalScrollDimensions.ts'
 // @ts-ignore
 import * as ScrollBarFunctions from '../ScrollBarFunctions/ScrollBarFunctions.ts'
@@ -22,9 +23,9 @@ export const handleScrollBarHorizontalPointerDown = (state, eventX) => {
   }
   const { handleOffset, percent } = ScrollBarFunctions.getNewDeltaPercent(width, scrollBarWidth, relativeX)
   const newDeltaX = percent * finalDeltaX
-  return {
+  return dismissHoverOnScroll(state, {
     ...state,
     deltaX: newDeltaX,
     handleOffsetX: handleOffset,
-  }
+  })
 }
