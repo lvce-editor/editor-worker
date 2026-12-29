@@ -1,0 +1,23 @@
+{
+  "browser": "dist/main.js",
+  "isolated": true,
+  "diagnosticProviders": [
+    {
+      "id": "light-bulb-pending",
+      "languageId": "light-bulb-pending"
+    }
+  ],
+  "activation": ["onDiagnostic:light-bulb-pending", "onCodeAction:light-bulb-pending", "onCommand:lightBulbPending.resolve"],
+  "commands": [
+    {
+      "id": "lightBulbPending.resolve",
+      "label": "Resolve Pending Code Actions"
+    }
+  ],
+  "languages": [
+    {
+      "id": "light-bulb-pending",
+      "extensions": [".light-bulb-pending"]
+    }
+  ]
+}

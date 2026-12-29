@@ -17,6 +17,7 @@ export const isEqual = (oldState: EditorState, newState: EditorState): boolean =
     oldState.highlightActiveLineNumber === newState.highlightActiveLineNumber &&
     oldState.highlightedLine === newState.highlightedLine &&
     oldState.problemsHighlightedRow === newState.problemsHighlightedRow &&
+    oldState.lightBulbRowIndex === newState.lightBulbRowIndex &&
     oldState.lineNumbers === newState.lineNumbers &&
     oldState.loadError === newState.loadError &&
     oldState.textInfos === newState.textInfos &&

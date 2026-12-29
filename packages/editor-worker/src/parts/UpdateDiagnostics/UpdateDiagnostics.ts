@@ -135,7 +135,9 @@ const mergeDiagnostics = (editor: any, editorWithDiagnostics: any): any => ({
 })
 
 const commitDiagnostics = async (editor: any, generation: number, diagnostics: readonly Diagnostic[], onAccepted?: () => void): Promise<any> => {
-  return (
+  let shouldNotify = false
+  let shouldRender = false
+  const newState =
     (await EditorCommandQueue.enqueue(editor.id, async () => {
       let latest = EditorState.get(editor.id)
       if (!isApplicable(latest, editor, generation)) {
@@ -143,9 +145,7 @@ const commitDiagnostics = async (editor: any, generation: number, diagnostics: r
       }
       if (diagnosticsEqual(latest.newState.diagnostics, diagnostics)) {
         onAccepted?.()
-        if (pendingDiagnosticNotifications.delete(editor.id)) {
-          await notifyDiagnosticsChange(latest.newState.uri, latest.newState.applicationId)
-        }
+        shouldNotify = pendingDiagnosticNotifications.delete(editor.id)
         return latest.newState
       }
       let calculationState = latest.newState
@@ -166,12 +166,20 @@ const commitDiagnostics = async (editor: any, generation: number, diagnostics: r
       EditorState.set(editor.id, latest.oldState, newEditor)
       requestDiagnosticSnapshots.set(editor.id, diagnostics)
       onAccepted?.()
-      await RendererWorker.invoke('Editor.renderPending', newEditor.id)
       pendingDiagnosticNotifications.delete(editor.id)
-      await notifyDiagnosticsChange(newEditor.uri, newEditor.applicationId)
+      shouldNotify = true
+      shouldRender = true
       return newEditor
     })) ?? editor
-  )
+  // Rendering and diagnostics listeners can be slow. The state is already committed,
+  // so queued cursor and typing commands do not need to wait for them.
+  if (shouldRender) {
+    await RendererWorker.invoke('Editor.renderPending', newState.id)
+  }
+  if (shouldNotify) {
+    await notifyDiagnosticsChange(newState.uri, newState.applicationId)
+  }
+  return newState
 }
 
 const flattenProviderDiagnostics = (providers: ReadonlyMap<string, ProviderDiagnostics>): readonly Diagnostic[] => {

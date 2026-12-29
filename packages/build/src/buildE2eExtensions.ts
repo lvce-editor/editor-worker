@@ -28,6 +28,7 @@ const extensionNames = [
   'editor.hover-code-lens',
   'editor.hover-show',
   'editor.hover-pending',
+  'editor.light-bulb-pending',
   'editor.linked-editing',
   'editor.rename-provider',
   'editor.rename-unavailable',
