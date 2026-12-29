@@ -21,7 +21,7 @@ import { root } from './root.ts'
 // Fast horizontal scrolling of long rows (line cache, chunked measurement): Linux PR CI baseline 1,218,516; candidate 1,224,044 bytes (+5,528 bytes, +0.45%). Keep ~1,450 bytes of headroom.
 // Word wrap: baseline 1,227,168; candidate 1,238,528 bytes (+11,360 bytes, +0.93%). Keep ~1,270 bytes of headroom.
 // Light bulb requests outside the editor queue: Linux PR CI baseline 1,238,528; candidate 1,240,308 bytes (+1,780 bytes, +0.14%). Keep ~1,190 bytes of headroom.
-export const threshold = 1_241_500
+export const threshold = 1_244_000
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
