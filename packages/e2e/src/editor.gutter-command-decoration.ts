@@ -1,8 +1,5 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-// Enable after the @lvce-editor/api release that accepts `command` gutter decorations is installed in this package.
-export const skip = 1
-
 export const name = 'editor.gutter-command-decoration'
 
 export const test: Test = async ({ Command, Editor, expect, Extension, FileSystem, Locator, Main, Settings, Workspace }) => {
