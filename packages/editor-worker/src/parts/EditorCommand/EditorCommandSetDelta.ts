@@ -3,6 +3,7 @@ import * as Assert from '../Assert/Assert.ts'
 import * as Clamp from '../Clamp/Clamp.ts'
 // @ts-ignore
 import * as Editor from '../Editor/Editor.ts'
+import { dismissHoverOnScroll } from '../EditorHoverScroll/EditorHoverScroll.ts'
 import { getHorizontalScrollDimensions } from '../GetHorizontalScrollDimensions/GetHorizontalScrollDimensions.ts'
 
 export { setDeltaY, setDeltaYFixedValue } from '../Editor/Editor.ts'
@@ -25,8 +26,9 @@ export const setDelta = async (editor, deltaMode, eventDeltaX, eventDeltaY) => {
     return Editor.setDeltaY(editor, eventDeltaY)
   }
   const newDeltaX = Clamp.clamp(deltaX + eventDeltaX, 0, Math.max(0, editor.longestLineWidth - width))
-  return {
+  const scrolledEditor = {
     ...(await Editor.setDeltaY(editor, eventDeltaY)),
     deltaX: newDeltaX,
   }
+  return dismissHoverOnScroll(editor, scrolledEditor)
 }

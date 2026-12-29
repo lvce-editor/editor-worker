@@ -2,6 +2,7 @@ import type { EditorState } from '../State/State.ts'
 import * as Assert from '../Assert/Assert.ts'
 import * as Clamp from '../Clamp/Clamp.ts'
 import * as EditorFolding from '../EditorFolding/EditorFolding.ts'
+import { dismissHoverOnScroll } from '../EditorHoverScroll/EditorHoverScroll.ts'
 import * as EditorText from '../EditorText/EditorText.ts'
 import * as EditorViewport from '../EditorViewport/EditorViewport.ts'
 import * as EditorViewRows from '../EditorViewRows/EditorViewRows.ts'
@@ -46,5 +47,5 @@ export const setDeltaY = async (state: EditorState, value: number): Promise<Edit
     horizontalVisibleRanges,
     textInfos,
   }
-  return newEditor2
+  return dismissHoverOnScroll(state, newEditor2)
 }
