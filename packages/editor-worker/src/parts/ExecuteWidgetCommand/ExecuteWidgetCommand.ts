@@ -31,16 +31,18 @@ export const executeWidgetCommand = async (
 
   const diff = await invoke(`${name}.diff2`, uid)
   const commands = await invoke(`${name}.render2`, uid, diff)
-
-  const childIndex = editor.widgets.findIndex(isWidget)
+  // Commands can overlap (for example pointer moves during a drag, or a close).
+  // Read the editor again before committing so this result does not overwrite
+  // newer state, such as a widget closed while these awaits were pending.
+  const currentEditor = GetEditor.getEditor(editor.uid)
+  const childIndex = currentEditor.widgets.findIndex(isWidget)
   if (childIndex === -1) {
-    return latestEditor
+    return currentEditor
   }
-  const childWidget = latestEditor.widgets[childIndex]
+  const childWidget = currentEditor.widgets[childIndex]
   const newState = {
     ...childWidget.newState,
     commands,
   }
-  const newEditor = UpdateWidget.updateWidget(latestEditor, widgetId, newState)
-  return newEditor
+  return UpdateWidget.updateWidget(currentEditor, widgetId, newState)
 }
