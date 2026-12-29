@@ -107,3 +107,10 @@ test('isEqual - returns false when gutter decorations change', () => {
 
   expect(DiffItems.isEqual(oldState as any, newState as any)).toBe(false)
 })
+
+test('isEqual returns false when only the light bulb changed', () => {
+  const oldState: any = { cursorInfos: [], diagnostics: [], differences: [], lightBulbRowIndex: -1, selectionInfos: [], textInfos: [] }
+  const newState: any = { ...oldState, lightBulbRowIndex: 0 }
+  expect(DiffItems.isEqual(oldState, { ...oldState })).toBe(true)
+  expect(DiffItems.isEqual(oldState, newState)).toBe(false)
+})

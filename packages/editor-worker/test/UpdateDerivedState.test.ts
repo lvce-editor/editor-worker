@@ -266,8 +266,8 @@ test('updateDerivedState repositions diagnostics after scrolling', async () => {
   expect(result.visualDecorations).toStrictEqual([{ height: 20, type: 'warning', width: 8, x: 0, y: 0 }])
 })
 
-test('updateDerivedState shows a lightbulb when the cursor moves onto a fixable diagnostic', async () => {
-  using _rpc = ExtensionManagementWorker.registerMockRpc({
+test('updateDerivedState does not query code actions when the cursor moves onto a diagnostic', async () => {
+  using rpc = ExtensionManagementWorker.registerMockRpc({
     'Extensions.executeCodeActionProviders'() {
       return [{ kind: 'quickfix', name: "Fix 'semi' problem" }]
     },
@@ -314,7 +314,16 @@ test('updateDerivedState shows a lightbulb when the cursor moves onto a fixable 
 
   const result = await UpdateDerivedState.updateDerivedState(oldState, newState)
 
-  expect(result.lightBulbRowIndex).toBe(0)
+  expect(result.lightBulbRowIndex).toBe(-1)
+  expect(rpc.invocations).toStrictEqual([])
+
+  // The light bulb stays visible while the cursor remains on a diagnostic in the same row.
+  const withLightBulb = { ...oldState, lightBulbRowIndex: 0 }
+  const retained = await UpdateDerivedState.updateDerivedState(withLightBulb, { ...withLightBulb, selections: new Uint32Array([0, 10, 0, 10]) })
+  expect(retained.lightBulbRowIndex).toBe(0)
+  const cleared = await UpdateDerivedState.updateDerivedState(retained, { ...retained, selections: new Uint32Array([0, 3, 0, 3]) })
+  expect(cleared.lightBulbRowIndex).toBe(-1)
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 test('updateDerivedState refreshes gutter decorations after document text changes', async () => {

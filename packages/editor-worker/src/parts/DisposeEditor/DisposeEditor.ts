@@ -6,6 +6,7 @@ import * as EditorDocumentHighlights from '../EditorDocumentHighlights/EditorDoc
 import * as EditorDocumentLinks from '../EditorDocumentLinks/EditorDocumentLinks.ts'
 import * as EditorHoverDismissalState from '../EditorHoverDismissalState/EditorHoverDismissalState.ts'
 import * as EditorHoverState from '../EditorHoverState/EditorHoverState.ts'
+import * as EditorLightBulb from '../EditorLightBulb/EditorLightBulb.ts'
 import * as EditorMessageDismissalState from '../EditorMessageDismissalState/EditorMessageDismissalState.ts'
 import * as EditorStates from '../EditorStates/EditorStates.ts'
 import * as LinkedEditingRequest from '../LinkedEditing/LinkedEditingRequest.ts'
@@ -40,6 +41,7 @@ export const disposeEditor = async (editorUid: number): Promise<readonly any[]> 
   LinkedEditingRequest.dispose(editorUid)
   EditorDocumentLinks.clear(editorUid)
   EditorDocumentHighlights.cancel(editorUid)
+  EditorLightBulb.dispose(editorUid)
   EditorHoverState.clear(editorUid)
   EditorHoverDismissalState.clear(editorUid)
   EditorMessageDismissalState.clear(editorUid)

@@ -95,12 +95,6 @@ const isVisibleTextLayoutChanged = (oldState: EditorState, newState: EditorState
   )
 }
 
-const shouldUpdateLightBulb = (oldState: EditorState, newState: EditorState): boolean =>
-  oldState.diagnostics !== newState.diagnostics ||
-  oldState.languageId !== newState.languageId ||
-  oldState.selections !== newState.selections ||
-  oldState.uri !== newState.uri
-
 const shouldUpdateVisibleTextData = (oldState: EditorState, newState: EditorState): boolean => {
   if (oldState.deltaX === newState.deltaX && (oldState.textInfos !== newState.textInfos || oldState.differences !== newState.differences)) {
     return false
@@ -284,10 +278,11 @@ export const updateDerivedState = async (oldState: EditorState, newState: Editor
       lightBulbRowIndex: -1,
       problemsHighlightedRow: -1,
     }
-  } else if (shouldUpdateLightBulb(oldState, nextState)) {
+  } else if (GetLightBulbRowIndex.shouldUpdateLightBulb(oldState, nextState)) {
+    // Code action providers are queried separately, so that they never delay cursor movement.
     finalState = {
       ...finalState,
-      lightBulbRowIndex: await GetLightBulbRowIndex.getLightBulbRowIndex(finalState),
+      lightBulbRowIndex: GetLightBulbRowIndex.getRetainedLightBulbRowIndex(finalState),
     }
   }
 

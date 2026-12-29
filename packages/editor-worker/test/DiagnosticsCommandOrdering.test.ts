@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { ExtensionManagementWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import * as EditorStates from '../src/parts/EditorStates/EditorStates.ts'
 
+const { updateDerivedState: actualUpdateDerivedState } = await import('../src/parts/UpdateDerivedState/UpdateDerivedState.ts')
 const updateDerivedState = jest.fn(async (_oldState: any, newState: any) => newState)
 
 jest.unstable_mockModule('../src/parts/UpdateDerivedState/UpdateDerivedState.ts', () => ({
@@ -91,6 +92,105 @@ test('waiting for a diagnostics provider does not block editor commands', async 
   await scroll(1)
   expect(EditorStates.get(1).newState.deltaY).toBe(800)
   provider.resolve([])
+  await diagnostics
+})
+
+test('cursor commands do not wait for code action providers', async () => {
+  const requested = Promise.withResolvers<void>()
+  const codeActions = Promise.withResolvers<readonly any[]>()
+  using _extensionRpc = registerExtensionManagementWorkerMockRpc({
+    'Extensions.executeCodeActionProviders': async () => {
+      requested.resolve()
+      return codeActions.promise
+    },
+  })
+  const rendered = Promise.withResolvers<void>()
+  using _rendererRpc = RendererWorker.registerMockRpc({
+    'Editor.renderPending': async () => rendered.resolve(),
+  })
+  // The real derived state must not wait for providers either.
+  updateDerivedState.mockImplementation(actualUpdateDerivedState)
+  const uri = 'file:///main.ts'
+  const editor = {
+    charWidth: 8,
+    cursorInfos: [],
+    cursorWidth: 2,
+    diagnostics: [{ columnIndex: 0, endColumnIndex: 4, endRowIndex: 0, message: 'problem', rowIndex: 0, type: 'error', uri }],
+    diagnosticsEnabled: true,
+    differences: [],
+    fontFamily: 'monospace',
+    fontSize: 14,
+    fontWeight: 400,
+    id: 1,
+    initial: false,
+    isMonospaceFont: true,
+    languageId: 'typescript',
+    letterSpacing: 0,
+    lightBulbRowIndex: -1,
+    lines: ['text'],
+    maxLineY: 1,
+    minLineY: 0,
+    rowHeight: 20,
+    selections: new Uint32Array([0, 0, 0, 0]),
+    tabSize: 2,
+    textInfos: [],
+    uid: 1,
+    uri,
+    width: 100,
+  }
+  EditorStates.set(1, editor as any, editor as any)
+  const moveRight = wrapCommand((state: any) => {
+    const columnIndex = state.selections[1] + 1
+    return { ...state, selections: new Uint32Array([0, columnIndex, 0, columnIndex]) }
+  })
+
+  await moveRight(1)
+  await requested.promise
+  await moveRight(1)
+  await moveRight(1)
+  expect(EditorStates.get(1).newState.selections).toStrictEqual(new Uint32Array([0, 3, 0, 3]))
+  expect(EditorStates.get(1).newState.lightBulbRowIndex).toBe(-1)
+
+  codeActions.resolve([{ kind: 'quickfix', name: 'fix' }])
+  await rendered.promise
+  expect(EditorStates.get(1).newState.lightBulbRowIndex).toBe(0)
+  expect(EditorStates.get(1).newState.selections).toStrictEqual(new Uint32Array([0, 3, 0, 3]))
+})
+
+test.each(['Editor.renderPending', 'Layout.handleDiagnosticsChange'])('editor commands do not wait for %s of new diagnostics', async (method) => {
+  const entered = Promise.withResolvers<void>()
+  const finish = Promise.withResolvers<void>()
+  const diagnostic = { message: 'new diagnostic', uri: 'file:///main.ts' }
+  using _extensionRpc = registerExtensionManagementWorkerMockRpc({
+    'Extensions.streamDiagnosticProvider': async () => [diagnostic],
+  })
+  using _rendererRpc = RendererWorker.registerMockRpc({
+    'Editor.renderPending': async () => undefined,
+    'Layout.handleDiagnosticsChange': async () => undefined,
+    [method]: async () => {
+      entered.resolve()
+      await finish.promise
+    },
+  })
+  const editor = {
+    deltaY: 0,
+    diagnostics: [],
+    diagnosticsEnabled: true,
+    id: 1,
+    languageId: 'typescript',
+    lines: ['text'],
+    uid: 1,
+    uri: 'file:///main.ts',
+  }
+  EditorStates.set(1, editor as any, editor as any)
+  const diagnostics = updateDiagnostics(editor)
+  await entered.promise
+  const scroll = wrapCommand((state: any) => ({ ...state, deltaY: 800 }))
+  await scroll(1)
+
+  expect(EditorStates.get(1).newState.deltaY).toBe(800)
+  expect(EditorStates.get(1).newState.diagnostics).toStrictEqual([diagnostic])
+  finish.resolve()
   await diagnostics
 })
 
