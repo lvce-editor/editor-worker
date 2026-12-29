@@ -11,7 +11,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, FindWidget, KeyBo
   await Editor.openFind()
   await FindWidget.setValue('target')
 
-  const findWidgetInput = Locator('.FindWidget .MultilineInputBox')
+  const findWidgetInput = Locator('.FindWidget [name="search-value"]')
   const editorInput = Locator('[name="editor"]')
   const editorRows = Locator('.EditorRow')
   await expect(findWidgetInput).toBeFocused()
