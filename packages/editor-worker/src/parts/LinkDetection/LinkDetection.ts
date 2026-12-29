@@ -177,13 +177,13 @@ export const getDocumentLinkAtOffset = (editor: any, offset: number): DocumentLi
 }
 
 /**
-Gets the URL text at a given offset in the editor if it's a link
+Gets the document range of the URL link decoration at a given offset
 @param editor The editor
 @param offset The offset in the document
-@returns The URL string if the offset is on a link, or undefined
+@returns The start offset and length of the link, or undefined when the offset is not on a link
 */
-export const getUrlAtOffset = (editor: any, offset: number): string | undefined => {
-  const { decorations, lines } = editor
+export const getLinkRangeAtOffset = (editor: any, offset: number): LinkRange | undefined => {
+  const { decorations } = editor
 
   // Iterate through decorations in groups of 4 (offset, length, type, modifiers)
   for (let i = 0; i < decorations.length; i += 4) {
@@ -193,22 +193,36 @@ export const getUrlAtOffset = (editor: any, offset: number): string | undefined 
 
     // Check if this decoration is a link and if the offset falls within it
     const isLinkAtOffset = decorationType === DecorationType.Link && offset >= decorationOffset && offset < decorationOffset + decorationLength
-    if (!isLinkAtOffset) {
-      continue
-    }
-    // Extract the URL text from the editor content
-    let currentOffset = 0
-    for (const line of lines) {
-      const lineLength = line.length + 1 // +1 for newline
-      if (currentOffset + lineLength > decorationOffset) {
-        // The link starts in this line
-        const linkStartInLine = decorationOffset - currentOffset
-        const url = line.slice(linkStartInLine, linkStartInLine + decorationLength)
-        return url
-      }
-      currentOffset += lineLength
+    if (isLinkAtOffset) {
+      return { length: decorationLength, offset: decorationOffset }
     }
   }
 
+  return undefined
+}
+
+/**
+Gets the URL text at a given offset in the editor if it's a link
+@param editor The editor
+@param offset The offset in the document
+@returns The URL string if the offset is on a link, or undefined
+*/
+export const getUrlAtOffset = (editor: any, offset: number): string | undefined => {
+  const { lines } = editor
+  const linkRange = getLinkRangeAtOffset(editor, offset)
+  if (!linkRange) {
+    return undefined
+  }
+  // Extract the URL text from the editor content
+  let currentOffset = 0
+  for (const line of lines) {
+    const lineLength = line.length + 1 // +1 for newline
+    if (currentOffset + lineLength > linkRange.offset) {
+      // The link starts in this line
+      const linkStartInLine = linkRange.offset - currentOffset
+      return line.slice(linkStartInLine, linkStartInLine + linkRange.length)
+    }
+    currentOffset += lineLength
+  }
   return undefined
 }

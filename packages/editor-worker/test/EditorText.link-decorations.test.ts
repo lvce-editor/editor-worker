@@ -323,3 +323,63 @@ test('getVisible - renders a rename decoration with its dedicated class', async 
 
   expect(textInfos[0]).toStrictEqual(['before ', 'Token Unknown', 'target', 'Token Unknown R', ' after', 'Token Unknown'])
 })
+
+const createHoverUrlEditor = (decorations: readonly number[]) => ({
+  averageCharWidth: 9,
+  charWidth: 9,
+  columnWidth: 9,
+  cursorWidth: 2,
+  decorations,
+  deltaX: 0,
+  deltaY: 0,
+  fontFamily: 'monospace',
+  fontSize: 14,
+  fontWeight: 400,
+  height: 600,
+  id: 1,
+  invalidStartIndex: 0,
+  isMonospaceFont: true,
+  languageId: 'plaintext',
+  letterSpacing: 0,
+  lineCache: [
+    {
+      state: { state: 1 },
+      tokens: [1, 22],
+    },
+  ],
+  lines: ['see https://github.com here'],
+  minLineY: 0,
+  numberOfVisibleLines: 30,
+  rowHeight: 20,
+  selections: [],
+  tabSize: 2,
+  tokenizerId: 'builtin.plaintext',
+  width: 800,
+  x: 0,
+  y: 0,
+})
+
+const texts = (infos: readonly string[]) => infos.filter((_, index) => index % 2 === 0)
+const classes = (infos: readonly string[]) => infos.filter((_, index) => index % 2 === 1)
+
+test('getVisible - renders a hovered URL with the definition link class over its permanent link decoration', async () => {
+  const { textInfos: hovered } = await EditorText.getVisible(
+    createHoverUrlEditor([4, 18, DecorationType.Link, 0, 4, 18, DecorationType.DefinitionLink, 0]),
+    false,
+  )
+  const { textInfos: plain } = await EditorText.getVisible(createHoverUrlEditor([4, 18, DecorationType.Link, 0]), false)
+
+  // textInfos alternates text and class name entries; the URL text is rendered once, with the hover class in place of the link class
+  expect(texts(hovered[0]).join('')).toBe('see https://github.com here')
+  expect(texts(hovered[0]).join('')).toBe(texts(plain[0]).join(''))
+  expect(hovered[0]).toStrictEqual([
+    'see ',
+    'Token Unknown',
+    'https://github.com',
+    'Token Unknown EditorGoToDefinitionLink',
+    ' here',
+    'Token Unknown',
+  ])
+  expect(classes(plain[0]).some((className) => className.includes('EditorGoToDefinitionLink'))).toBe(false)
+  expect(plain[0]).toContain('https://github.com')
+})
