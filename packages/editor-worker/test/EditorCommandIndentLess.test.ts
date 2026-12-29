@@ -7,7 +7,9 @@ const mockRpc = MockRpc.create({ commandMap: {}, invoke: async () => undefined }
 ExtensionHost.set(mockRpc)
 RendererWorker.set(mockRpc)
 SyntaxHighlightingWorker.set(MockRpc.create({ commandMap: {}, invoke: async () => [{}] }))
-TextMeasurementWorker.set(MockRpc.create({ commandMap: {}, invoke: async (_method: string, text: string) => text.length * 8 }))
+TextMeasurementWorker.set(
+  MockRpc.create({ commandMap: {}, invoke: async (_method: string, ...params: readonly unknown[]) => (params[0] as string).length * 8 }),
+)
 
 import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 import * as EditorIndentLess from '../src/parts/EditorCommand/EditorCommandIndentLess.ts'
