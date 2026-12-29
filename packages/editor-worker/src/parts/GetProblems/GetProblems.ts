@@ -11,6 +11,8 @@ export const getProblems = async (): Promise<readonly Problem[]> => {
     }
     return editor.newState.diagnostics.map((diagnostic: Problem) => ({
       ...diagnostic,
+      // The editor that reported the diagnostic; its uri can differ, for example for eslint.config.js.
+      editorUri: editor.newState.uri,
       uri: diagnostic.uri || editor.newState.uri,
     }))
   })

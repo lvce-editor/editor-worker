@@ -30,7 +30,7 @@ test('getProblems returns cached diagnostics and preserves fractional editor ids
     'Extensions.executeDiagnosticProvider': () => [{ message: 'new problem' }],
   })
 
-  await expect(getProblems()).resolves.toStrictEqual(diagnostics)
+  await expect(getProblems()).resolves.toStrictEqual([{ editorUri: '/test.js', message: 'cached problem', uri: '/test.js' }])
   expect(mockRpc.invocations).toStrictEqual([])
 })
 
@@ -51,6 +51,7 @@ test('getProblems adds the editor uri to diagnostics that omit it', async () => 
 
   await expect(getProblems()).resolves.toStrictEqual([
     {
+      editorUri: '/src/Main.elm',
       message: 'language server problem',
       uri: '/src/Main.elm',
     },
@@ -75,7 +76,26 @@ test('getProblems ignores open editors without diagnostics', async () => {
   EditorStates.set(1, javascriptEditor as any, javascriptEditor as any)
   EditorStates.set(2, settingsEditor as any, settingsEditor as any)
 
-  await expect(getProblems()).resolves.toStrictEqual(javascriptEditor.diagnostics)
+  await expect(getProblems()).resolves.toStrictEqual([{ editorUri: '/test.js', message: 'javascript problem', uri: '/test.js' }])
+})
+
+test('getProblems reports the owning editor uri and preserves an explicit diagnostic uri', async () => {
+  const editor = {
+    diagnostics: [{ message: 'eslint configuration error', uri: '/eslint.config.js' }],
+    id: 3,
+    languageId: 'typescript',
+    lines: ['const value = 1'],
+    uri: '/src/main.ts',
+  }
+  EditorStates.set(3, editor as any, editor as any)
+
+  await expect(getProblems()).resolves.toStrictEqual([
+    {
+      editorUri: '/src/main.ts',
+      message: 'eslint configuration error',
+      uri: '/eslint.config.js',
+    },
+  ])
 })
 
 test('getProblems ignores editor entries without a readable state', async () => {
