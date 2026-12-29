@@ -68,3 +68,14 @@ test('preserves gutter decorations when line numbers are hidden', () => {
 test('adds an unnumbered gutter row for merge conflict actions', () => {
   expect(getGutterInfos(0, 2, [], true, [0, -2, 1])).toStrictEqual([1, { isMergeConflictActions: true, lineNumber: 0, showLineNumber: false }, 2])
 })
+
+test('does not repeat command decorations on wrapped continuation rows', () => {
+  const gutterDecorations = [
+    { commandId: 'npmScripts.run', label: 'Run build', rowIndex: 0, type: 'command' },
+    { rowIndex: 0, type: 'added' },
+  ] as const
+  expect(getGutterInfos(0, 2, [], true, [0, 0], -1, gutterDecorations)).toStrictEqual([
+    { gutterDecorations, lineNumber: 1, showLineNumber: true },
+    { gutterDecorations: [{ rowIndex: 0, type: 'added' }], lineNumber: 1, showLineNumber: false },
+  ])
+})

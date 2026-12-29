@@ -138,6 +138,25 @@ test('renderCss', () => {
   height: 3px;
   top: calc(50% - 1px);
 }
+.Editor[data-uid="1"] .EditorGutterDecorationCommand {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  height: auto;
+  left: 0;
+  padding: 0;
+  pointer-events: auto;
+  width: 14px;
+}
+.Editor[data-uid="1"] .EditorGutterDecorationCommand::before {
+  background: var(--EditorGutterCommandForeground, #3fb950);
+  content: '';
+  display: block;
+  height: 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2.5v11l9-5.5z'/%3E%3C/svg%3E") center / 10px 10px no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2.5v11l9-5.5z'/%3E%3C/svg%3E") center / 10px 10px no-repeat;
+  width: 100%;
+}
 .Editor[data-uid="1"] .R{background-color:#add6ff40}
 .Editor[data-uid="1"] .EditorTextDecoration {
   position: absolute;

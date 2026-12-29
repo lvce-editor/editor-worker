@@ -145,3 +145,34 @@ test('renders a gutter decoration without a line number', () => {
     type: VirtualDomElements.Text,
   })
 })
+
+test('renders a command decoration as a button with its row and command index', () => {
+  const gutterInfos = [
+    {
+      gutterDecorations: [
+        { commandId: 'npmScripts.run', label: 'Run build', rowIndex: 2, type: 'command' },
+        { commandId: 'npmScripts.run', label: 'Run test', rowIndex: 2, type: 'command' },
+      ],
+      lineNumber: 3,
+      showLineNumber: true,
+    },
+  ]
+  const dom = GetEditorGutterVirtualDom.getEditorGutterVirtualDom(gutterInfos)
+  const buttons = dom.filter((node: any) => node.type === VirtualDomElements.Button)
+  expect(buttons).toMatchObject([
+    {
+      'aria-label': 'Run build',
+      childCount: 0,
+      className: 'EditorGutterDecoration EditorGutterDecorationCommand',
+      'data-command-index': '0',
+      'data-row-index': '2',
+      title: 'Run build',
+      type: VirtualDomElements.Button,
+    },
+    {
+      'aria-label': 'Run test',
+      'data-command-index': '1',
+      'data-row-index': '2',
+    },
+  ])
+})

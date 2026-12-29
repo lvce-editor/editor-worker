@@ -70,3 +70,29 @@ test('returns no decorations when an optional provider fails', async () => {
 
   await expect(getEditorGutterDecorations(editor)).resolves.toStrictEqual([])
 })
+
+test('keeps valid command decorations and drops invalid ones', async () => {
+  using _rpc = ExtensionManagementWorker.registerMockRpc({
+    'Extensions.executeProvidersByEvent': () => [
+      [
+        { args: ['build', '/workspace/app'], commandId: 'npmScripts.run', label: 'Run build', rowIndex: 3, type: 'command' },
+        { commandId: 'npmScripts.run', label: 'Run test', rowIndex: 4, type: 'command' },
+        { commandId: 'npmScripts.run', label: '', rowIndex: 5, type: 'command' },
+        { commandId: '', label: 'Run lint', rowIndex: 6, type: 'command' },
+        { args: 'build', commandId: 'npmScripts.run', label: 'Run dev', rowIndex: 7, type: 'command' },
+        { rowIndex: 8, type: 'added' },
+      ],
+    ],
+  })
+  const editor = {
+    languageId: 'json',
+    lines: ['{}'],
+    uri: 'file:///workspace/package.json',
+  } as any
+
+  await expect(getEditorGutterDecorations(editor)).resolves.toStrictEqual([
+    { args: ['build', '/workspace/app'], commandId: 'npmScripts.run', label: 'Run build', rowIndex: 3, type: 'command' },
+    { commandId: 'npmScripts.run', label: 'Run test', rowIndex: 4, type: 'command' },
+    { rowIndex: 8, type: 'added' },
+  ])
+})
