@@ -1,4 +1,5 @@
 import { expect, test } from '@jest/globals'
+import * as DecorationType from '../src/parts/DecorationType/DecorationType.ts'
 import * as LinkDetection from '../src/parts/LinkDetection/LinkDetection.ts'
 
 test('detects simple http URL', () => {
@@ -149,4 +150,37 @@ test('handles URL in JSON with trailing single quote', () => {
   expect(links).toStrictEqual([{ length: 40, start: 8 }])
   const url = "'url': 'https://example.com/package-1.0.0.tar.gz',".slice(8, 8 + 40)
   expect(url).toBe('https://example.com/package-1.0.0.tar.gz')
+})
+
+test('getLinkRangeAtOffset - returns the link range at its start, middle and excludes its end', () => {
+  // 'see "https://github.com" x' -> URL starts at offset 5 and has length 18
+  const lines = ['see "https://github.com" x']
+  const editor = { decorations: LinkDetection.detectAllLinksAsDecorations({ largeFile: false, lines }), lines }
+  expect(LinkDetection.getLinkRangeAtOffset(editor, 5)).toStrictEqual({ length: 18, offset: 5 })
+  expect(LinkDetection.getLinkRangeAtOffset(editor, 14)).toStrictEqual({ length: 18, offset: 5 })
+  expect(LinkDetection.getLinkRangeAtOffset(editor, 23)).toBeUndefined()
+  expect(LinkDetection.getLinkRangeAtOffset(editor, 4)).toBeUndefined()
+})
+
+test('getLinkRangeAtOffset - finds a URL inside a longer token and distinguishes multiple URLs on one line', () => {
+  const lines = ['token(https://a.dev/x) and https://b.dev/y']
+  const editor = { decorations: LinkDetection.detectAllLinksAsDecorations({ largeFile: false, lines }), lines }
+  const firstStart = lines[0].indexOf('https://a.dev/x')
+  const secondStart = lines[0].indexOf('https://b.dev/y')
+  expect(LinkDetection.getLinkRangeAtOffset(editor, firstStart + 4)).toStrictEqual({ length: 15, offset: firstStart })
+  expect(LinkDetection.getLinkRangeAtOffset(editor, secondStart)).toStrictEqual({ length: 15, offset: secondStart })
+  expect(LinkDetection.getLinkRangeAtOffset(editor, 0)).toBeUndefined()
+})
+
+test('getUrlAtOffset - returns the URL text through the shared link range', () => {
+  const lines = ['x "https://github.com" y']
+  const editor = { decorations: LinkDetection.detectAllLinksAsDecorations({ largeFile: false, lines }), lines }
+  expect(LinkDetection.getUrlAtOffset(editor, 3)).toBe('https://github.com')
+  expect(LinkDetection.getUrlAtOffset(editor, 21)).toBeUndefined()
+})
+
+test('getLinkRangeAtOffset - ignores definition link decorations', () => {
+  const lines = ['https://github.com']
+  const editor = { decorations: [0, 18, DecorationType.DefinitionLink, 0], lines }
+  expect(LinkDetection.getLinkRangeAtOffset(editor, 3)).toBeUndefined()
 })

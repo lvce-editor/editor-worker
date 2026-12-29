@@ -2,6 +2,7 @@ import { expect, test } from '@jest/globals'
 import { ExtensionManagementWorker } from '@lvce-editor/rpc-registry'
 import * as DecorationType from '../src/parts/DecorationType/DecorationType.ts'
 import * as EditorCommandHandleMouseMoveWithAltKey from '../src/parts/EditorCommand/EditorCommandHandleMouseMoveWithAltKey.ts'
+import * as LinkDetection from '../src/parts/LinkDetection/LinkDetection.ts'
 
 const createEditor = (lines: readonly string[], decorations: readonly number[] = []) => {
   return {
@@ -129,4 +130,68 @@ test('handleMouseMoveWithAltKey - rethrows definition provider errors', async ()
   const editor = createEditor(['target'])
 
   await expect(EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 0, 10)).rejects.toThrow('provider failed')
+})
+
+const withLinks = (lines: readonly string[], decorations: readonly number[] = []) => {
+  const linkDecorations = LinkDetection.detectAllLinksAsDecorations({ largeFile: false, lines })
+  return createEditor(lines, [...linkDecorations, ...decorations])
+}
+
+test('handleMouseMoveWithAltKey - decorates the whole URL without requesting a definition', async () => {
+  using mockRpc = ExtensionManagementWorker.registerMockRpc({
+    'Extensions.executeLanguageProvider': async () => ({ found: true, result: definition }),
+  })
+  const editor = withLinks(['see https://github.com here'])
+
+  const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 70, 10)
+
+  expect(result.decorations).toStrictEqual([4, 18, DecorationType.Link, 0, 4, 18, DecorationType.DefinitionLink, 0])
+  expect(mockRpc.invocations).toStrictEqual([])
+})
+
+test('handleMouseMoveWithAltKey - keeps the URL decoration when hovering its start and end-adjacent characters', async () => {
+  using _mockRpc = ExtensionManagementWorker.registerMockRpc({
+    'Extensions.executeLanguageProvider': async () => ({ found: false }),
+  })
+  const editor = withLinks(['see https://github.com here'])
+
+  const atStart = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 40, 10)
+  expect(atStart.decorations).toStrictEqual([4, 18, DecorationType.Link, 0, 4, 18, DecorationType.DefinitionLink, 0])
+})
+
+test('handleMouseMoveWithAltKey - returns the same editor while hovering within the same URL', async () => {
+  using mockRpc = ExtensionManagementWorker.registerMockRpc({
+    'Extensions.executeLanguageProvider': async () => ({ found: true, result: definition }),
+  })
+  const editor = withLinks(['see https://github.com here'], [4, 18, DecorationType.DefinitionLink, 0])
+
+  const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 110, 10)
+
+  expect(result).toBe(editor)
+  expect(mockRpc.invocations).toStrictEqual([])
+})
+
+test('handleMouseMoveWithAltKey - moving between two URLs highlights only the hovered one', async () => {
+  using _mockRpc = ExtensionManagementWorker.registerMockRpc({
+    'Extensions.executeLanguageProvider': async () => ({ found: false }),
+  })
+  const editor = withLinks(['https://a.dev x https://b.dev'], [0, 13, DecorationType.DefinitionLink, 0])
+
+  // column 20 is inside the second URL, which starts at offset 16
+  const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 200, 10)
+
+  expect(result.decorations).toStrictEqual([0, 13, DecorationType.Link, 0, 16, 13, DecorationType.Link, 0, 16, 13, DecorationType.DefinitionLink, 0])
+})
+
+test('handleMouseMoveWithAltKey - does not highlight a URL when hovering just past its end', async () => {
+  using mockRpc = ExtensionManagementWorker.registerMockRpc({
+    'Extensions.executeLanguageProvider': async () => ({ found: false }),
+  })
+  const editor = withLinks(['see https://github.com here'])
+
+  // column 22 is the space directly after the URL, so the existing word path handles it
+  const result = await EditorCommandHandleMouseMoveWithAltKey.handleMouseMoveWithAltKey(editor, 220, 10)
+
+  expect(result.decorations).toStrictEqual([4, 18, DecorationType.Link, 0])
+  expect(mockRpc.invocations[0][4]).toBe(22)
 })
