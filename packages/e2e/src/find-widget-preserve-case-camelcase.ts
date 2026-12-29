@@ -6,14 +6,14 @@ export const test: Test = async ({ Editor, FileSystem, FindWidget, Main, Workspa
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(
-    `${tmpDir}/file1.txt`,
+    `${tmpDir}/find-widget-preserve-case-camelcase.txt`,
     `helloWorld
 HelloWorld
 helloworld
 HELLOWORLD`,
   )
   await Workspace.setUri(tmpDir)
-  await Main.openUri(`${tmpDir}/file1.txt`)
+  await Main.openUri(`${tmpDir}/find-widget-preserve-case-camelcase.txt`)
   await Editor.setSelections(new Uint32Array([0, 0, 0, 10]))
   await Editor.openFind()
   await FindWidget.setValue(`helloworld`)
