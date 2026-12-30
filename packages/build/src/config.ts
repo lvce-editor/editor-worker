@@ -24,7 +24,8 @@ import { root } from './root.ts'
 // Gutter command buttons (command decorations, run in the editor gutter): baseline 1,240,352 (origin/main); candidate 1,244,184 bytes (Linux PR CI, +3,832 bytes, +0.31%). Keep ~1,216 bytes of headroom.
 // Detect indentation from file content: baseline 1,245,016 bytes (origin/main 9bd38638); candidate 1,246,184 bytes (local), 1,246,212 bytes (PR CI, +1,196 bytes, +0.1%). Keep ~788 bytes of headroom.
 // Completion word start x (Editor.getCursorXAtColumn): baseline 1,246,212 bytes (origin/main d9bbefd0, PR CI); candidate 1,247,016 bytes (Linux PR CI, +804 bytes, +0.06%). Keep ~984 bytes of headroom.
-export const threshold = 1_248_000
+// Rendered markdown hover text (GetRenderedMarkdownText, measured from the rendered DOM instead of the markdown source): baseline 1,247,016 bytes (origin/main c7be1c61, Linux PR CI); candidate 1,249,372 bytes (Linux PR CI, +2,356 bytes, +0.19%). Limit 1,248,000 -> 1,250,600; keep ~1,228 bytes of headroom.
+export const threshold = 1_250_600
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
