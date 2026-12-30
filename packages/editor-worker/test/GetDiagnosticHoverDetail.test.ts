@@ -10,7 +10,15 @@ test('source only', () => {
 })
 
 test('code only', () => {
-  expect(GetDiagnosticHoverDetail.getDiagnosticHoverDetail({ code: 123 })).toBe('123')
+  expect(GetDiagnosticHoverDetail.getDiagnosticHoverDetail({ code: 123 })).toBe('(123)')
+})
+
+test('code only with string code', () => {
+  expect(GetDiagnosticHoverDetail.getDiagnosticHoverDetail({ code: 'rule-a' })).toBe('(rule-a)')
+})
+
+test('empty code without source', () => {
+  expect(GetDiagnosticHoverDetail.getDiagnosticHoverDetail({ code: '' })).toBe('')
 })
 
 test('no source or code', () => {
