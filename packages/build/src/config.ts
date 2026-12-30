@@ -25,7 +25,8 @@ import { root } from './root.ts'
 // Detect indentation from file content: baseline 1,245,016 bytes (origin/main 9bd38638); candidate 1,246,184 bytes (local), 1,246,212 bytes (PR CI, +1,196 bytes, +0.1%). Keep ~788 bytes of headroom.
 // Completion word start x (Editor.getCursorXAtColumn): baseline 1,246,212 bytes (origin/main d9bbefd0, PR CI); candidate 1,247,016 bytes (Linux PR CI, +804 bytes, +0.06%). Keep ~984 bytes of headroom.
 // Rendered markdown hover text (GetRenderedMarkdownText, measured from the rendered DOM instead of the markdown source): baseline 1,247,016 bytes (origin/main c7be1c61, Linux PR CI); candidate 1,249,372 bytes (Linux PR CI, +2,356 bytes, +0.19%). Limit 1,248,000 -> 1,250,600; keep ~1,228 bytes of headroom.
-export const threshold = 1_250_600
+// Hover documentation code block highlighting (HighlightMarkdownCodeBlocks): baseline 1,249,372 bytes (origin/main 0fdc4207, local and PR CI); candidate 1,252,360 bytes (PR CI, +2,988 bytes, +0.24%). Limit 1,250,600 -> 1,253,400; keep ~1,040 bytes of headroom.
+export const threshold = 1_253_400
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
