@@ -8,7 +8,7 @@ export const getDiagnosticHoverDetail = ({ code, source }: DiagnosticHoverMetada
     return source || ''
   }
   if (!source) {
-    return String(code)
+    return code === '' ? '' : `(${code})`
   }
   return `${source} (${code})`
 }
