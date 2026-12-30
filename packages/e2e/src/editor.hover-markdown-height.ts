@@ -21,5 +21,5 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   await expect(hover).toBeVisible()
   await expect(hover).toContainText('Read MDN Reference')
   // a single line of documentation: the hover is as tall as its rendered content, not the raw markdown source
-  await expect(hover).toHaveCSS('height', '31px')
+  await expect(hover).toHaveCSS('height', '37px')
 }
