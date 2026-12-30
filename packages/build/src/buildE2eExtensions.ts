@@ -27,6 +27,7 @@ const extensionNames = [
   'editor.gutter-decoration-provider',
   'editor.gutter-command-decoration',
   'editor.hover-code-lens',
+  'editor.hover-markdown-height',
   'editor.hover-show',
   'editor.hover-pending',
   'editor.light-bulb-pending',

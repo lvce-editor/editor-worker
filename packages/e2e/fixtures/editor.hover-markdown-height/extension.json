@@ -1,0 +1,20 @@
+{
+  "id": "test.editor-hover-markdown-height",
+  "name": "Hover Markdown Height",
+  "description": "Test hover documentation with a long link URL",
+  "activation": ["onLanguage:mdh", "onHover:mdh"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "hoverProviders": [
+    {
+      "id": "mdh-hover",
+      "languageId": "mdh"
+    }
+  ],
+  "languages": [
+    {
+      "id": "mdh",
+      "extensions": [".mdh"]
+    }
+  ]
+}
