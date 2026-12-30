@@ -77,6 +77,37 @@ test('getCursorXAtColumn measures the x position of a column in the editor', asy
   }
 })
 
+test('getCursorXAtColumn matches the cursor position in a monospace editor when the line is wider than the editor', async () => {
+  const uid = 74
+  const editor = {
+    ...emptyEditor,
+    charWidth: 8,
+    columnWidth: 8,
+    fontFamily: 'monospace',
+    fontSize: 14,
+    fontWeight: 400,
+    gutterWidth: 29,
+    isMonospaceFont: true,
+    letterSpacing: 0,
+    lines: [' '.repeat(100)],
+    rowHeight: 20,
+    selections: new Uint32Array([0, 90, 0, 90]),
+    tabSize: 4,
+    uid,
+    width: 180,
+    x: 300,
+    y: 50,
+  }
+  EditorStates.set(uid, editor, editor)
+  try {
+    // The measured width of 90 columns exceeds the editor width, so it must not be capped at the editor edge.
+    expect(await commandMap['Editor.getCursorXAtColumn'](uid, 0, 90)).toBe(300 + 29 + 90 * 8)
+    expect(await commandMap['Editor.getPositionAtCursor'](uid)).toMatchObject({ x: 300 + 29 + 90 * 8 })
+  } finally {
+    EditorStates.dispose(uid)
+  }
+})
+
 test('getCompletionContext returns the cursor, current word, and optional line in one RPC', async () => {
   const uid = 72
   const editor = {

@@ -39,10 +39,14 @@ export const getCompletionContext = (editorUid: number, includeLine = false): an
   }
 }
 
-// Returns the measured horizontal position of a text column. Unlike `x`, this accounts for
-// variable-width characters, tabs and horizontal scrolling.
-export const getCursorXAtColumn = (editorUid: number, rowIndex: number, columnIndex: number): Promise<number> => {
+// Returns the horizontal position of a text column. For monospace editors this is the same position
+// the cursor uses (see GetPositionAtCursor), so the completion popup lines up with the cursor. The
+// measured width is only used for proportional fonts, where the column width is not reliable.
+export const getCursorXAtColumn = async (editorUid: number, rowIndex: number, columnIndex: number): Promise<number> => {
   const editor = GetEditor.getEditor(editorUid)
+  if (editor.isMonospaceFont) {
+    return EditorPosition.x(editor, rowIndex, columnIndex) + (editor.gutterWidth || 0)
+  }
   return EditorPosition.getCursorX(editor, rowIndex, columnIndex)
 }
 
