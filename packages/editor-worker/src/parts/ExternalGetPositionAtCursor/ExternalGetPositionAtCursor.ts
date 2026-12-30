@@ -2,6 +2,7 @@ import { WidgetId } from '@lvce-editor/constants'
 import * as EditorSelection from '../Editor/EditorSelection.ts'
 import * as ApplyEdit from '../EditorCommand/EditorCommandApplyEdit.ts'
 import * as EditorCommandGetWordAt from '../EditorCommand/EditorCommandGetWordAt.ts'
+import * as EditorPosition from '../EditorCommand/EditorCommandPosition.ts'
 import * as EditorCommandQueue from '../EditorCommandQueue/EditorCommandQueue.ts'
 import * as Editors from '../EditorStates/EditorStates.ts'
 import * as GetEditor from '../GetEditor/GetEditor.ts'
@@ -36,6 +37,13 @@ export const getCompletionContext = (editorUid: number, includeLine = false): an
     ...position,
     line: editor.lines[position.rowIndex] || '',
   }
+}
+
+// Returns the measured horizontal position of a text column. Unlike `x`, this accounts for
+// variable-width characters, tabs and horizontal scrolling.
+export const getCursorXAtColumn = (editorUid: number, rowIndex: number, columnIndex: number): Promise<number> => {
+  const editor = GetEditor.getEditor(editorUid)
+  return EditorPosition.getCursorX(editor, rowIndex, columnIndex)
 }
 
 export const getUri = (editorUid: number): string => {
