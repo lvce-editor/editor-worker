@@ -29,77 +29,71 @@ const blockElementTypes = new Set<number>([
   VirtualDomElements.Ul,
 ])
 
-interface WalkState {
-  readonly nodes: readonly VirtualDomNode[]
-  index: number
-  current: string
-  readonly lines: string[]
-  preDepth: number
-}
-
-const breakLine = (state: WalkState) => {
-  // inside <pre> blank lines are real content, elsewhere they are only layout
-  if (state.preDepth > 0) {
-    state.lines.push(state.current)
-  } else if (state.current.trim() !== '') {
-    state.lines.push(state.current.trimEnd())
-  }
-  state.current = ''
-}
-
-const appendText = (state: WalkState, value: string) => {
-  if (state.preDepth > 0) {
-    state.current += value
-    return
-  }
-  // collapse whitespace like the browser does for normal text
-  const collapsed = value.replace(/\s+/g, ' ')
-  state.current += state.current === '' ? collapsed.trimStart() : collapsed
-}
-
-const visitNode = (state: WalkState): void => {
-  const node = state.nodes[state.index]
-  state.index++
-  if (!node) {
-    return
-  }
-  if (node.type === VirtualDomElements.Text) {
-    appendText(state, (node as { text?: string }).text ?? '')
-    return
-  }
-  if (node.type === VirtualDomElements.Br) {
-    breakLine(state)
-    return
-  }
-  const isBlock = blockElementTypes.has(node.type)
-  const isPre = node.type === VirtualDomElements.Pre
-  if (isBlock) {
-    breakLine(state)
-  }
-  if (isPre) {
-    state.preDepth++
-  }
-  for (let i = 0; i < node.childCount; i++) {
-    visitNode(state)
-  }
-  if (isPre) {
-    state.preDepth--
-  }
-  if (isBlock) {
-    breakLine(state)
-  }
-}
-
-/**
- * Returns the text that a rendered markdown hover shows, without markup that is not displayed
- * (link URLs, code fence markers, attributes). Block elements are separated by line breaks so
- * the result can be measured with the same wrapping rules as the rendered text.
- */
+// Returns the text that a rendered markdown hover shows, without markup that is not displayed
+// (link URLs, code fence markers, attributes). Block elements are separated by line breaks so
+// the result can be measured with the same wrapping rules as the rendered text.
 export const getRenderedMarkdownText = (nodes: readonly VirtualDomNode[]): string => {
-  const state: WalkState = { nodes, index: 0, current: '', lines: [], preDepth: 0 }
-  while (state.index < nodes.length) {
-    visitNode(state)
+  const lines: string[] = []
+  let current = ''
+  let index = 0
+  let preDepth = 0
+
+  const breakLine = (): void => {
+    // inside <pre> blank lines are real content, elsewhere they are only layout
+    if (preDepth > 0) {
+      lines.push(current)
+    } else if (current.trim() !== '') {
+      lines.push(current.trimEnd())
+    }
+    current = ''
   }
-  breakLine(state)
-  return state.lines.join('\n')
+
+  const appendText = (value: string): void => {
+    if (preDepth > 0) {
+      current += value
+      return
+    }
+    // collapse whitespace like the browser does for normal text
+    const collapsed = value.replaceAll(/\s+/g, ' ')
+    current += current === '' ? collapsed.trimStart() : collapsed
+  }
+
+  const visitNode = (): void => {
+    const node = nodes[index]
+    index++
+    if (!node) {
+      return
+    }
+    if (node.type === VirtualDomElements.Text) {
+      appendText((node as { text?: string }).text ?? '')
+      return
+    }
+    if (node.type === VirtualDomElements.Br) {
+      breakLine()
+      return
+    }
+    const isBlock = blockElementTypes.has(node.type)
+    const isPre = node.type === VirtualDomElements.Pre
+    if (isBlock) {
+      breakLine()
+    }
+    if (isPre) {
+      preDepth++
+    }
+    for (let i = 0; i < node.childCount; i++) {
+      visitNode()
+    }
+    if (isPre) {
+      preDepth--
+    }
+    if (isBlock) {
+      breakLine()
+    }
+  }
+
+  while (index < nodes.length) {
+    visitNode()
+  }
+  breakLine()
+  return lines.join('\n')
 }
