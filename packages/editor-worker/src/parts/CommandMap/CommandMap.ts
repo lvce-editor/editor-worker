@@ -398,6 +398,7 @@ export const commandMap = {
   'Editor.getCommandIds': getCommandIds,
   'Editor.getCompletionContext': ExternalGetPositionAtCursor.getCompletionContext,
   'Editor.getComponentState': getComponentState,
+  'Editor.getCursorXAtColumn': ExternalGetPositionAtCursor.getCursorXAtColumn,
   'Editor.getDiagnostics': ExternalGetPositionAtCursor.getDiagnostics,
   'Editor.getDocumentInfo': GetDocumentInfo.getDocumentInfo,
   'Editor.getKeyBindings': GetKeyBindings.getKeyBindings,
