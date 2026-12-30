@@ -1,6 +1,7 @@
 import { WhenExpression } from '@lvce-editor/constants'
 import type { EditorState } from '../State/State.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
+import * as DetectIndentation from '../DetectIndentation/DetectIndentation.ts'
 import * as Editor from '../Editor/Editor.ts'
 import * as EditorStates from '../EditorStates/EditorStates.ts'
 import * as EditorText from '../EditorText/EditorText.ts'
@@ -205,6 +206,7 @@ export const loadContent = async (state: EditorState, savedState: unknown, large
     codeLensEnabled,
     combineWhitespaceTokens,
     completionTriggerCharacters,
+    detectIndentation,
     diagnosticsEnabled,
     disableMonospaceOptimizations,
     documentHighlightsEnabled,
@@ -327,7 +329,14 @@ export const loadContent = async (state: EditorState, savedState: unknown, large
 
   const savedLargeFile = !!savedState && typeof savedState === 'object' && (savedState as Record<string, unknown>).largeFile === true
   largeFile ||= state.largeFile === true || existingEditor?.largeFile === true || savedLargeFile || content.length > largeFileContentLength
-  const effectiveEditor = { ...newEditor0, largeFile, ...(largeFile && getLargeFilePreferences()) }
+  // Detection runs once per load. Later preference changes and manual choices keep the detected values through state.detectedIndentation.
+  const detectedIndentation = detectIndentation ? DetectIndentation.detectIndentation(content.split('\n', 10_000)) : state.detectedIndentation
+  const effectiveEditor = {
+    ...DetectIndentation.applyDetectedIndentation(newEditor0, detectedIndentation),
+    largeFile,
+    ...(largeFile && getLargeFilePreferences()),
+    ...(detectedIndentation && { detectedIndentation }),
+  }
   if (!largeFile) {
     const tokenizePath = getTokenizePath(languages, computedLanguageId)
     await Tokenizer.loadTokenizer(computedLanguageId, tokenizePath)

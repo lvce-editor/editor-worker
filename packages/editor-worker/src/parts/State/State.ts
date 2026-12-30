@@ -1,4 +1,5 @@
 import type { BracketMatchInfo } from '../BracketMatchInfo/BracketMatchInfo.ts'
+import type { DetectedIndentation } from '../DetectIndentation/DetectIndentation.ts'
 import type { DocumentHighlight, DocumentHighlightInfo } from '../DocumentHighlight/DocumentHighlight.ts'
 import type { DocumentLink } from '../DocumentLink/DocumentLink.ts'
 import type { DocumentSymbol } from '../DocumentSymbol/DocumentSymbol.ts'
@@ -39,6 +40,7 @@ export interface EditorState {
   readonly decorations: any // Text-level decorations (flat array) for CSS classes like Link, Type, etc.
   readonly deltaX: number
   readonly deltaY: number
+  readonly detectedIndentation?: DetectedIndentation
   readonly diagnostics: readonly any[]
   readonly diagnosticsEnabled: boolean
   // TODO should be immutable

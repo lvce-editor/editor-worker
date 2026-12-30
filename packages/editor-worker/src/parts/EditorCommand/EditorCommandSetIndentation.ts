@@ -4,6 +4,7 @@ export const setIndentation = (editor: any, insertSpaces: boolean) => {
   }
   return {
     ...editor,
+    detectedIndentation: { ...editor.detectedIndentation, insertSpaces },
     focused: true,
     insertSpaces,
   }
