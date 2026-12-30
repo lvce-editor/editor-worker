@@ -1,6 +1,7 @@
 import * as Editors from '../EditorStates/EditorStates.ts'
 import * as GetWidgetInvoke from '../GetWidgetInvoke/GetWidgetInvoke.ts'
 import * as Names from '../Names/Names.ts'
+import { queueWidgetCommands } from '../QueueWidgetCommands/QueueWidgetCommands.ts'
 import * as RemoveEditorWidget from '../RemoveEditorWidget/RemoveEditorWidget.ts'
 import * as RenameWorker from '../RenameWorker/RenameWorker.ts'
 import * as UpdateWidget from '../UpdateWidget/UpdateWidget.ts'
@@ -74,10 +75,8 @@ const createFn = (key: string, name: string, widgetId: number) => {
       Editors.set(editor.uid, latest, newEditor)
       return newEditor
     }
-    const newState = {
-      ...state,
-      commands,
-    }
+    const latestChildWidget = latest.widgets.find(isWidget)
+    const newState = queueWidgetCommands(latestChildWidget ? latestChildWidget.newState : state, commands)
     const newEditor = UpdateWidget.updateWidget(latest, widgetId, newState)
     Editors.set(editor.uid, editor, newEditor)
     return newEditor

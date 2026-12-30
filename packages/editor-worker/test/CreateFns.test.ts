@@ -124,3 +124,21 @@ test('handleInput preserves an editor transition while the widget remains open',
   expect(Editors.get(editorUid).oldState).toBe(originalEditor)
   expect(Editors.get(editorUid).newState).toBe(result)
 })
+
+test('keeps unrendered commands of the previous widget command', async () => {
+  const pendingCommand = ['Viewlet.setPatches', widgetUid, []]
+  const nextCommand = ['Viewlet.setFocusContext', widgetUid]
+  const editor: any = {
+    uid: editorUid,
+    widgets: [{ id: WidgetId.Find, newState: { commands: [pendingCommand], uid: widgetUid } }],
+  }
+  Editors.set(editorUid, editor, editor)
+  invoke.mockImplementation(async (method: string) => {
+    return method === 'FindWidget.render2' ? [nextCommand] : []
+  })
+  const { toggleReplace } = CreateFns.createFns(['toggleReplace'], 'FindWidget', WidgetId.Find)
+
+  const result = await toggleReplace(editorUid)
+
+  expect(result.widgets[0].newState.commands).toStrictEqual([pendingCommand, nextCommand])
+})
