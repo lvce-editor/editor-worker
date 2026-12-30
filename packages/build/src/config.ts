@@ -23,7 +23,8 @@ import { root } from './root.ts'
 // Light bulb requests outside the editor queue: Linux PR CI baseline 1,238,528; candidate 1,240,308 bytes (+1,780 bytes, +0.14%). Keep ~1,190 bytes of headroom.
 // Gutter command buttons (command decorations, run in the editor gutter): baseline 1,240,352 (origin/main); candidate 1,244,184 bytes (Linux PR CI, +3,832 bytes, +0.31%). Keep ~1,216 bytes of headroom.
 // Detect indentation from file content: baseline 1,245,016 bytes (origin/main 9bd38638); candidate 1,246,184 bytes (local), 1,246,212 bytes (PR CI, +1,196 bytes, +0.1%). Keep ~788 bytes of headroom.
-export const threshold = 1_247_000
+// Completion word start x (Editor.getCursorXAtColumn): baseline 1,246,212 bytes (origin/main d9bbefd0, PR CI); candidate 1,247,016 bytes (Linux PR CI, +804 bytes, +0.06%). Keep ~984 bytes of headroom.
+export const threshold = 1_248_000
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 
