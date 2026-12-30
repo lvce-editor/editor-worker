@@ -1,0 +1,20 @@
+{
+  "id": "test.editor-hover-markdown-syntax",
+  "name": "Hover Markdown Syntax",
+  "description": "Test hover documentation with fenced code blocks in a known and an unknown language",
+  "activation": ["onLanguage:mdsyntax", "onHover:mdsyntax"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "hoverProviders": [
+    {
+      "id": "mdsyntax-hover",
+      "languageId": "mdsyntax"
+    }
+  ],
+  "languages": [
+    {
+      "id": "mdsyntax",
+      "extensions": [".mdsyntax"]
+    }
+  ]
+}

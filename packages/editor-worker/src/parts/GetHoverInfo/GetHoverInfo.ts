@@ -5,6 +5,7 @@ import * as GetWordAt from '../EditorCommand/EditorCommandGetWordAt.ts'
 import * as EditorPosition from '../EditorCommand/EditorCommandPosition.ts'
 import * as Editors from '../EditorStates/EditorStates.ts'
 import * as GetRenderedMarkdownText from '../GetRenderedMarkdownText/GetRenderedMarkdownText.ts'
+import * as HighlightMarkdownCodeBlocks from '../HighlightMarkdownCodeBlocks/HighlightMarkdownCodeBlocks.ts'
 import * as Hover from '../Hover/Hover.ts'
 import * as Markdown from '../Markdown/Markdown.ts'
 import * as MeasureTextHeight from '../MeasureTextHeight/MeasureTextHeight.ts'
@@ -47,6 +48,11 @@ const getPlainTextVirtualDom = (documentation: string) => {
   })
 }
 
+const getMarkdownDocumentationVirtualDom = async (documentation: string) => {
+  const virtualDom = await Markdown.getVirtualDomFromMarkdown(documentation)
+  return HighlightMarkdownCodeBlocks.highlightMarkdownCodeBlocks(virtualDom)
+}
+
 export const getEditorHoverInfo = async (editorUid: number, position: any) => {
   Assert.number(editorUid)
   const instance = Editors.get(editorUid)
@@ -74,7 +80,7 @@ export const getEditorHoverInfo = async (editorUid: number, position: any) => {
   const documentationVirtualDom = documentation
     ? documentationFormat === 'plaintext'
       ? getPlainTextVirtualDom(documentation)
-      : await Markdown.getVirtualDomFromMarkdown(documentation)
+      : await getMarkdownDocumentationVirtualDom(documentation)
     : []
   const wordPart = GetWordAt.getWordBefore(editor, rowIndex, columnIndex)
   const wordStart = columnIndex - wordPart.length

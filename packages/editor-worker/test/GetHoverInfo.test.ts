@@ -1,5 +1,7 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
 import * as Editors from '../src/parts/EditorStates/EditorStates.ts'
+import * as TokenizerState from '../src/parts/TokenizerState/TokenizerState.ts'
+import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
 const getHover = jest.fn<(...args: any[]) => Promise<any>>()
 const measureTextBlockHeight = jest.fn<(...args: any[]) => Promise<number>>(async () => 20)
@@ -327,4 +329,31 @@ test('measures rendered markdown without link URLs or code fence markers', async
   await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
   expect(measureTextBlockHeight).toHaveBeenCalledWith('Read MDN Reference\ncolor: red;', 'Fira Code', 15, '1.33333', 582)
+})
+
+test('highlights fenced code blocks in the documentation with the token classes of their language', async () => {
+  getHover.mockResolvedValue({ displayString: 'signature', documentation: 'Example', documentationFormat: 'markdown' })
+  getVirtualDomFromMarkdown.mockResolvedValueOnce([
+    { childCount: 1, type: VirtualDomElements.Pre },
+    { childCount: 1, className: 'language-ts', type: VirtualDomElements.Code },
+    { childCount: 0, text: 'const a = 1', type: VirtualDomElements.Text },
+  ])
+  TokenizerState.set('typescript', {})
+  tokenizeCodeBlock.mockResolvedValueOnce([[]]).mockResolvedValueOnce([['const', 'Token Keyword', ' a = 1', 'Token Text']])
+  const editorWithoutDiagnostics = { ...editor, diagnostics: [] }
+  Editors.set(editor.uid, editorWithoutDiagnostics as any, editorWithoutDiagnostics as any)
+
+  const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, {
+    columnIndex: 8,
+    rowIndex: 0,
+  })
+
+  expect(result?.documentationVirtualDom).toStrictEqual([
+    { childCount: 1, type: VirtualDomElements.Pre },
+    { childCount: 2, className: 'language-ts', type: VirtualDomElements.Code },
+    { childCount: 1, className: 'Token Keyword', type: VirtualDomElements.Span },
+    { childCount: 0, text: 'const', type: VirtualDomElements.Text },
+    { childCount: 1, className: 'Token Text', type: VirtualDomElements.Span },
+    { childCount: 0, text: ' a = 1', type: VirtualDomElements.Text },
+  ])
 })
