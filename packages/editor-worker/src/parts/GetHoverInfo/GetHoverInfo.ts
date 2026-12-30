@@ -4,6 +4,7 @@ import { diagnosticContainsPosition } from '../DiagnosticContainsPosition/Diagno
 import * as GetWordAt from '../EditorCommand/EditorCommandGetWordAt.ts'
 import * as EditorPosition from '../EditorCommand/EditorCommandPosition.ts'
 import * as Editors from '../EditorStates/EditorStates.ts'
+import * as GetRenderedMarkdownText from '../GetRenderedMarkdownText/GetRenderedMarkdownText.ts'
 import * as Hover from '../Hover/Hover.ts'
 import * as Markdown from '../Markdown/Markdown.ts'
 import * as MeasureTextHeight from '../MeasureTextHeight/MeasureTextHeight.ts'
@@ -77,9 +78,12 @@ export const getEditorHoverInfo = async (editorUid: number, position: any) => {
     : []
   const wordPart = GetWordAt.getWordBefore(editor, rowIndex, columnIndex)
   const wordStart = columnIndex - wordPart.length
+  // Measure what the hover displays, not the markdown source: link URLs and code fences are not rendered as text.
+  const documentationText =
+    documentationFormat === 'plaintext' ? documentation : GetRenderedMarkdownText.getRenderedMarkdownText(documentationVirtualDom)
   const documentationHeight = documentation
     ? await MeasureTextHeight.measureTextBlockHeight(
-        documentation,
+        documentationText,
         hoverDocumentationFontFamily,
         hoverDocumentationFontSize,
         hoverDocumentationLineHeight,

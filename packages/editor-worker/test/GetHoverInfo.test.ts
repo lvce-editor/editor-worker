@@ -306,3 +306,25 @@ test('renders plaintext documentation literally without Markdown conversion', as
     }),
   )
 })
+
+test('measures rendered markdown without link URLs or code fence markers', async () => {
+  const documentation =
+    'Read [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/some/very/long/path/that/would/wrap).\n\n```css\ncolor: red;\n```'
+  const documentationVirtualDom = [
+    { childCount: 2, type: 4 },
+    { childCount: 2, type: 50 },
+    { childCount: 0, text: 'Read ', type: 12 },
+    { childCount: 1, type: 53 },
+    { childCount: 0, text: 'MDN Reference', type: 12 },
+    { childCount: 1, type: 51 },
+    { childCount: 0, text: 'color: red;', type: 12 },
+  ]
+  getVirtualDomFromMarkdown.mockResolvedValueOnce(documentationVirtualDom)
+  getHover.mockResolvedValue({ documentation })
+  const editorWithoutDiagnostics = { ...editor, diagnostics: [] }
+  Editors.set(editor.uid, editorWithoutDiagnostics as any, editorWithoutDiagnostics as any)
+
+  await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
+
+  expect(measureTextBlockHeight).toHaveBeenCalledWith('Read MDN Reference\ncolor: red;', 'Fira Code', 15, '1.33333', 582)
+})
