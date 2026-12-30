@@ -77,6 +77,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
     syntaxHighlightingCacheEnabled,
     linkedEditingEnabled,
     wordWrap,
+    detectIndentation,
   ] = await Promise.all([
     Preferences.get('editor.diagnostics', applicationId),
     EditorPreferences.getFontFamily(applicationId),
@@ -114,12 +115,14 @@ export const getEditorPreferences = async (applicationId?: string) => {
     Preferences.get('editor.syntaxHighlightingCache', applicationId),
     Preferences.get('editor.linkedEditing', applicationId),
     EditorPreferences.getWordWrap(applicationId),
+    Preferences.get('editor.detectIndentation', applicationId),
   ])
   return {
     breadcrumbsEnabled: breadcrumbsEnabled ?? false,
     codeLensEnabled: (codeLensEnabled ?? legacyCodeLensEnabled) === true,
     combineWhitespaceTokens: combineWhitespaceTokens ?? true,
     completionTriggerCharacters,
+    detectIndentation: detectIndentation !== false && detectIndentation !== 'false',
     diagnosticsEnabled: diagnosticsEnabled ?? false,
     disableMonospaceOptimizations: disableMonospaceOptimizations === true,
     documentHighlightsEnabled: occurrencesHighlight !== false && occurrencesHighlight !== 'false',

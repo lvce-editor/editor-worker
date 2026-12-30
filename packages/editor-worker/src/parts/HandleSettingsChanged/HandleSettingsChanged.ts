@@ -1,6 +1,7 @@
 import { WidgetId } from '@lvce-editor/constants'
 import type { EditorState } from '../State/State.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
+import * as DetectIndentation from '../DetectIndentation/DetectIndentation.ts'
 import * as EditorHoverState from '../EditorHoverState/EditorHoverState.ts'
 import * as FindWidgetWorker from '../FindWidgetWorker/FindWidgetWorker.ts'
 import * as Font from '../Font/Font.ts'
@@ -52,7 +53,7 @@ export const handleSettingsChanged = async (state: EditorState, firaCodeFontUrl?
   const editorWithUpdatedSettings: EditorState = {
     // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
     ...state,
-    ...editorPreferences,
+    ...DetectIndentation.applyDetectedIndentation(editorPreferences, state.detectedIndentation),
     charWidth,
     completionsOnType: !state.largeFile && Boolean(completionsOnTypeRaw),
     diagnostics: diagnosticsEnabled ? state.diagnostics : [],
