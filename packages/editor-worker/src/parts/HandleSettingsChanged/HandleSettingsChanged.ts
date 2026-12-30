@@ -11,6 +11,7 @@ import { getEditorPreferences } from '../GetEditorPreferences/GetEditorPreferenc
 import { getLargeFilePreferences } from '../LargeFilePreferences/LargeFilePreferences.ts'
 import * as MeasureCharacterWidth from '../MeasureCharacterWidth/MeasureCharacterWidth.ts'
 import * as Preferences from '../Preferences/Preferences.ts'
+import { queueWidgetCommands } from '../QueueWidgetCommands/QueueWidgetCommands.ts'
 import * as Resize from '../Resize/Resize.ts'
 import * as UpdateWidget from '../UpdateWidget/UpdateWidget.ts'
 
@@ -31,10 +32,7 @@ const updateFindWidget = async (state: EditorState): Promise<EditorState> => {
   await FindWidgetWorker.invoke('FindWidget.handleSettingsChanged', uid)
   const diff = await FindWidgetWorker.invoke('FindWidget.diff2', uid)
   const commands = await FindWidgetWorker.invoke('FindWidget.render2', uid, diff)
-  return UpdateWidget.updateWidget(state, WidgetId.Find, {
-    ...widget.newState,
-    commands,
-  })
+  return UpdateWidget.updateWidget(state, WidgetId.Find, queueWidgetCommands(widget.newState, commands))
 }
 
 export const handleSettingsChanged = async (state: EditorState, firaCodeFontUrl?: string): Promise<EditorState> => {

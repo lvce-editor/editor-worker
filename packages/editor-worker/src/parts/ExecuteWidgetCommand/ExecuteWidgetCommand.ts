@@ -1,6 +1,7 @@
 import { number } from '@lvce-editor/assert'
 import * as GetEditor from '../GetEditor/GetEditor.ts'
 import { getWidgetInvoke } from '../GetWidgetInvoke/GetWidgetInvoke.ts'
+import { queueWidgetCommands } from '../QueueWidgetCommands/QueueWidgetCommands.ts'
 import * as UpdateWidget from '../UpdateWidget/UpdateWidget.ts'
 
 export const executeWidgetCommand = async (
@@ -40,9 +41,6 @@ export const executeWidgetCommand = async (
     return currentEditor
   }
   const childWidget = currentEditor.widgets[childIndex]
-  const newState = {
-    ...childWidget.newState,
-    commands,
-  }
+  const newState = queueWidgetCommands(childWidget.newState, commands)
   return UpdateWidget.updateWidget(currentEditor, widgetId, newState)
 }
