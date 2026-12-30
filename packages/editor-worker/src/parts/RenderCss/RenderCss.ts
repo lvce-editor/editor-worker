@@ -2,6 +2,7 @@ import { ViewletCommand } from '@lvce-editor/constants'
 import type { EditorState } from '../State/State.ts'
 import { getCss } from '../GetCss/GetCss.ts'
 import { getHorizontalScrollDimensions } from '../GetHorizontalScrollDimensions/GetHorizontalScrollDimensions.ts'
+import { hiddenGutterInset } from '../HiddenGutterInset/HiddenGutterInset.ts'
 import * as ScrollBarFunctions from '../ScrollBarFunctions/ScrollBarFunctions.ts'
 
 export const renderCss = (oldState: EditorState, newState: EditorState, horizontalThumbInDom = true): readonly any[] => {
@@ -20,5 +21,9 @@ export const renderCss = (oldState: EditorState, newState: EditorState, horizont
   // Horizontal thumb geometry is patched on the thumb itself. Keep the
   // editor stylesheet stable while typing into an overflowing line.
   const css = decorationCss + getCss(uid, rowHeight, scrollBarHeight, scrollBarTop, scrollBarWidth, scrollBarLeft, deltaY)
+  // With no gutter, the text is inset by a margin instead of a gutter width, so the DOM matches the worker's offset.
+  if (gutterWidth === hiddenGutterInset) {
+    return [ViewletCommand.SetCss, uid, `${css}\n.Editor[data-uid="${uid}"] .EditorContent { margin-left: ${gutterWidth}px; }\n`]
+  }
   return [ViewletCommand.SetCss, uid, gutterWidth ? `${css}\n.Editor[data-uid="${uid}"] .Gutter { width: ${gutterWidth}px; }\n` : css]
 }

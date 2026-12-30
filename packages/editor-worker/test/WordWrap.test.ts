@@ -59,7 +59,8 @@ test('uses measured widths and prevents horizontal scrolling', async () => {
 test('splits measured words that are wider than the editor', async () => {
   measureTextWidths.mockImplementation(measureWide)
   const updated = await updateHorizontalLayout(createEditor({ isMonospaceFont: false, lines: ['abcdefghijkl'] }))
-  expect(getWrapBreaks(updated)).toStrictEqual({ 0: [5, 10] })
+  // The hidden-gutter inset narrows the wrap width from 100px to 94px
+  expect(getWrapBreaks(updated)).toStrictEqual({ 0: [4, 8] })
 })
 
 test('measures only changed lines after an edit and all lines after a resize', async () => {
@@ -79,7 +80,7 @@ test('measures wide characters in a monospace font', async () => {
     texts.map((text) => text.length * (isMonospaceFont ? 10 : 20)),
   )
   const updated = await updateHorizontalLayout(createEditor({ lines: ['漢字漢字漢字漢', '漢字'] }))
-  expect(getWrapBreaks(updated)).toStrictEqual({ 0: [5] })
+  expect(getWrapBreaks(updated)).toStrictEqual({ 0: [4] })
   measureTextWidths.mockClear()
   await updateHorizontalLayout({ ...updated, lines: ['漢字漢字漢字漢', '漢字', 'abc'] })
   expect(measureTextWidths).toHaveBeenCalledTimes(1)

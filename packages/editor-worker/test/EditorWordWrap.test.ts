@@ -191,5 +191,6 @@ test('wraps again after editing, resizing and toggling', async () => {
   expect(getRows(unwrapped)).toStrictEqual(lines)
   expect(unwrapped.wrapBreaks).toBeUndefined()
   const wrapped = await updateDerivedState(unwrapped, { ...unwrapped, width: 116, wordWrap: true })
-  expect(getRows(wrapped)).toStrictEqual(['first', 'hello big ', 'world ', 'abcdefghij', 'klmn', '', 'last'])
+  // The hidden-gutter inset leaves 94px for text, so words wrap after nine characters
+  expect(getRows(wrapped)).toStrictEqual(['first', 'hello big ', 'world ', 'abcdefghi', 'jklmn', '', 'last'])
 })

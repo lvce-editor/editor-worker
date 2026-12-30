@@ -230,3 +230,17 @@ test('legacy renderer keeps stylesheet-based horizontal geometry', () => {
   const next = { ...state, deltaX: 10, longestLineWidth: 600 }
   expect(renderCss(state as any, next as any, false)[2]).not.toBe(renderCss({} as any, state as any, false)[2])
 })
+
+test('insets the text with a margin when no gutter is shown', () => {
+  const state = { gutterWidth: 6, rowHeight: 20, scrollBarHeight: 0, uid: 1 }
+  const css = renderCss({} as any, state as any)[2]
+  expect(css).toContain('.Editor[data-uid="1"] .EditorContent { margin-left: 6px; }\n')
+  expect(css).not.toContain('.Gutter {')
+})
+
+test('sets the gutter width instead of an inset when the gutter is shown', () => {
+  const state = { gutterWidth: 30, rowHeight: 20, scrollBarHeight: 0, uid: 1 }
+  const css = renderCss({} as any, state as any)[2]
+  expect(css).toContain('.Editor[data-uid="1"] .Gutter { width: 30px; }\n')
+  expect(css).not.toContain('.EditorContent {')
+})
