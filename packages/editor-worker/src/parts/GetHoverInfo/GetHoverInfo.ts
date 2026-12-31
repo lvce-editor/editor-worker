@@ -4,6 +4,7 @@ import { diagnosticContainsPosition } from '../DiagnosticContainsPosition/Diagno
 import * as GetWordAt from '../EditorCommand/EditorCommandGetWordAt.ts'
 import * as EditorPosition from '../EditorCommand/EditorCommandPosition.ts'
 import * as Editors from '../EditorStates/EditorStates.ts'
+import * as GetDiagnosticHoverText from '../GetDiagnosticHoverText/GetDiagnosticHoverText.ts'
 import * as GetRenderedMarkdownText from '../GetRenderedMarkdownText/GetRenderedMarkdownText.ts'
 import * as HighlightMarkdownCodeBlocks from '../HighlightMarkdownCodeBlocks/HighlightMarkdownCodeBlocks.ts'
 import * as Hover from '../Hover/Hover.ts'
@@ -108,10 +109,8 @@ export const getEditorHoverInfo = async (editorUid: number, position: any) => {
   const displayStringHeight = displayString
     ? measuredDisplayStringHeight + (measuredDisplayStringHeight > editor.rowHeight ? editor.rowHeight : 0) + 12
     : 0
-  let diagnosticText = ''
-  for (const diagnostic of matchingDiagnostics) {
-    diagnosticText += `${diagnosticText ? '\n' : ''}${diagnostic.message} ${diagnostic.source} (${diagnostic.code})`
-  }
+  // Each diagnostic starts on its own line in the hover, so measure the same text in the same layout.
+  const diagnosticText = matchingDiagnostics.map(GetDiagnosticHoverText.getDiagnosticHoverText).join('\n')
   const diagnosticsHeight = diagnosticText
     ? (await MeasureTextHeight.measureTextBlockHeight(
         diagnosticText,
@@ -119,7 +118,7 @@ export const getEditorHoverInfo = async (editorUid: number, position: any) => {
         editor.fontSize,
         `${editor.rowHeight}px`,
         hoverDocumentationWidth,
-      )) + 10
+      )) + GetDiagnosticHoverText.diagnosticHoverChromeHeight
     : 0
   const height = Math.min(
     diagnosticsHeight + displayStringHeight + (documentation ? documentationHeight + 11 : 0) || 20,

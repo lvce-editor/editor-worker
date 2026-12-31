@@ -71,7 +71,7 @@ test('returns diagnostic hover info when no language hover provider exists', asy
   expect(result).toStrictEqual({
     documentation: '',
     documentationVirtualDom: [],
-    height: 30,
+    height: 28,
     lineInfos: [],
     matchingDiagnostics: [diagnostic],
     x: 60,
@@ -90,7 +90,7 @@ test('sizes a wrapped diagnostic hover to its measured content height', async ()
     rowIndex: 0,
   })
 
-  expect(result).toStrictEqual(expect.objectContaining({ height: 70 }))
+  expect(result).toStrictEqual(expect.objectContaining({ height: 68 }))
   expect(measureTextBlockHeight).toHaveBeenCalledWith(
     "'unusedValue' is assigned a value but never used. eslint (no-unused-vars)",
     'Fira Code',
@@ -146,7 +146,56 @@ test('sizes a combined diagnostic and language hover to its content', async () =
     rowIndex: 0,
   })
 
-  expect(result).toStrictEqual(expect.objectContaining({ height: 62, lineInfos, y: 20 }))
+  expect(result).toStrictEqual(expect.objectContaining({ height: 60, lineInfos, y: 20 }))
+})
+
+test('measures only the rendered text when a diagnostic has no source or code', async () => {
+  getHover.mockRejectedValue(new Error('No hover provider found'))
+  const messageOnlyDiagnostic = { ...diagnostic, code: undefined, source: undefined }
+  const messageOnlyEditor = { ...editor, diagnostics: [messageOnlyDiagnostic] }
+  Editors.set(editor.uid, messageOnlyEditor as any, messageOnlyEditor as any)
+
+  const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
+
+  expect(result).toStrictEqual(expect.objectContaining({ height: 28 }))
+  expect(measureTextBlockHeight).toHaveBeenCalledWith(diagnostic.message, 'Fira Code', 15, '20px', 582)
+})
+
+test('measures the source without the code when only the source is known', async () => {
+  getHover.mockRejectedValue(new Error('No hover provider found'))
+  const sourceOnlyEditor = { ...editor, diagnostics: [{ ...diagnostic, code: undefined }] }
+  Editors.set(editor.uid, sourceOnlyEditor as any, sourceOnlyEditor as any)
+
+  await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
+
+  expect(measureTextBlockHeight).toHaveBeenCalledWith(`${diagnostic.message} eslint`, 'Fira Code', 15, '20px', 582)
+})
+
+test('measures the code without the source when only the code is known', async () => {
+  getHover.mockRejectedValue(new Error('No hover provider found'))
+  const codeOnlyEditor = { ...editor, diagnostics: [{ ...diagnostic, source: undefined }] }
+  Editors.set(editor.uid, codeOnlyEditor as any, codeOnlyEditor as any)
+
+  await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
+
+  expect(measureTextBlockHeight).toHaveBeenCalledWith(`${diagnostic.message} (no-unused-vars)`, 'Fira Code', 15, '20px', 582)
+})
+
+test('measures each matching diagnostic on its own line', async () => {
+  getHover.mockRejectedValue(new Error('No hover provider found'))
+  const secondDiagnostic = { ...diagnostic, code: 'second-rule', message: 'Second message', source: 'other' }
+  const twoDiagnosticsEditor = { ...editor, diagnostics: [diagnostic, secondDiagnostic] }
+  Editors.set(editor.uid, twoDiagnosticsEditor as any, twoDiagnosticsEditor as any)
+
+  await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
+
+  expect(measureTextBlockHeight).toHaveBeenCalledWith(
+    "'unusedValue' is assigned a value but never used. eslint (no-unused-vars)\nSecond message other (second-rule)",
+    'Fira Code',
+    15,
+    '20px',
+    582,
+  )
 })
 
 test('returns no hover info outside the diagnostic range when no language hover exists', async () => {
@@ -250,7 +299,7 @@ test('places the hover above a diagnostic when it does not fit below', async () 
     rowIndex: 19,
   })
 
-  expect(result).toStrictEqual(expect.objectContaining({ height: 30, y: 350 }))
+  expect(result).toStrictEqual(expect.objectContaining({ height: 28, y: 352 }))
 })
 
 test('clamps the hover width and horizontal position to the editor', async () => {
