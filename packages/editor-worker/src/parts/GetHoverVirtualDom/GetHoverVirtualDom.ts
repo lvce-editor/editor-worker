@@ -20,6 +20,11 @@ const hoverProblemDetail: VirtualDomNode = {
   type: VirtualDomElements.Span,
 }
 
+const hoverProblemLineBreak: VirtualDomNode = {
+  childCount: 0,
+  type: VirtualDomElements.Br,
+}
+
 const hoverDocumentationNode: VirtualDomNode = {
   childCount: 1,
   className: ClassNames.HoverDocumentation,
@@ -62,11 +67,14 @@ export const getHoverVirtualDom = (
   })
   if (diagnostics && diagnostics.length > 0) {
     dom.push({
-      childCount: diagnostics.length * 2,
+      childCount: diagnostics.length * 2 + diagnostics.length - 1,
       className: ClassNames.HoverProblem,
       type: VirtualDomElements.Div,
     })
-    for (const diagnostic of diagnostics) {
+    for (const [index, diagnostic] of diagnostics.entries()) {
+      if (index > 0) {
+        dom.push(hoverProblemLineBreak)
+      }
       dom.push(hoverProblemMessage, text(diagnostic.message), hoverProblemDetail, text(GetDiagnosticHoverDetail.getDiagnosticHoverDetail(diagnostic)))
     }
   }

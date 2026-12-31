@@ -1,6 +1,7 @@
 import { expect, test } from '@jest/globals'
 import * as DomEventListenerFunctions from '../src/parts/DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GetHoverVirtualDom from '../src/parts/GetHoverVirtualDom/GetHoverVirtualDom.ts'
+import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
 test('marks a single diagnostic as a diagnostic-only hover', () => {
   const dom = GetHoverVirtualDom.getHoverVirtualDom([], [], [{ message: 'Use const instead' }])
@@ -57,11 +58,38 @@ test('keeps nested Markdown, multiline signatures, diagnostics and the sash as s
   expect(pending).toBe(0)
   expect(dom[0].childCount).toBe(4)
   expect(children.map((node) => node.className)).toStrictEqual([
-    'HoverDisplayString HoverProblem',
+    'HoverDisplayString HoverEditorRow',
     'HoverDisplayString',
     'HoverDocumentation',
     'Sash SashVertical SashResize',
   ])
   expect(children[2].childCount).toBe(1)
   expect(dom).toStrictEqual(expect.arrayContaining(markdown))
+})
+
+test('lays diagnostics out as editor-row lines with a line break between them', () => {
+  const dom = GetHoverVirtualDom.getHoverVirtualDom(
+    [],
+    [],
+    [{ code: 'rule-a', message: 'First message', source: 'diagnostic-test' }, { message: 'Second message' }],
+  )
+
+  expect(dom[1]).toStrictEqual({
+    childCount: 5,
+    className: 'HoverDisplayString HoverEditorRow',
+    type: VirtualDomElements.Div,
+  })
+  expect(dom.slice(2, 6)).toStrictEqual([
+    expect.objectContaining({ className: 'HoverProblemMessage' }),
+    { childCount: 0, text: 'First message', type: VirtualDomElements.Text },
+    expect.objectContaining({ className: 'HoverProblemDetail' }),
+    { childCount: 0, text: 'diagnostic-test (rule-a)', type: VirtualDomElements.Text },
+  ])
+  expect(dom[6]).toStrictEqual({ childCount: 0, type: VirtualDomElements.Br })
+  expect(dom.slice(7, 11)).toStrictEqual([
+    expect.objectContaining({ className: 'HoverProblemMessage' }),
+    { childCount: 0, text: 'Second message', type: VirtualDomElements.Text },
+    expect.objectContaining({ className: 'HoverProblemDetail' }),
+    { childCount: 0, text: '', type: VirtualDomElements.Text },
+  ])
 })

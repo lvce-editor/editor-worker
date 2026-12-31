@@ -41,7 +41,7 @@ test('creates a diagnostic-only popup positioned from the current editor layout'
     diagnostics: [diagnostic],
     documentation: '',
     documentationVirtualDom: [],
-    height: 50,
+    height: 48,
     lineInfos: [],
     width: 600,
     x: 110,
@@ -70,7 +70,7 @@ test('measures diagnostic messages with explicit newlines intact', async () => {
     }),
   ).resolves.toStrictEqual(
     expect.objectContaining({
-      height: 70,
+      height: 68,
     }),
   )
   expect(measureTextBlockHeight).toHaveBeenCalledWith('First diagnostic line\nSecond diagnostic line ts (2322)', 'Fira Code', 15, '20px', 582)

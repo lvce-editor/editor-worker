@@ -35,7 +35,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(hover).toBeVisible()
   await expect(hover).toContainText('Example diagnostic')
   await expect(hover).toContainText('diagnostic-test (rule-a)')
-  await expect(hover).toHaveCSS('height', '36px')
+  await expect(hover).toHaveCSS('height', '34px')
   await expect(hover).toHaveCSS('top', '75px')
 
   // act
@@ -101,7 +101,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
 
   // assert
   await expect(hover).toContainText(wrappedMessage)
-  await expect(hover).toHaveCSS('height', '56px')
+  await expect(hover).toHaveCSS('height', '54px')
 
   // arrange
   const longMessage = `${wrappedMessage.repeat(20)}Final diagnostic line`
