@@ -38,7 +38,9 @@ const maximumHeight = 300
 const hoverHorizontalChrome = 18
 // 8px padding on each side of a markdown code block.
 const codeBlockHorizontalChrome = 16
-// Rounding and font measurement differences; keeps measured text from wrapping at its exact width.
+// Heights are measured in a textarea, which can wrap text a few pixels earlier than the canvas width used here.
+// The margin keeps short text on one line, so the width errs slightly wide.
+const measurementMarginRatio = 0.1
 const measurementSlack = 2
 const defaultTabSize = 4
 
@@ -147,7 +149,10 @@ export const getEditorHoverInfo = async (editorUid: number, position: any) => {
   ])
   const [displayStringLineWidth, diagnosticLineWidth, documentationLineWidth] = longestLineWidths
   const contentWidth = Math.max(displayStringLineWidth, diagnosticLineWidth, documentationLineWidth + (hasCodeBlock ? codeBlockHorizontalChrome : 0))
-  const width = Math.min(maximumHoverWidth, Math.max(minimumHoverWidth, Math.ceil(contentWidth) + hoverHorizontalChrome + measurementSlack))
+  const width = Math.min(
+    maximumHoverWidth,
+    Math.max(minimumHoverWidth, Math.ceil(contentWidth * (1 + measurementMarginRatio)) + hoverHorizontalChrome + measurementSlack),
+  )
   const innerWidth = width - hoverHorizontalChrome
   const documentationInnerWidth = hasCodeBlock ? innerWidth - codeBlockHorizontalChrome : innerWidth
   const documentationHeight = documentation

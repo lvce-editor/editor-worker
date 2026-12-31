@@ -164,8 +164,8 @@ test('measures only the rendered text when a diagnostic has no source or code', 
 
   const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
-  expect(result).toStrictEqual(expect.objectContaining({ height: 28, width: 412 }))
-  expect(measureTextBlockHeight).toHaveBeenCalledWith(diagnostic.message, 'Fira Code', 15, '20px', 394)
+  expect(result).toStrictEqual(expect.objectContaining({ height: 28, width: 452 }))
+  expect(measureTextBlockHeight).toHaveBeenCalledWith(diagnostic.message, 'Fira Code', 15, '20px', 434)
 })
 
 test('measures the source without the code when only the source is known', async () => {
@@ -175,7 +175,7 @@ test('measures the source without the code when only the source is known', async
 
   await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
-  expect(measureTextBlockHeight).toHaveBeenCalledWith(`${diagnostic.message} eslint`, 'Fira Code', 15, '20px', 450)
+  expect(measureTextBlockHeight).toHaveBeenCalledWith(`${diagnostic.message} eslint`, 'Fira Code', 15, '20px', 495)
 })
 
 test('measures the code without the source when only the code is known', async () => {
@@ -185,7 +185,7 @@ test('measures the code without the source when only the code is known', async (
 
   await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
-  expect(measureTextBlockHeight).toHaveBeenCalledWith(`${diagnostic.message} (no-unused-vars)`, 'Fira Code', 15, '20px', 530)
+  expect(measureTextBlockHeight).toHaveBeenCalledWith(`${diagnostic.message} (no-unused-vars)`, 'Fira Code', 15, '20px', 582)
 })
 
 test('measures each matching diagnostic on its own line', async () => {
@@ -385,7 +385,7 @@ test('measures rendered markdown without link URLs or code fence markers', async
   await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
   // The code block adds its 16px horizontal padding, so the text is measured 16px narrower than the hover content.
-  expect(measureTextBlockHeight).toHaveBeenCalledWith('Read MDN Reference\ncolor: red;', 'Fira Code', 15, '1.33333', 146)
+  expect(measureTextBlockHeight).toHaveBeenCalledWith('Read MDN Reference\ncolor: red;', 'Fira Code', 15, '1.33333', 162)
 })
 
 test('highlights fenced code blocks in the documentation with the token classes of their language', async () => {
@@ -423,9 +423,9 @@ test('sizes a short hover to its content', async () => {
 
   const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
-  // 19 characters at 8px each, plus 18px of hover padding and border and 2px of measurement slack
-  expect(result).toStrictEqual(expect.objectContaining({ width: 172 }))
-  expect(measureTextBlockHeight).toHaveBeenCalledWith('const value: number', 'Fira Code', 15, '20px', 154)
+  // 19 characters at 8px each, plus a 10% measurement margin, 18px of hover padding and border and 2px of slack
+  expect(result).toStrictEqual(expect.objectContaining({ width: 188 }))
+  expect(measureTextBlockHeight).toHaveBeenCalledWith('const value: number', 'Fira Code', 15, '20px', 170)
 })
 
 test('uses the widest of the display string and the documentation for the hover width', async () => {
@@ -440,8 +440,8 @@ test('uses the widest of the display string and the documentation for the hover 
 
   const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
-  expect(result).toStrictEqual(expect.objectContaining({ width: 236 }))
-  expect(measureTextBlockHeight).toHaveBeenCalledWith('Read the documentation here', 'Fira Code', 15, '1.33333', 218)
+  expect(result).toStrictEqual(expect.objectContaining({ width: 258 }))
+  expect(measureTextBlockHeight).toHaveBeenCalledWith('Read the documentation here', 'Fira Code', 15, '1.33333', 240)
 })
 
 test('keeps content wider than the maximum width at the maximum width and wraps it there', async () => {
