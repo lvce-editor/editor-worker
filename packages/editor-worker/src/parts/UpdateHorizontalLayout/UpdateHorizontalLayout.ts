@@ -2,6 +2,7 @@ import type { EditorState } from '../State/State.ts'
 import * as Bidi from '../Bidi/Bidi.ts'
 import { clamp } from '../Clamp/Clamp.ts'
 import { getFontKey } from '../GetFontKey/GetFontKey.ts'
+import { hiddenGutterInset } from '../HiddenGutterInset/HiddenGutterInset.ts'
 import { measureTextWidths } from '../MeasureTextWidth/MeasureTextWidth.ts'
 import * as WordWrap from '../WordWrap/WordWrap.ts'
 
@@ -76,7 +77,7 @@ export const updateHorizontalLayout = async (state: EditorState): Promise<Editor
   for (const line of lines) {
     longestLineWidth = Math.max(longestLineWidth, widths.get(line)!)
   }
-  const gutterWidth = showGutter ? Math.max(30, widths.get(gutterText)! + 1) : 0
+  const gutterWidth = showGutter ? Math.max(30, widths.get(gutterText)! + 1) : hiddenGutterInset
   if (WordWrap.isEnabled(state)) {
     // Wrapped rows never exceed the editor, so there is nothing to scroll to horizontally.
     longestLineWidth = 0

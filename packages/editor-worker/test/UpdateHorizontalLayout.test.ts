@@ -22,7 +22,8 @@ test('measures offscreen lines and expanded tabs, then clamps to the document ex
   measureWidths.mockImplementation(async (texts) => texts.map((text) => (text.includes('👩‍💻') ? 40 : text.length)))
   const state = createState()
   const result = await updateHorizontalLayout(state)
-  expect(result).toMatchObject({ deltaX: 30, longestLineWidth: 40 })
+  // The hidden-gutter inset leaves 4px less text viewport: 40 - (10 - 6)
+  expect(result).toMatchObject({ deltaX: 36, gutterWidth: 6, longestLineWidth: 40 })
   expect(measureWidths).toHaveBeenCalledWith(['short', '    👩‍💻long'], 400, 14, 'test', 0, false, 1)
 })
 
@@ -57,4 +58,11 @@ test('batches unique file lines and avoids requests for cached lines', async () 
   expect(measureWidths.mock.calls[0][0]).toHaveLength(51)
   await updateHorizontalLayout(state)
   expect(measureWidths).toHaveBeenCalledTimes(1)
+})
+
+test('insets the text by a fixed amount when the gutter is hidden', async () => {
+  measureWidths.mockImplementation(async (texts) => texts.map((text) => text.length))
+  const state = { ...createState(), lines: ['abc'], width: 100 }
+  expect(await updateHorizontalLayout(state)).toMatchObject({ gutterWidth: 6 })
+  expect(await updateHorizontalLayout({ ...state, lineNumbers: true })).toMatchObject({ gutterWidth: 30 })
 })
