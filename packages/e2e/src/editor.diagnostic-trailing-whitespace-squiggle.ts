@@ -11,7 +11,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
 
   await Command.execute('Editor.setDiagnostics', [
     {
-      code: 'MD009',
+      code: 9,
       columnIndex: 9,
       endColumnIndex: 10,
       endRowIndex: 0,
@@ -22,7 +22,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
       uri,
     },
     {
-      code: 'toml',
+      code: 7,
       columnIndex: 7,
       endColumnIndex: 7,
       endRowIndex: 1,

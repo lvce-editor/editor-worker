@@ -220,7 +220,7 @@ test('renders a diagnostic on trailing whitespace after the last visible charact
   }
   const diagnostics = [
     {
-      code: 'MD009',
+      code: 9,
       columnIndex: 9,
       endColumnIndex: 10,
       endRowIndex: 0,
@@ -259,7 +259,7 @@ test('renders a one-character diagnostic at the end of a line', async () => {
   }
   const diagnostics = [
     {
-      code: 'toml',
+      code: 7,
       columnIndex: 7,
       endColumnIndex: 7,
       endRowIndex: 1,
