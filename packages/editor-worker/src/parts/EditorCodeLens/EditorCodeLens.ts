@@ -4,7 +4,7 @@ import * as EditorCommandQueue from '../EditorCommandQueue/EditorCommandQueue.ts
 import * as EditorStates from '../EditorStates/EditorStates.ts'
 import * as RendererWorker from '../RendererWorker/RendererWorker.ts'
 import * as UpdateDerivedState from '../UpdateDerivedState/UpdateDerivedState.ts'
-import { getDocument, sameDocument } from './CodeLensDocument.ts'
+import { getDocument, sameDocument, sameDocumentIdentity } from './CodeLensDocument.ts'
 
 interface CodeLens {
   readonly action?: string
@@ -27,6 +27,27 @@ interface ProviderResult {
 }
 
 const lensIds = { next: 0 }
+
+const DEFAULT_CODE_LENS_DELAY = 500
+
+interface PendingRequest {
+  timer: ReturnType<typeof setTimeout> | undefined
+}
+
+// Editors whose text changed since the last provider query. Their rows are
+// kept in place until the delayed query completes or is cancelled.
+const pendingRequests = new Map<number, PendingRequest>()
+
+export const hasPendingRequest = (uid: number): boolean => pendingRequests.has(uid)
+
+export const cancelPendingRequest = (uid: number): void => {
+  const pending = pendingRequests.get(uid)
+  if (!pending) {
+    return
+  }
+  clearTimeout(pending.timer)
+  pendingRequests.delete(uid)
+}
 
 const toRows = (result: readonly ProviderResult[], lineCount: number): CodeLensRows => {
   const rows: Record<number, CodeLens[]> = Object.create(null)
@@ -114,9 +135,47 @@ const request = async (editor: EditorState, force = false): Promise<void> => {
   }
 }
 
+const runPendingRequest = async (uid: number, pending: PendingRequest): Promise<void> => {
+  pending.timer = undefined
+  try {
+    const latest = EditorStates.get(uid)?.newState
+    if (latest && isEligible(latest)) {
+      // The delay has ended, so an empty result must clear the rows kept while typing.
+      await request(latest, true)
+    }
+  } finally {
+    if (pendingRequests.get(uid) === pending) {
+      pendingRequests.delete(uid)
+    }
+  }
+}
+
+// Text edits restart the delay, so providers are queried once typing has paused.
+const schedulePendingRequest = (uid: number, delay: number): void => {
+  cancelPendingRequest(uid)
+  const pending: PendingRequest = { timer: undefined }
+  pendingRequests.set(uid, pending)
+  pending.timer = setTimeout(() => {
+    if (!EditorStates.get(uid)) {
+      cancelPendingRequest(uid)
+      return
+    }
+    void runPendingRequest(uid, pending)
+  }, delay)
+}
+
 export const requestIfChanged = (oldState: EditorState, newState: EditorState): void => {
-  if (isEligible(newState) && (oldState.initial || !oldState.codeLensEnabled || !sameDocument(oldState, newState))) {
+  if (!isEligible(newState)) {
+    cancelPendingRequest(newState.uid)
+    return
+  }
+  if (oldState.initial || !oldState.codeLensEnabled || !sameDocumentIdentity(oldState, newState)) {
+    cancelPendingRequest(newState.uid)
     void request(newState)
+    return
+  }
+  if (oldState.lines !== newState.lines) {
+    schedulePendingRequest(newState.uid, newState.codeLensDelay ?? DEFAULT_CODE_LENS_DELAY)
   }
 }
 

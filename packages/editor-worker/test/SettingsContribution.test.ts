@@ -26,6 +26,12 @@ test('multi cursor modifier default matches its supported select options', () =>
   expect(multiCursorModifier?.options?.map((option) => option.id)).toStrictEqual(['alt', 'ctrlCmd'])
 })
 
+test('declares a numeric code lens delay with a 500 ms default', () => {
+  expect(settings.filter(({ id }) => id === 'editor.codeLensDelay')).toStrictEqual([
+    expect.objectContaining({ maximum: 10_000, minimum: 0, type: 'number', value: 500 }),
+  ])
+})
+
 test('declares one Code Lens setting with a boolean opt-in default', () => {
   expect(settings.filter(({ id }) => id === 'editor.codeLens')).toStrictEqual([expect.objectContaining({ type: 'boolean', value: false })])
   expect(settings.some(({ id }) => id === 'editor.extensionCodeLens')).toBe(false)

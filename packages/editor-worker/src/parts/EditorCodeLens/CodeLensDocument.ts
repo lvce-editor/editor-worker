@@ -10,3 +10,7 @@ export const getDocument = (editor: EditorState) => ({
 
 export const sameDocument = (left: EditorState, right: EditorState): boolean =>
   left.uri === right.uri && left.languageId === right.languageId && left.lines === right.lines && left.lifecycle === right.lifecycle
+
+// Text edits keep the same document, so they do not change any of these fields.
+export const sameDocumentIdentity = (left: EditorState, right: EditorState): boolean =>
+  left.uri === right.uri && left.languageId === right.languageId && left.lifecycle === right.lifecycle

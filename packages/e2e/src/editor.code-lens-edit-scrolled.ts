@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   await expect(codeLens).toContainText('Hover Test Lens')
   await Editor.setCursor(3, 11)
 
-  // act: the edit clears the code lens row, so one more document row becomes visible
+  // act: the lens row is kept while the edit is pending, and the provider is queried after the delay
   await Editor.deleteCharacterLeft()
 
   // assert

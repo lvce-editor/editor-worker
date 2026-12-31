@@ -203,6 +203,7 @@ export const loadContent = async (state: EditorState, savedState: unknown, large
   const { assetDir, height, id, platform, uri, width, x, y } = state
   const {
     breadcrumbsEnabled,
+    codeLensDelay,
     codeLensEnabled,
     combineWhitespaceTokens,
     completionTriggerCharacters,
@@ -249,6 +250,7 @@ export const loadContent = async (state: EditorState, savedState: unknown, large
     ...state,
     breadcrumbsEnabled,
     charWidth,
+    codeLensDelay,
     codeLensEnabled,
     combineWhitespaceTokens,
     completionTriggerCharacters,

@@ -108,6 +108,19 @@ test('normalizes the hover delay and falls back for invalid values', async () =>
   expect((await getEditorPreferences()).hoverDelay).toBe(200)
 })
 
+test('normalizes the code lens delay and falls back for invalid values', async () => {
+  getPreference.mockImplementation(async (key) => (key === 'editor.codeLensDelay' ? 1200 : undefined))
+  expect((await getEditorPreferences()).codeLensDelay).toBe(1200)
+
+  getPreference.mockResolvedValue(undefined)
+  expect((await getEditorPreferences()).codeLensDelay).toBe(500)
+
+  for (const value of ['750', -1, 10_001, NaN, Infinity, null]) {
+    getPreference.mockImplementation(async (key) => (key === 'editor.codeLensDelay' ? value : undefined))
+    expect((await getEditorPreferences()).codeLensDelay).toBe(500)
+  }
+})
+
 test('normalizes the message delay and falls back for invalid values', async () => {
   getPreference.mockImplementation(async (key) => {
     if (key === 'editor.messageDelay') {

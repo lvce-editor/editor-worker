@@ -306,6 +306,16 @@
   },
   {
     "category": "text-editor",
+    "description": "Controls the delay in milliseconds after typing stops before code lenses are updated. Code lenses keep their position until then",
+    "heading": "Code Lens Delay",
+    "id": "editor.codeLensDelay",
+    "type": "number",
+    "value": 500,
+    "minimum": 0,
+    "maximum": 10000
+  },
+  {
+    "category": "text-editor",
     "description": "Controls whether the editor has code folding enabled",
     "heading": "Folding",
     "id": "editor.folding",

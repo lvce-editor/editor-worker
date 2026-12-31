@@ -2,6 +2,7 @@ import { WidgetId } from '@lvce-editor/constants'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import * as AutoSave from '../AutoSave/AutoSave.ts'
 import * as ColorPickerWorker from '../ColorPickerWorker/ColorPickerWorker.ts'
+import * as EditorCodeLens from '../EditorCodeLens/EditorCodeLens.ts'
 import * as EditorDocumentHighlights from '../EditorDocumentHighlights/EditorDocumentHighlights.ts'
 import * as EditorDocumentLinks from '../EditorDocumentLinks/EditorDocumentLinks.ts'
 import * as EditorHoverDismissalState from '../EditorHoverDismissalState/EditorHoverDismissalState.ts'
@@ -41,6 +42,7 @@ export const disposeEditor = async (editorUid: number): Promise<readonly any[]> 
   LinkedEditingRequest.dispose(editorUid)
   EditorDocumentLinks.clear(editorUid)
   EditorDocumentHighlights.cancel(editorUid)
+  EditorCodeLens.cancelPendingRequest(editorUid)
   EditorLightBulb.dispose(editorUid)
   EditorHoverState.clear(editorUid)
   EditorHoverDismissalState.clear(editorUid)
