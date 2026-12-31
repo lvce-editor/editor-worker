@@ -1,0 +1,15 @@
+import type { Test } from '@lvce-editor/test-with-playwright'
+
+export const name = 'editor.move-line-down-first-line'
+
+export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
+  const tmpDir = await FileSystem.getTmpDir()
+  const filePath = `${tmpDir}/file1.txt`
+  await FileSystem.writeFile(filePath, 'a\nb')
+  await Workspace.setUri(tmpDir)
+  await Main.openUri(filePath)
+  await Editor.setCursor(0, 0)
+  await Editor.moveLineDown()
+  await Editor.shouldHaveText('b\na')
+  await Editor.shouldHaveSelections(new Uint32Array([1, 0, 1, 0]))
+}
