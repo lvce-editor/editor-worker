@@ -2,6 +2,8 @@ import * as EditorPreferences from '../EditorPreferences/EditorPreferences.ts'
 import * as Preferences from '../Preferences/Preferences.ts'
 
 const DEFAULT_HOVER_DELAY = 200
+const DEFAULT_CODE_LENS_DELAY = 500
+const MAX_CODE_LENS_DELAY = 10_000
 const DEFAULT_MESSAGE_DELAY = 3000
 const MAX_MESSAGE_DELAY = 10_000
 const DEFAULT_SELECTED_TEXT_OCCURRENCE_MATCHING = 'caseSensitive'
@@ -21,6 +23,13 @@ const getHoverDelay = (value: unknown): number => {
     return DEFAULT_HOVER_DELAY
   }
   return delay
+}
+
+const getCodeLensDelay = (value: unknown): number => {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > MAX_CODE_LENS_DELAY) {
+    return DEFAULT_CODE_LENS_DELAY
+  }
+  return value
 }
 
 const getMessageDelay = (value: unknown): number => {
@@ -67,6 +76,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
     breadcrumbsEnabled,
     codeLensEnabled,
     legacyCodeLensEnabled,
+    codeLensDelay,
     occurrencesHighlight,
     insertSpaces,
     dragAndDropEnabled,
@@ -105,6 +115,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
     Preferences.get('breadcrumbs.enabled', applicationId),
     Preferences.get('editor.codeLens', applicationId),
     Preferences.get('editor.extensionCodeLens', applicationId),
+    Preferences.get('editor.codeLensDelay', applicationId),
     Preferences.get('editor.occurrencesHighlight', applicationId),
     Preferences.get('editor.insertSpaces', applicationId),
     Preferences.get('editor.dragAndDrop', applicationId),
@@ -119,6 +130,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
   ])
   return {
     breadcrumbsEnabled: breadcrumbsEnabled ?? false,
+    codeLensDelay: getCodeLensDelay(codeLensDelay),
     codeLensEnabled: (codeLensEnabled ?? legacyCodeLensEnabled) === true,
     combineWhitespaceTokens: combineWhitespaceTokens ?? true,
     completionTriggerCharacters,

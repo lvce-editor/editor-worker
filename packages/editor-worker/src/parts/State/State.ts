@@ -24,6 +24,7 @@ export interface EditorState {
   readonly breakPoints: readonly number[]
   readonly canCoalesceTyping?: boolean
   readonly charWidth: number
+  readonly codeLensDelay?: number
   readonly codeLensEnabled?: boolean
   readonly codeLensRows?: CodeLensRows
   readonly columnWidth: number

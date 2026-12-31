@@ -1,7 +1,8 @@
 import type { EditorState } from '../State/State.ts'
 import { areTextDecorationsEqual } from '../AreTextDecorationsEqual/AreTextDecorationsEqual.ts'
 import { emptyDocumentHighlights } from '../DocumentHighlight/DocumentHighlight.ts'
-import { sameDocument } from '../EditorCodeLens/CodeLensDocument.ts'
+import { sameDocumentIdentity } from '../EditorCodeLens/CodeLensDocument.ts'
+import { shiftCodeLensRows } from '../EditorCodeLens/ShiftCodeLensRows.ts'
 import * as EditorFolding from '../EditorFolding/EditorFolding.ts'
 import * as EditorSelection from '../EditorSelection/EditorSelection.ts'
 import * as EditorText from '../EditorText/EditorText.ts'
@@ -192,8 +193,13 @@ export const updateDerivedState = async (oldState: EditorState, newState: Editor
       ? await updateHorizontalLayout(newState)
       : newState
   const linesChanged = oldState.lines !== newState.lines
-  const clearCodeLenses = oldState.codeLensRows && (!newState.codeLensEnabled || !sameDocument(oldState, newState))
-  const codeLensRows = clearCodeLenses ? undefined : horizontalState.codeLensRows
+  // Text edits keep the rows shown until the providers are queried again after typing has paused.
+  const clearCodeLenses = oldState.codeLensRows && (!newState.codeLensEnabled || !sameDocumentIdentity(oldState, newState))
+  const codeLensRows = clearCodeLenses
+    ? undefined
+    : linesChanged && horizontalState.codeLensRows
+      ? shiftCodeLensRows(oldState.lines, newState.lines, horizontalState.codeLensRows)
+      : horizontalState.codeLensRows
   const codeLensRowsChanged = oldState.codeLensRows !== codeLensRows
   const layoutState =
     (linesChanged || codeLensRowsChanged) && 'foldingRanges' in newState
