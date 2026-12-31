@@ -48,6 +48,25 @@ const toRows = (result: readonly ProviderResult[], lineCount: number): CodeLensR
   return rows
 }
 
+const isSameLens = (left: CodeLens, right: CodeLens | undefined): boolean => {
+  return (
+    left.action === right?.action && left.extensionId === right?.extensionId && left.label === right.label && left.providerId === right.providerId
+  )
+}
+
+const isSameRows = (left: CodeLensRows, right: CodeLensRows): boolean => {
+  const rowIndices = Object.keys(left)
+  return (
+    rowIndices.length === Object.keys(right).length &&
+    rowIndices.every((key) => {
+      const rowIndex = Number(key)
+      const leftLenses = left[rowIndex]
+      const rightLenses = Object.hasOwn(right, key) ? right[rowIndex] : []
+      return leftLenses.length === rightLenses.length && leftLenses.every((lens, index) => isSameLens(lens, rightLenses[index]))
+    })
+  )
+}
+
 const isEligible = (editor: EditorState): boolean => {
   return editor.codeLensEnabled === true && !editor.initial && !editor.largeFile && !editor.loadError
 }
@@ -68,14 +87,15 @@ const request = async (editor: EditorState, force = false): Promise<void> => {
     if (!force && Object.keys(codeLensRows).length === 0) {
       return
     }
-    const hasRows = Object.keys(codeLensRows).length > 0
     const committed = await EditorCommandQueue.enqueue(editor.uid, async () => {
       const current = EditorStates.get(editor.uid)
-      if (!current?.newState.codeLensEnabled || !sameDocument(editor, current.newState)) {
-        return false
-      }
-      // Nothing is displayed and nothing needs clearing, so avoid a needless render.
-      if (!hasRows && Object.keys(current.newState.codeLensRows ?? {}).length === 0) {
+      // Keep unchanged lenses, also when nothing is displayed and nothing needs clearing. New ids
+      // would need a render, and a click on a lens that is still displayed would find no action.
+      if (
+        !current?.newState.codeLensEnabled ||
+        !sameDocument(editor, current.newState) ||
+        isSameRows(codeLensRows, current.newState.codeLensRows ?? {})
+      ) {
         return false
       }
       const nextState = await UpdateDerivedState.updateDerivedState(current.newState, { ...current.newState, codeLensRows })

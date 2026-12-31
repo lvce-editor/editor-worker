@@ -100,3 +100,24 @@ test('ordinary document requests keep existing rows on an empty result', async (
   expect(invoke).toHaveBeenCalledTimes(2)
   expect(Object.keys(EditorStates.get(editor.id).newState.codeLensRows ?? {})).toStrictEqual(['1'])
 })
+
+test('refreshCodeLensAll keeps unchanged lenses, so that a click on a displayed lens still finds its action', async () => {
+  const editor = create(9206)
+  invoke.mockResolvedValueOnce(lensResult('latest 22.50.0'))
+  await EditorCodeLens.refreshCodeLensAll()
+  const rows = EditorStates.get(editor.id).newState.codeLensRows
+  invoke.mockResolvedValueOnce(lensResult('latest 22.50.0'))
+  await EditorCodeLens.refreshCodeLensAll()
+  expect(EditorStates.get(editor.id).newState.codeLensRows).toBe(rows)
+  expect(rendererInvoke).toHaveBeenCalledTimes(1)
+})
+
+test('refreshCodeLensAll replaces a lens with the same label in a different row', async () => {
+  const editor = create(9207)
+  const [result] = lensResult('latest 22.50.0')
+  invoke.mockResolvedValueOnce([result])
+  await EditorCodeLens.refreshCodeLensAll()
+  invoke.mockResolvedValueOnce([{ ...result, lenses: [{ label: 'latest 22.50.0', rowIndex: 2 }] }])
+  await EditorCodeLens.refreshCodeLensAll()
+  expect(Object.keys(EditorStates.get(editor.id).newState.codeLensRows ?? {})).toStrictEqual(['2'])
+})

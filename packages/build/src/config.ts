@@ -27,7 +27,8 @@ import { root } from './root.ts'
 // Rendered markdown hover text (GetRenderedMarkdownText, measured from the rendered DOM instead of the markdown source): baseline 1,247,016 bytes (origin/main c7be1c61, Linux PR CI); candidate 1,249,372 bytes (Linux PR CI, +2,356 bytes, +0.19%). Limit 1,248,000 -> 1,250,600; keep ~1,228 bytes of headroom.
 // Hover documentation code block highlighting (HighlightMarkdownCodeBlocks): baseline 1,249,372 bytes (origin/main 0fdc4207, local and PR CI); candidate 1,252,360 bytes (PR CI, +2,988 bytes, +0.24%). Limit 1,250,600 -> 1,253,400; keep ~1,040 bytes of headroom.
 // Hover width follows its content (GetHoverInfo, short hovers no longer 600px): baseline 1,252,880 bytes (origin/main 8180f6f1, Linux CI); candidate 1,253,844 bytes (Linux PR CI, +964 bytes, +0.08%). Limit 1,253,400 -> 1,254,800; keep ~956 bytes of headroom.
-export const threshold = 1_254_800
+// Reporting open documents and keeping unchanged code lenses: baseline 1,253,844 bytes (origin/main 559f6b54, Linux PR CI); candidate 1,256,536 bytes (Linux PR CI, +2,692 bytes, +0.21%). Limit 1,254,800 -> 1,257,500; keep ~964 bytes of headroom.
+export const threshold = 1_257_500
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 

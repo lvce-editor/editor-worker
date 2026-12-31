@@ -6,9 +6,11 @@ import { initializeCacheWorker } from '../InitializeCacheWorker/InitializeCacheW
 import { initializeDragAndDropWorker } from '../InitializeDragAndDropWorker/InitializeDragAndDropWorker.ts'
 import { initializeErrorWorker } from '../InitializeErrorWorker/InitializeErrorWorker.ts'
 import { initializeExtensionManagementWorker } from '../InitializeExtensionManagementWorker/InitializeExtensionManagementWorker.ts'
+import * as NotifyOpenDocuments from '../NotifyOpenDocuments/NotifyOpenDocuments.ts'
 
 export const listen = async () => {
   registerCommands(CommandMap.commandMap)
+  NotifyOpenDocuments.initialize()
   await Promise.all([
     RendererWorker.initializeRendererWorkerForWorker(CommandMap.commandMap),
     initializeDragAndDropWorker(),
