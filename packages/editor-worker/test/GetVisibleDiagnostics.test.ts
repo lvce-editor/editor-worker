@@ -203,3 +203,81 @@ test('measures diagnostic width across tabs', async () => {
     },
   ])
 })
+
+test('renders a diagnostic on trailing whitespace after the last visible character', async () => {
+  const editor = {
+    charWidth: 8,
+    fontFamily: 'monospace',
+    fontSize: 14,
+    fontWeight: 400,
+    isMonospaceFont: true,
+    letterSpacing: 0,
+    lines: ['Some text '],
+    minLineY: 0,
+    rowHeight: 20,
+    tabSize: 2,
+    width: 800,
+  }
+  const diagnostics = [
+    {
+      code: 'MD009',
+      columnIndex: 9,
+      endColumnIndex: 10,
+      endRowIndex: 0,
+      message: 'trailing space',
+      rowIndex: 0,
+      source: 'markdownlint',
+      type: 'warning',
+      uri: '/test.md',
+    },
+  ]
+
+  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toStrictEqual([
+    {
+      height: 20,
+      type: 'warning',
+      width: 8,
+      x: 72,
+      y: 0,
+    },
+  ])
+})
+
+test('renders a one-character diagnostic at the end of a line', async () => {
+  const editor = {
+    charWidth: 8,
+    fontFamily: 'monospace',
+    fontSize: 14,
+    fontWeight: 400,
+    isMonospaceFont: true,
+    letterSpacing: 0,
+    lines: ['first', 'port = '],
+    minLineY: 0,
+    rowHeight: 20,
+    tabSize: 2,
+    width: 800,
+  }
+  const diagnostics = [
+    {
+      code: 'toml',
+      columnIndex: 7,
+      endColumnIndex: 7,
+      endRowIndex: 1,
+      message: 'missing value',
+      rowIndex: 1,
+      source: 'toml',
+      type: 'error',
+      uri: '/test.toml',
+    },
+  ]
+
+  await expect(getVisibleDiagnostics(editor, diagnostics)).resolves.toStrictEqual([
+    {
+      height: 20,
+      type: 'error',
+      width: 8,
+      x: 56,
+      y: 20,
+    },
+  ])
+})
