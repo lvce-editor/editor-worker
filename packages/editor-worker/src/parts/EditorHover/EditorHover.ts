@@ -5,7 +5,7 @@ export const loadContent = async (editorUid: number, state: any, position: any) 
   if (!hoverInfo) {
     return state
   }
-  const { documentation, documentationVirtualDom, height, lineInfos, matchingDiagnostics, x, y } = hoverInfo
+  const { documentation, documentationVirtualDom, height, lineInfos, matchingDiagnostics, width, x, y } = hoverInfo
   return {
     ...state,
     diagnostics: matchingDiagnostics,
@@ -13,6 +13,7 @@ export const loadContent = async (editorUid: number, state: any, position: any) 
     documentationVirtualDom,
     height,
     lineInfos,
+    width,
     x,
     y,
   }

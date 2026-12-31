@@ -29,6 +29,7 @@ const extensionNames = [
   'editor.hover-code-lens',
   'editor.hover-markdown-height',
   'editor.hover-markdown-syntax',
+  'editor.hover-short-width',
   'editor.hover-show',
   'editor.hover-pending',
   'editor.light-bulb-pending',
