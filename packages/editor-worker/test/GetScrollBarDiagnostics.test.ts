@@ -21,10 +21,74 @@ test('returns no markers when there are no diagnostics', () => {
   expect(getScrollBarDiagnostics({ height: 100, lines: ['one'] }, [])).toStrictEqual([])
 })
 
-test('positions markers when the editor content does not need a scrollbar', () => {
+test('positions markers at their row when the editor content does not need a scrollbar', () => {
   const editor = {
     height: 400,
     lines: ['one', 'two', 'three'],
+    rowHeight: 20,
+  }
+
+  expect(getScrollBarDiagnostics(editor, [{ rowIndex: 1, type: 'error' }] as any)).toStrictEqual([{ height: 3, top: 20, type: 'error' }])
+})
+
+test('positions markers of a short document by row height', () => {
+  const editor = {
+    height: 400,
+    lines: ['one', 'two', 'three'],
+    rowHeight: 20,
+  }
+
+  expect(
+    getScrollBarDiagnostics(editor, [
+      { rowIndex: 0, type: 'warning' },
+      { rowIndex: 2, type: 'error' },
+    ] as any),
+  ).toStrictEqual([
+    { height: 3, top: 0, type: 'warning' },
+    { height: 3, top: 40, type: 'error' },
+  ])
+})
+
+test('keeps proportional markers when the content exactly fills the editor', () => {
+  const lines = Array.from({ length: 20 }, (_, index) => `line ${index}`)
+  const editor = {
+    height: 400,
+    lines,
+    rowHeight: 20,
+  }
+
+  expect(getScrollBarDiagnostics(editor, [{ rowIndex: 10, type: 'error' }] as any)).toStrictEqual([{ height: 3, top: 200, type: 'error' }])
+})
+
+test('keeps proportional markers when the content is taller than the editor', () => {
+  const lines = Array.from({ length: 100 }, (_, index) => `line ${index}`)
+  const editor = {
+    height: 400,
+    lines,
+    rowHeight: 20,
+  }
+
+  expect(getScrollBarDiagnostics(editor, [{ rowIndex: 50, type: 'error' }] as any)).toStrictEqual([{ height: 3, top: 200, type: 'error' }])
+})
+
+test('positions markers of a short document by its visual row when lines wrap', () => {
+  const editor = {
+    height: 400,
+    lines: ['one', 'two-long', 'three'],
+    rowHeight: 20,
+    viewLineIndices: [0, 1, 1, 2],
+  }
+
+  expect(getScrollBarDiagnostics(editor, [{ columnIndex: 0, rowIndex: 2, type: 'error' }] as any)).toStrictEqual([
+    { height: 3, top: 60, type: 'error' },
+  ])
+})
+
+test('falls back to the editor height when the row height is unknown', () => {
+  const editor = {
+    height: 400,
+    lines: ['one', 'two', 'three'],
+    rowHeight: 0,
   }
 
   expect(getScrollBarDiagnostics(editor, [{ rowIndex: 1, type: 'error' }] as any)).toStrictEqual([{ height: 3, top: 133, type: 'error' }])
