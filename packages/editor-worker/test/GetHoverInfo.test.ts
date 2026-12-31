@@ -6,6 +6,7 @@ import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomE
 const getHover = jest.fn<(...args: any[]) => Promise<any>>()
 const measureTextBlockHeight = jest.fn<(...args: any[]) => Promise<number>>(async () => 20)
 const tokenizeCodeBlock = jest.fn<(...args: any[]) => Promise<any[]>>(async () => [])
+const measureTextWidth = jest.fn<(text: string) => Promise<number>>(async (text) => text.length * 8)
 
 jest.unstable_mockModule('../src/parts/Hover/Hover.ts', () => ({
   getHover,
@@ -17,6 +18,11 @@ jest.unstable_mockModule('../src/parts/MeasureTextHeight/MeasureTextHeight.ts', 
 
 jest.unstable_mockModule('../src/parts/TokenizeCodeBlock/TokenizeCodeBlock.ts', () => ({
   tokenizeCodeBlock,
+}))
+
+jest.unstable_mockModule('../src/parts/MeasureTextWidth/MeasureTextWidth.ts', () => ({
+  measureTextWidth,
+  measureTextWidths: jest.fn(async (texts: string[]) => texts.map((text) => text.length * 8)),
 }))
 
 const getVirtualDomFromMarkdown = jest.fn<(...args: any[]) => Promise<any[]>>(async () => [])
@@ -74,6 +80,7 @@ test('returns diagnostic hover info when no language hover provider exists', asy
     height: 28,
     lineInfos: [],
     matchingDiagnostics: [diagnostic],
+    width: 600,
     x: 60,
     y: 20,
   })
@@ -157,8 +164,8 @@ test('measures only the rendered text when a diagnostic has no source or code', 
 
   const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
-  expect(result).toStrictEqual(expect.objectContaining({ height: 28 }))
-  expect(measureTextBlockHeight).toHaveBeenCalledWith(diagnostic.message, 'Fira Code', 15, '20px', 582)
+  expect(result).toStrictEqual(expect.objectContaining({ height: 28, width: 452 }))
+  expect(measureTextBlockHeight).toHaveBeenCalledWith(diagnostic.message, 'Fira Code', 15, '20px', 434)
 })
 
 test('measures the source without the code when only the source is known', async () => {
@@ -168,7 +175,7 @@ test('measures the source without the code when only the source is known', async
 
   await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
-  expect(measureTextBlockHeight).toHaveBeenCalledWith(`${diagnostic.message} eslint`, 'Fira Code', 15, '20px', 582)
+  expect(measureTextBlockHeight).toHaveBeenCalledWith(`${diagnostic.message} eslint`, 'Fira Code', 15, '20px', 495)
 })
 
 test('measures the code without the source when only the code is known', async () => {
@@ -377,7 +384,8 @@ test('measures rendered markdown without link URLs or code fence markers', async
 
   await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
 
-  expect(measureTextBlockHeight).toHaveBeenCalledWith('Read MDN Reference\ncolor: red;', 'Fira Code', 15, '1.33333', 582)
+  // The code block adds its 16px horizontal padding, so the text is measured 16px narrower than the hover content.
+  expect(measureTextBlockHeight).toHaveBeenCalledWith('Read MDN Reference\ncolor: red;', 'Fira Code', 15, '1.33333', 162)
 })
 
 test('highlights fenced code blocks in the documentation with the token classes of their language', async () => {
@@ -405,4 +413,46 @@ test('highlights fenced code blocks in the documentation with the token classes 
     { childCount: 1, className: 'Token Text', type: VirtualDomElements.Span },
     { childCount: 0, text: ' a = 1', type: VirtualDomElements.Text },
   ])
+})
+
+test('sizes a short hover to its content', async () => {
+  getHover.mockResolvedValue({ displayString: 'const value: number', displayStringLanguageId: 'typescript' })
+  tokenizeCodeBlock.mockResolvedValueOnce([['const value: number']])
+  const editorWithoutDiagnostics = { ...editor, diagnostics: [] }
+  Editors.set(editor.uid, editorWithoutDiagnostics as any, editorWithoutDiagnostics as any)
+
+  const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
+
+  // 19 characters at 8px each, plus a 10% measurement margin, 18px of hover padding and border and 2px of slack
+  expect(result).toStrictEqual(expect.objectContaining({ width: 188 }))
+  expect(measureTextBlockHeight).toHaveBeenCalledWith('const value: number', 'Fira Code', 15, '20px', 170)
+})
+
+test('uses the widest of the display string and the documentation for the hover width', async () => {
+  getHover.mockResolvedValue({
+    displayString: 'ab',
+    displayStringLanguageId: 'typescript',
+    documentation: 'Read the documentation here',
+    documentationFormat: 'plaintext',
+  })
+  const editorWithoutDiagnostics = { ...editor, diagnostics: [] }
+  Editors.set(editor.uid, editorWithoutDiagnostics as any, editorWithoutDiagnostics as any)
+
+  const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
+
+  expect(result).toStrictEqual(expect.objectContaining({ width: 258 }))
+  expect(measureTextBlockHeight).toHaveBeenCalledWith('Read the documentation here', 'Fira Code', 15, '1.33333', 240)
+})
+
+test('keeps content wider than the maximum width at the maximum width and wraps it there', async () => {
+  const displayString = 'x'.repeat(100)
+  getHover.mockResolvedValue({ displayString, displayStringLanguageId: 'typescript' })
+  tokenizeCodeBlock.mockResolvedValueOnce([[displayString]])
+  const editorWithoutDiagnostics = { ...editor, diagnostics: [] }
+  Editors.set(editor.uid, editorWithoutDiagnostics as any, editorWithoutDiagnostics as any)
+
+  const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
+
+  expect(result).toStrictEqual(expect.objectContaining({ width: 600 }))
+  expect(measureTextBlockHeight).toHaveBeenCalledWith(displayString, 'Fira Code', 15, '20px', 582)
 })
