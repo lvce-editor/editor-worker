@@ -206,6 +206,8 @@ export const wrapCommand = (fn: any, preservesTypingCoalescing = false, returnSt
             editor,
             {
               ...editor,
+              // The last undo group belongs to the other editor. Typing here must not be added to it.
+              canCoalesceTyping: false,
               decorations: finalEditor.decorations,
               diagnostics: finalEditor.diagnostics,
               documentLinks: finalEditor.documentLinks ?? [],

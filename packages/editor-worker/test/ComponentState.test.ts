@@ -1,11 +1,14 @@
-import { beforeEach, expect, jest, test } from '@jest/globals'
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import type { EditorState } from '../src/parts/State/State.ts'
+import * as AutoSave from '../src/parts/AutoSave/AutoSave.ts'
 import { createEditor2 } from '../src/parts/CreateEditor2/CreateEditor2.ts'
 import * as EditorCommandQueue from '../src/parts/EditorCommandQueue/EditorCommandQueue.ts'
 import * as EditorStates from '../src/parts/EditorStates/EditorStates.ts'
 import { getComponentState } from '../src/parts/GetComponentState/GetComponentState.ts'
 
-const updateDerivedState = jest.fn<(oldState: EditorState, newState: EditorState) => Promise<EditorState>>(async (_oldState, newState) => newState)
+const updateDerivedState = jest.fn<(oldState: EditorState, newState: EditorState, deferGutterDecorations?: boolean) => Promise<EditorState>>(
+  async (_oldState, newState) => newState,
+)
 jest.unstable_mockModule('../src/parts/UpdateDerivedState/UpdateDerivedState.ts', () => ({ updateDerivedState }))
 const { setComponentState } = await import('../src/parts/SetComponentState/SetComponentState.ts')
 const { commandMap } = await import('../src/parts/CommandMap/CommandMap.ts')
@@ -14,6 +17,10 @@ beforeEach(() => {
   EditorStates.clear()
   createEditor2(101, 'file:///test.txt', 0, 0, 800, 600, 0, '')
   updateDerivedState.mockClear()
+})
+
+afterEach(() => {
+  AutoSave.dispose(101)
 })
 
 test('exposes the full worker state with editable JSON selection arrays', () => {
@@ -40,7 +47,7 @@ test('applies JSON edits, restores typed arrays, and updates derived state', asy
   expect(updated.lines).toBe(previous.lines)
   expect(updated.textInfos).toBe(previous.textInfos)
   expect(EditorStates.get(101).oldState).toBe(previous)
-  expect(updateDerivedState).toHaveBeenCalledWith(previous, updated)
+  expect(updateDerivedState).toHaveBeenCalledWith(previous, updated, false)
 })
 
 test.each(['uid', 'id', 'uri'])('rejects changing editor identity: %s', async (key) => {
