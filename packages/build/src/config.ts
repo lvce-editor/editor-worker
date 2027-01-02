@@ -30,7 +30,8 @@ import { root } from './root.ts'
 // Reporting open documents and keeping unchanged code lenses: baseline 1,253,844 bytes (origin/main 559f6b54, Linux PR CI); candidate 1,256,536 bytes (Linux PR CI, +2,692 bytes, +0.21%). Limit 1,254,800 -> 1,257,500; keep ~964 bytes of headroom.
 // Hovers of several extensions (GetHovers, additionalSections in GetHoverInfo and GetHoverVirtualDom): baseline 1,262,272 bytes (origin/main df66f0bd, local); candidate 1,264,780 bytes (local, +2,508 bytes, +0.20%). Limit 1,263,000 -> 1,265,700; keep ~920 bytes of headroom.
 // Batched editor preference reads (getEditorPreferences, one Preferences.getMany request) and the codeLensDelay key: baseline 1,264,780 bytes (origin/main 5c84b9af, local); candidate 1,266,268 bytes (local, +1,488 bytes, +0.12%). Limit 1,265,700 -> 1,267,200; keep ~932 bytes of headroom.
-export const threshold = 1_267_200
+// Document versions and text commits (EditorDocuments, GetReplacementChanges): baseline 1,266,268 bytes (origin/main 1edad1a0, local); candidate 1,268,660 bytes (local, +2,392 bytes, +0.19%). Limit 1,267,200 -> 1,269,600; keep ~940 bytes of headroom.
+export const threshold = 1_269_600
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 

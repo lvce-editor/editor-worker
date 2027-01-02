@@ -9,6 +9,9 @@ const messages: string[] = []
 
 const invoke = async (method: string, ...args: readonly any[]): Promise<any> => {
   messages.push(method)
+  if (method === 'Preferences.getMany') {
+    return args[0].map(() => undefined)
+  }
   if (method === 'Extensions.getLanguages') {
     return []
   }
