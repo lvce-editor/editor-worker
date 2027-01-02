@@ -599,6 +599,7 @@ export const commandMap = {
   'EditorSourceAction.focusIndex': EditorSourceActionWidget.focusIndex,
   'EditorSourceAction.focusNext': EditorSourceActionWidget.focusNext,
   'EditorSourceAction.focusPrevious': EditorSourceActionWidget.focusPrevious,
+  'EditorSourceAction.handleMouseDown': EditorSourceActionWidget.handleMouseDown,
   'EditorSourceAction.handleWheel': EditorSourceActionWidget.handleWheel,
   'EditorSourceAction.selectCurrent': EditorSourceActionWidget.selectCurrent,
   'EditorSourceAction.selectIndex': EditorSourceActionWidget.selectIndex,
