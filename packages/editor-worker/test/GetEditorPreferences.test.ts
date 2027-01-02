@@ -1,7 +1,12 @@
 import { expect, jest, test } from '@jest/globals'
 
 const getPreference = jest.fn<(key: string) => Promise<any>>()
-jest.unstable_mockModule('../src/parts/Preferences/Preferences.ts', () => ({ get: getPreference }))
+// getMany answers each key through the same handler, as the single-key reads did before the batch.
+const getMany = async (keys: readonly string[]): Promise<readonly any[]> => Promise.all(keys.map((key) => getPreference(key)))
+jest.unstable_mockModule('../src/parts/Preferences/Preferences.ts', () => ({
+  get: getPreference,
+  getMany: (keys: readonly string[]) => getMany(keys),
+}))
 const { getEditorPreferences } = await import('../src/parts/GetEditorPreferences/GetEditorPreferences.ts')
 
 test.each([
