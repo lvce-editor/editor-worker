@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/retained-diagnostics.retained-diagnostics`
   await FileSystem.writeFile(uri, 'visible before diagnostics\nsecond line')
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.diagnostics-retained-slow'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.diagnostics-retained-slow'))
   await Workspace.setUri(tmpDir)
   await Settings.update({ 'editor.diagnostics': true })
   await Main.openUri(uri)

@@ -5,7 +5,7 @@ export const name = 'editor.rename-apply-undo'
 export const test: Test = async ({ Command, Editor, Extension, FileSystem, Main, Workspace }) => {
   // arrange
   const extensionUri = import.meta.resolve('../fixtures/editor.rename-provider')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/main.rename-test`
   await FileSystem.writeFile(uri, 'const alpha = 1\n')

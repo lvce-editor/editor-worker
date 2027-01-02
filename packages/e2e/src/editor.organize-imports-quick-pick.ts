@@ -4,7 +4,7 @@ export const name = 'editor.organize-imports-quick-pick'
 
 export const test: Test = async ({ Command, Editor, Extension, FileSystem, Main, QuickPick, Workspace }) => {
   const extensionUri = import.meta.resolve('../fixtures/editor.source-actions-execute')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/test.xyz`
   const originalText = `import { add, subtract } from './add.xyz'`

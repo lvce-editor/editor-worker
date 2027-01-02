@@ -3,11 +3,13 @@ import * as ApplicationExtensionRpc from '../ApplicationExtensionRpc/Application
 import * as Editor from '../Editor/Editor.ts'
 import { getTextChanges } from '../EditorCommand/EditorCommandApplyWorkspaceEdit.ts'
 import { getDocument } from './CodeLensDocument.ts'
+import { hasPendingRequest } from './EditorCodeLens.ts'
 
 export const activateCodeLens = async (state: EditorState, rowIndex: string, lensId: string): Promise<EditorState> => {
-  const { applicationId, codeLensEnabled, codeLensRows } = state
+  const { applicationId, codeLensEnabled, codeLensRows, uid } = state
   const lens = codeLensRows?.[Number(rowIndex)]?.find(({ id }) => id === Number(lensId))
-  if (!codeLensEnabled || !lens?.action) {
+  // Rows kept while typing describe an older text. Their action could apply an edit at the wrong position.
+  if (!codeLensEnabled || !lens?.action || hasPendingRequest(uid)) {
     return state
   }
   const document = getDocument(state)

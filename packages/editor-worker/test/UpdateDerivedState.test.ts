@@ -159,7 +159,7 @@ test('updateDerivedState rebuilds visible row indices after multiline edits', as
   expect(getVisibleTextMock).toHaveBeenCalledWith(expect.objectContaining({ visibleLineIndices: [0] }), false)
 })
 
-test('updateDerivedState recomputes text supplied for code lens rows that an edit clears', async () => {
+test('updateDerivedState keeps code lens rows while the text of the same document changes', async () => {
   const lens = { extensionId: 'test', id: 1, label: 'Update example to 2.0.0', providerId: 'test' }
   const oldState: any = {
     codeLensEnabled: true,
@@ -201,11 +201,6 @@ test('updateDerivedState recomputes text supplied for code lens rows that an edi
     lines: ['', '  "a": "^1.0.0",', '  "b": "^1.0.0",', '}'],
     textInfos: [[], ['  "a": "^1.0.0",', 'Token']],
   }
-  const textInfos = [[], ['  "a": "^1.0.0",', 'Token'], ['  "b": "^1.0.0",', 'Token'], ['}', 'Token']]
-  getVisibleTextMock.mockResolvedValue({
-    differences: [0, 0, 0, 0],
-    textInfos,
-  })
   getVisibleSelectionsMock.mockResolvedValue({
     cursorInfos: [],
     selectionInfos: [],
@@ -213,10 +208,10 @@ test('updateDerivedState recomputes text supplied for code lens rows that an edi
 
   const result = await UpdateDerivedState.updateDerivedState(oldState, newState)
 
-  expect(result.codeLensRows).toBeUndefined()
-  expect(result.visibleViewLineIndices).toStrictEqual([0, 1, 2, 3])
-  expect(getVisibleTextMock).toHaveBeenCalledWith(expect.objectContaining({ visibleLineIndices: [0, 1, 2, 3] }), false)
-  expect(result.textInfos).toBe(textInfos)
+  expect(result.codeLensRows).toBe(oldState.codeLensRows)
+  expect(result.visibleViewLineIndices).toStrictEqual([0, -0x1_00_00_00_01, 1, -0x1_00_00_00_02])
+  expect(getVisibleTextMock).not.toHaveBeenCalled()
+  expect(result.textInfos).toBe(newState.textInfos)
 })
 
 test('updateDerivedState repositions diagnostics after scrolling', async () => {

@@ -10,7 +10,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   const rows = Array.from({ length: 40 }, (_, index) => `  "key${index}": ${index},`)
   const content = `{\n${rows.join('\n')}\n  "last": true\n}`
   await FileSystem.writeFile(uri, content)
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.hover-code-lens'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.hover-code-lens'))
   await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Command.execute('Editor.resize', { height: 200, width: 800, x: 0, y: 0 }, 10)
@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   await expect(codeLens).toContainText('Hover Test Lens')
   await Editor.setCursor(3, 11)
 
-  // act: the edit clears the code lens row, so one more document row becomes visible
+  // act: the lens row is kept while the edit is pending, and the provider is queried after the delay
   await Editor.deleteCharacterLeft()
 
   // assert

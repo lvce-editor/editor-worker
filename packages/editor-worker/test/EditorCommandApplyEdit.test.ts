@@ -28,3 +28,19 @@ test('applyEdit schedules document changes and explicit selections together', as
 
   expect(scheduleDocumentAndCursorsSelections).toHaveBeenCalledWith(editor, changes, { selectionChanges })
 })
+
+test('applyEdit adds tab stops to the edited document', async () => {
+  const lines = ['add(a)']
+  const editor = { lines, uid: 1 }
+  const tabStops = [
+    { endOffset: 5, startOffset: 4 },
+    { endOffset: 6, startOffset: 6 },
+  ]
+
+  const newEditor = await EditorCommandApplyEdit.applyEdit(editor, [{ inserted: lines }], new Uint32Array([0, 4, 0, 5]), tabStops)
+
+  expect(newEditor).toStrictEqual({
+    ...editor,
+    snippetTabStops: { active: tabStops[0], lines, remaining: [tabStops[1]] },
+  })
+})

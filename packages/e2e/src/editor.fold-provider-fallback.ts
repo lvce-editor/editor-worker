@@ -5,7 +5,7 @@ export const name = 'editor.fold-provider-fallback'
 export const test: Test = async ({ Command, Editor, expect, Extension, FileSystem, Locator, Main }) => {
   // arrange
   const url = import.meta.resolve('../fixtures/editor.fold-provider')
-  await Extension.addWebExtension(url)
+  await using _extension = await Extension.addWebExtension(url)
   const tmpDir = await FileSystem.getTmpDir()
   const content = ['# Title', 'function run() {', '  first()', '  second()', '}', 'after()'].join('\n')
   await FileSystem.writeFile(`${tmpDir}/empty.foldtest`, content)

@@ -3,7 +3,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 export const name = 'editor.completion-repeated-shortcut'
 
 export const test: Test = async ({ Command, Editor, expect, Extension, FileSystem, KeyBoard, Locator, Main, Workspace }) => {
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.completion-one-result'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.completion-one-result'))
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/file.xyz`
   await FileSystem.writeFile(file, '')

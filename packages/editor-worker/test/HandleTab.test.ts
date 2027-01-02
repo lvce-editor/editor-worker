@@ -137,19 +137,39 @@ test('handleTab - provider error logs the error and inserts a tab', async () => 
 })
 
 test('handleTab - advances to the next snippet stop after typing at the current stop', async () => {
+  const lines = ['<input type="text">']
   const editor = {
-    lines: ['<input type="text">'],
+    lines,
     primarySelectionIndex: 0,
     selections: new Uint32Array([0, 17, 0, 17]),
     snippetTabStops: {
-      activeOffset: 13,
-      stops: [{ offset: 15 }],
+      active: { endOffset: 17, startOffset: 13 },
+      lines,
+      remaining: [{ endOffset: 19, startOffset: 19 }],
     },
   }
   const newEditor = await HandleTab.handleTab(editor)
   expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 19, 0, 19]))
   expect(newEditor.snippetTabStops).toBeUndefined()
   expect(mockEditorType.type).not.toHaveBeenCalled()
+})
+
+test('handleTab - advances when the default text of the current stop is selected', async () => {
+  const lines = ['add(a, b)']
+  const editor = {
+    lines,
+    primarySelectionIndex: 0,
+    selections: new Uint32Array([0, 4, 0, 5]),
+    snippetTabStops: {
+      active: { endOffset: 5, startOffset: 4 },
+      lines,
+      remaining: [{ endOffset: 8, startOffset: 7 }],
+    },
+  }
+  const newEditor = await HandleTab.handleTab(editor)
+  expect(newEditor.lines).toBe(lines)
+  expect(newEditor.selections).toStrictEqual(new Uint32Array([0, 7, 0, 8]))
+  expect(newEditor.snippetTabStops).toBeUndefined()
 })
 
 test.skip('handleTab - apply result', async () => {

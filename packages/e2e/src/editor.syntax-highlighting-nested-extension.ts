@@ -8,7 +8,7 @@ export const skip = 1
 export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main, Workspace }) => {
   // arrange
   const extensionUri = import.meta.resolve('../fixtures/editor.syntax-highlighting-nested-extension')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const tmpDir = await FileSystem.getTmpDir()
   const mockPath = `${tmpDir}/nested.mockc`
   const mockContent = `<mock-b>

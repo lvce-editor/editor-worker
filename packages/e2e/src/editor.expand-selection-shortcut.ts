@@ -3,7 +3,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 export const name = 'editor.expand-selection-shortcut'
 
 export const test: Test = async ({ Editor, expect, Extension, FileSystem, KeyBoard, Locator, Main, Workspace }) => {
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.expand-selection-shortcut'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.expand-selection-shortcut'))
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/test.ts`
   await FileSystem.writeFile(uri, 'invoke(value)')

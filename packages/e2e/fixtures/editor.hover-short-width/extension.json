@@ -1,0 +1,20 @@
+{
+  "id": "test.editor-hover-short-width",
+  "name": "Hover Short Width",
+  "description": "Test a hover whose content is much narrower than the maximum hover width",
+  "activation": ["onLanguage:swh", "onHover:swh"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "hoverProviders": [
+    {
+      "id": "swh-hover",
+      "languageId": "swh"
+    }
+  ],
+  "languages": [
+    {
+      "id": "swh",
+      "extensions": [".swh"]
+    }
+  ]
+}

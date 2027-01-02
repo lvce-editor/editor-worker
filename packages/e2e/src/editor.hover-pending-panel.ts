@@ -18,7 +18,7 @@ export const name = 'editor.hover-pending-panel'
 
 export const test: Test = async ({ Command, Editor, expect, Extension, FileSystem, Locator, Main, Panel, Settings, Workspace }) => {
   await Settings.update({ 'editor.diagnostics': false, 'editor.hover': true })
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.hover-pending'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.hover-pending'))
   const tmpDir = await FileSystem.getTmpDir()
   await Workspace.setUri(tmpDir)
   for (let cycle = 0; cycle < 3; cycle++) {

@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   // arrange
   await Settings.update({ 'editor.hover': true })
   const url = import.meta.resolve('../fixtures/editor.hover-markdown-height')
-  await Extension.addWebExtension(url)
+  await using _extension = await Extension.addWebExtension(url)
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/src/test.mdh`
   await FileSystem.writeFile(uri, 'globalThis.AbortSignal.abort()')

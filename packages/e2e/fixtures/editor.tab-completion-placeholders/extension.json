@@ -1,0 +1,14 @@
+{
+  "id": "test.editor-tab-completion-placeholders",
+  "name": "Tab Completion Placeholders",
+  "description": "Test placeholders in tab completions",
+  "activation": ["onTabCompletion:tab-completion-placeholders-test"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "languages": [
+    {
+      "id": "tab-completion-placeholders-test",
+      "extensions": [".tab-completion-placeholders-test"]
+    }
+  ]
+}

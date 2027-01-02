@@ -4,7 +4,7 @@ import * as EditorCommandQueue from '../EditorCommandQueue/EditorCommandQueue.ts
 import * as EditorStates from '../EditorStates/EditorStates.ts'
 import * as RendererWorker from '../RendererWorker/RendererWorker.ts'
 import * as UpdateDerivedState from '../UpdateDerivedState/UpdateDerivedState.ts'
-import { getDocument, sameDocument } from './CodeLensDocument.ts'
+import { getDocument, sameDocument, sameDocumentIdentity } from './CodeLensDocument.ts'
 
 interface CodeLens {
   readonly action?: string
@@ -28,6 +28,27 @@ interface ProviderResult {
 
 const lensIds = { next: 0 }
 
+const DEFAULT_CODE_LENS_DELAY = 500
+
+interface PendingRequest {
+  timer: ReturnType<typeof setTimeout> | undefined
+}
+
+// Editors whose text changed since the last provider query. Their rows are
+// kept in place until the delayed query completes or is cancelled.
+const pendingRequests = new Map<number, PendingRequest>()
+
+export const hasPendingRequest = (uid: number): boolean => pendingRequests.has(uid)
+
+export const cancelPendingRequest = (uid: number): void => {
+  const pending = pendingRequests.get(uid)
+  if (!pending) {
+    return
+  }
+  clearTimeout(pending.timer)
+  pendingRequests.delete(uid)
+}
+
 const toRows = (result: readonly ProviderResult[], lineCount: number): CodeLensRows => {
   const rows: Record<number, CodeLens[]> = Object.create(null)
   for (const { extensionId, lenses, providerId } of result) {
@@ -46,6 +67,25 @@ const toRows = (result: readonly ProviderResult[], lineCount: number): CodeLensR
     }
   }
   return rows
+}
+
+const isSameLens = (left: CodeLens, right: CodeLens | undefined): boolean => {
+  return (
+    left.action === right?.action && left.extensionId === right?.extensionId && left.label === right.label && left.providerId === right.providerId
+  )
+}
+
+const isSameRows = (left: CodeLensRows, right: CodeLensRows): boolean => {
+  const rowIndices = Object.keys(left)
+  return (
+    rowIndices.length === Object.keys(right).length &&
+    rowIndices.every((key) => {
+      const rowIndex = Number(key)
+      const leftLenses = left[rowIndex]
+      const rightLenses = Object.hasOwn(right, key) ? right[rowIndex] : []
+      return leftLenses.length === rightLenses.length && leftLenses.every((lens, index) => isSameLens(lens, rightLenses[index]))
+    })
+  )
 }
 
 const isEligible = (editor: EditorState): boolean => {
@@ -68,14 +108,15 @@ const request = async (editor: EditorState, force = false): Promise<void> => {
     if (!force && Object.keys(codeLensRows).length === 0) {
       return
     }
-    const hasRows = Object.keys(codeLensRows).length > 0
     const committed = await EditorCommandQueue.enqueue(editor.uid, async () => {
       const current = EditorStates.get(editor.uid)
-      if (!current?.newState.codeLensEnabled || !sameDocument(editor, current.newState)) {
-        return false
-      }
-      // Nothing is displayed and nothing needs clearing, so avoid a needless render.
-      if (!hasRows && Object.keys(current.newState.codeLensRows ?? {}).length === 0) {
+      // Keep unchanged lenses, also when nothing is displayed and nothing needs clearing. New ids
+      // would need a render, and a click on a lens that is still displayed would find no action.
+      if (
+        !current?.newState.codeLensEnabled ||
+        !sameDocument(editor, current.newState) ||
+        isSameRows(codeLensRows, current.newState.codeLensRows ?? {})
+      ) {
         return false
       }
       const nextState = await UpdateDerivedState.updateDerivedState(current.newState, { ...current.newState, codeLensRows })
@@ -94,9 +135,47 @@ const request = async (editor: EditorState, force = false): Promise<void> => {
   }
 }
 
+const runPendingRequest = async (uid: number, pending: PendingRequest): Promise<void> => {
+  pending.timer = undefined
+  try {
+    const latest = EditorStates.get(uid)?.newState
+    if (latest && isEligible(latest)) {
+      // The delay has ended, so an empty result must clear the rows kept while typing.
+      await request(latest, true)
+    }
+  } finally {
+    if (pendingRequests.get(uid) === pending) {
+      pendingRequests.delete(uid)
+    }
+  }
+}
+
+// Text edits restart the delay, so providers are queried once typing has paused.
+const schedulePendingRequest = (uid: number, delay: number): void => {
+  cancelPendingRequest(uid)
+  const pending: PendingRequest = { timer: undefined }
+  pendingRequests.set(uid, pending)
+  pending.timer = setTimeout(() => {
+    if (!EditorStates.get(uid)) {
+      cancelPendingRequest(uid)
+      return
+    }
+    void runPendingRequest(uid, pending)
+  }, delay)
+}
+
 export const requestIfChanged = (oldState: EditorState, newState: EditorState): void => {
-  if (isEligible(newState) && (oldState.initial || !oldState.codeLensEnabled || !sameDocument(oldState, newState))) {
+  if (!isEligible(newState)) {
+    cancelPendingRequest(newState.uid)
+    return
+  }
+  if (oldState.initial || !oldState.codeLensEnabled || !sameDocumentIdentity(oldState, newState)) {
+    cancelPendingRequest(newState.uid)
     void request(newState)
+    return
+  }
+  if (oldState.lines !== newState.lines) {
+    schedulePendingRequest(newState.uid, newState.codeLensDelay ?? DEFAULT_CODE_LENS_DELAY)
   }
 }
 

@@ -26,7 +26,11 @@ import { root } from './root.ts'
 // Completion word start x (Editor.getCursorXAtColumn): baseline 1,246,212 bytes (origin/main d9bbefd0, PR CI); candidate 1,247,016 bytes (Linux PR CI, +804 bytes, +0.06%). Keep ~984 bytes of headroom.
 // Rendered markdown hover text (GetRenderedMarkdownText, measured from the rendered DOM instead of the markdown source): baseline 1,247,016 bytes (origin/main c7be1c61, Linux PR CI); candidate 1,249,372 bytes (Linux PR CI, +2,356 bytes, +0.19%). Limit 1,248,000 -> 1,250,600; keep ~1,228 bytes of headroom.
 // Hover documentation code block highlighting (HighlightMarkdownCodeBlocks): baseline 1,249,372 bytes (origin/main 0fdc4207, local and PR CI); candidate 1,252,360 bytes (PR CI, +2,988 bytes, +0.24%). Limit 1,250,600 -> 1,253,400; keep ~1,040 bytes of headroom.
-export const threshold = 1_254_900
+// Hover width follows its content (GetHoverInfo, short hovers no longer 600px): baseline 1,252,880 bytes (origin/main 8180f6f1, Linux CI); candidate 1,253,844 bytes (Linux PR CI, +964 bytes, +0.08%). Limit 1,253,400 -> 1,254,800; keep ~956 bytes of headroom.
+// Reporting open documents and keeping unchanged code lenses: baseline 1,253,844 bytes (origin/main 559f6b54, Linux PR CI); candidate 1,256,536 bytes (Linux PR CI, +2,692 bytes, +0.21%). Limit 1,254,800 -> 1,257,500; keep ~964 bytes of headroom.
+// Hovers of several extensions (GetHovers, additionalSections in GetHoverInfo and GetHoverVirtualDom): baseline 1,262,272 bytes (origin/main df66f0bd, local); candidate 1,264,780 bytes (local, +2,508 bytes, +0.20%). Limit 1,263,000 -> 1,265,700; keep ~920 bytes of headroom.
+// Batched editor preference reads (getEditorPreferences, one Preferences.getMany request) and the codeLensDelay key: baseline 1,264,780 bytes (origin/main 5c84b9af, local); candidate 1,266,268 bytes (local, +1,488 bytes, +0.12%). Limit 1,265,700 -> 1,267,200; keep ~932 bytes of headroom.
+export const threshold = 1_267_200
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 

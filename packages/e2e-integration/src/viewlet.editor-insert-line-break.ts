@@ -9,7 +9,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file.xyz`, `{}`)
   await Workspace.setUri(tmpDir)
-  await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).href)
+  await using _extension = await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).href)
   await Main.openUri(`${tmpDir}/file.xyz`)
   await Editor.setCursor(0, 1)
   await Editor.insertLineBreak()

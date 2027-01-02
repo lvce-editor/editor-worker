@@ -4,7 +4,7 @@ export const name = 'editor.linked-editing'
 
 export const test: Test = async ({ Command, Editor, expect, Extension, FileSystem, Locator, Main }) => {
   // arrange
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.linked-editing'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.linked-editing'))
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/test.linked-editing-test`
   await FileSystem.writeFile(uri, '<div></div>')

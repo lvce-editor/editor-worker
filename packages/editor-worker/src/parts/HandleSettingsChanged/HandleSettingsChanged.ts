@@ -55,6 +55,7 @@ export const handleSettingsChanged = async (state: EditorState, firaCodeFontUrl?
     ...state,
     ...DetectIndentation.applyDetectedIndentation(editorPreferences, state.detectedIndentation),
     charWidth,
+    codeLensDelay: editorPreferences.codeLensDelay,
     completionsOnType: !state.largeFile && Boolean(completionsOnTypeRaw),
     diagnostics: diagnosticsEnabled ? state.diagnostics : [],
     formatActions: editorPreferences.formatActions === 'pre-save' ? 'pre-save' : 'post-save',

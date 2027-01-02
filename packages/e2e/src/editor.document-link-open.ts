@@ -5,7 +5,7 @@ export const name = 'editor.document-link-open'
 export const test: Test = async ({ Command, Editor, expect, Extension, FileSystem, Locator, Main }) => {
   // arrange
   const extensionUrl = import.meta.resolve('../fixtures/editor.document-link-open')
-  await Extension.addWebExtension(extensionUrl)
+  await using _extension = await Extension.addWebExtension(extensionUrl)
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/other.txt`, 'other file')
   await FileSystem.writeFile(`${tmpDir}/test.dlink`, 'other.txt is linked')

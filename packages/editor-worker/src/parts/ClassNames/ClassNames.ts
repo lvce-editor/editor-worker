@@ -36,6 +36,8 @@ export const FindWidgetReplace = 'FindWidgetReplace'
 export const FindWidgetRight = 'FindWidgetRight'
 export const HoverDisplayString = 'HoverDisplayString'
 export const HoverDocumentation = 'HoverDocumentation'
+// Documentation that starts the hover of a further extension, so it is separated from the hover above it.
+export const HoverDocumentationSeparated = 'HoverDocumentation HoverDocumentationSeparated'
 export const HoverEditorRow = 'HoverEditorRow'
 // Block of editor-row lines, so the rendered height matches the text measured by GetHoverInfo.
 export const HoverProblem = 'HoverDisplayString HoverEditorRow'

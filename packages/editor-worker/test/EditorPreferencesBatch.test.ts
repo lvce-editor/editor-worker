@@ -11,6 +11,7 @@ const values: Readonly<Record<string, unknown>> = {
   'editor.autoClosingBrackets': true,
   'editor.autoClosingQuotes': true,
   'editor.codeLens': true,
+  'editor.codeLensDelay': 750,
   'editor.combineWhitespaceTokens': false,
   'editor.detectIndentation': 'false',
   'editor.diagnostics': true,
@@ -46,6 +47,7 @@ const values: Readonly<Record<string, unknown>> = {
 
 const expected = {
   breadcrumbsEnabled: true,
+  codeLensDelay: 750,
   codeLensEnabled: true,
   combineWhitespaceTokens: false,
   completionTriggerCharacters: ['.', '/'],

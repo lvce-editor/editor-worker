@@ -10,7 +10,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, KeyBoa
     'editor.quickSuggestions': true,
     'editor.tabSize': 2,
   })
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.typescript-automatic-completion'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.typescript-automatic-completion'))
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/test.quickts`
   await FileSystem.writeFile(uri, '')

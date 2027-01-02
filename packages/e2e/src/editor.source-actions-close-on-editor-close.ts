@@ -5,7 +5,7 @@ export const name = 'editor.source-actions-close-on-editor-close'
 export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locator, Main }) => {
   // arrange
   const url = import.meta.resolve('../fixtures/editor.source-actions-execute')
-  await Extension.addWebExtension(url)
+  await using _extension = await Extension.addWebExtension(url)
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/src/source-actions-close.xyz`
   await FileSystem.writeFile(file, 'globalThis.AbortSignal.abort()')

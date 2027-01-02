@@ -10,7 +10,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
     await Settings.update({ 'editor.hover': true, 'editor.hoverDelay': 10 })
     const url = import.meta.resolve('../fixtures/editor.hover-show')
     stage = 'extension registration'
-    await Extension.addWebExtension(url)
+    await using _extension = await Extension.addWebExtension(url)
     stage = 'temporary directory'
     const tmpDir = await FileSystem.getTmpDir()
     stage = 'write initial file'

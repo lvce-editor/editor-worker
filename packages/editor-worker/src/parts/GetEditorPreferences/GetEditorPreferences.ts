@@ -2,6 +2,8 @@ import * as EditorPreferences from '../EditorPreferences/EditorPreferences.ts'
 import * as Preferences from '../Preferences/Preferences.ts'
 
 const DEFAULT_HOVER_DELAY = 200
+const DEFAULT_CODE_LENS_DELAY = 500
+const MAX_CODE_LENS_DELAY = 10_000
 const DEFAULT_MESSAGE_DELAY = 3000
 const MAX_MESSAGE_DELAY = 10_000
 const DEFAULT_SELECTED_TEXT_OCCURRENCE_MATCHING = 'caseSensitive'
@@ -21,6 +23,13 @@ const getHoverDelay = (value: unknown): number => {
     return DEFAULT_HOVER_DELAY
   }
   return delay
+}
+
+const getCodeLensDelay = (value: unknown): number => {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > MAX_CODE_LENS_DELAY) {
+    return DEFAULT_CODE_LENS_DELAY
+  }
+  return value
 }
 
 const getMessageDelay = (value: unknown): number => {
@@ -66,6 +75,7 @@ const getEditorPreferenceKeys = (): readonly string[] => [
   EditorPreferences.kBreadcrumbsEnabled,
   'editor.codeLens',
   'editor.extensionCodeLens',
+  'editor.codeLensDelay',
   'editor.occurrencesHighlight',
   'editor.insertSpaces',
   'editor.dragAndDrop',
@@ -105,6 +115,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
     breadcrumbsEnabledRaw,
     codeLensEnabled,
     legacyCodeLensEnabled,
+    codeLensDelay,
     occurrencesHighlight,
     insertSpaces,
     dragAndDropEnabled,
@@ -120,6 +131,7 @@ export const getEditorPreferences = async (applicationId?: string) => {
   const fontSize = EditorPreferences.normalizeFontSize(fontSizeRaw)
   return {
     breadcrumbsEnabled: EditorPreferences.normalizeBreadcrumbsEnabled(breadcrumbsEnabledRaw),
+    codeLensDelay: getCodeLensDelay(codeLensDelay),
     codeLensEnabled: (codeLensEnabled ?? legacyCodeLensEnabled) === true,
     combineWhitespaceTokens: combineWhitespaceTokens ?? true,
     completionTriggerCharacters: await EditorPreferences.getCompletionTriggerCharacters(),

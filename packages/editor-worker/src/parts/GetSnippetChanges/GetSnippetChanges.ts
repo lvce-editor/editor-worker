@@ -1,24 +1,16 @@
 import * as EditOrigin from '../EditOrigin/EditOrigin.ts'
 import * as GetSelectionPairs from '../GetSelectionPairs/GetSelectionPairs.ts'
+import * as ParseSnippet from '../ParseSnippet/ParseSnippet.ts'
 import * as SplitLines from '../SplitLines/SplitLines.ts'
 import * as TextDocument from '../TextDocument/TextDocument.ts'
 
 const getSnippetLines = (inserted: string) => {
   return SplitLines.splitLines(inserted).map((line) => {
-    const tabStops: { index: number; position: number }[] = []
-    let text = ''
-    for (let i = 0; i < line.length; i++) {
-      if (line[i] === '$' && line[i + 1] >= '0' && line[i + 1] <= '9' && line[i - 1] !== '\\') {
-        tabStops.push({
-          index: Number(line[i + 1]),
-          position: text.length,
-        })
-        i++
-      } else {
-        text += line[i]
-      }
+    const { tabStops, text } = ParseSnippet.parseSnippet(line)
+    return {
+      tabStops: tabStops.map(({ endOffset, index, startOffset }) => ({ index, length: endOffset - startOffset, position: startOffset })),
+      text,
     }
-    return { tabStops, text }
   })
 }
 
@@ -28,7 +20,7 @@ export const getSnippetChanges = (lines: readonly string[], selections: any, sni
   const insertedLines = parsedLines.map((line) => line.text)
   const changes: any[] = []
   const selectionChanges: any[] = []
-  const tabStops: { index: number; rowIndex: number; columnIndex: number }[] = []
+  const tabStops: { index: number; length: number; rowIndex: number; columnIndex: number }[] = []
   for (let i = 0; i < selections.length; i += 4) {
     const [selectionStartRow, selectionStartColumn, selectionEndRow, selectionEndColumn] = GetSelectionPairs.getSelectionPairs(selections, i)
     if (insertedLines.length > 1) {
@@ -61,7 +53,7 @@ export const getSnippetChanges = (lines: readonly string[], selections: any, sni
       if (initialStop) {
         const cursorRow = selectionStartRow + initialStop.rowIndex
         const cursorColumn = initialStop.position + (initialStop.rowIndex === 0 ? selectionStartColumn - snippet.deleted : indent.length)
-        selectionChanges.push(cursorRow, cursorColumn, cursorRow, cursorColumn)
+        selectionChanges.push(cursorRow, cursorColumn, cursorRow, cursorColumn + initialStop.length)
       } else {
         selectionChanges.push(
           selectionEndRow + insertedLines.length - deleted.length,
@@ -74,7 +66,7 @@ export const getSnippetChanges = (lines: readonly string[], selections: any, sni
       }
       for (const stop of stops) {
         const columnIndex = stop.position + (stop.rowIndex === 0 ? selectionStartColumn - snippet.deleted : indent.length)
-        tabStops.push({ columnIndex, index: stop.index, rowIndex: selectionStartRow + stop.rowIndex })
+        tabStops.push({ columnIndex, index: stop.index, length: stop.length, rowIndex: selectionStartRow + stop.rowIndex })
       }
     } else {
       const line = insertedLines[0]
@@ -83,7 +75,7 @@ export const getSnippetChanges = (lines: readonly string[], selections: any, sni
       if (initialStop) {
         const inserted = line
         const cursorColumnIndex = selectionStartColumn - snippet.deleted + initialStop.position
-        selectionChanges.push(selectionStartRow, cursorColumnIndex, selectionStartRow, cursorColumnIndex)
+        selectionChanges.push(selectionStartRow, cursorColumnIndex, selectionStartRow, cursorColumnIndex + initialStop.length)
         changes.push({
           deleted: [''],
           end: {
@@ -120,6 +112,7 @@ export const getSnippetChanges = (lines: readonly string[], selections: any, sni
         tabStops.push({
           columnIndex: selectionStartColumn - snippet.deleted + stop.position,
           index: stop.index,
+          length: stop.length,
           rowIndex: selectionStartRow,
         })
       }

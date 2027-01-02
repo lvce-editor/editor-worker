@@ -11,7 +11,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@lvce-editor/server": "0.124.21"
+    "@lvce-editor/server": "0.124.21",
+    "@lvce-editor/test-worker-runtime": "npm:@lvce-editor/test-worker@17.36.0"
   },
   "devDependencies": {
     "@types/node": "^25.9.3"

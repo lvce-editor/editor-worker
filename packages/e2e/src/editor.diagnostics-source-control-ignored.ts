@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/src/main.scignored`, 'abcdefgh')
   await FileSystem.writeFile(`${tmpDir}/build/main.scignored`, 'abcdefgh')
-  await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
   await Workspace.setUri(tmpDir)
   await Settings.update({ 'editor.diagnostics': true })
   const diagnostics = Locator('.Diagnostic')

@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, expect, Extension, FileSystem, Locat
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/gutter-decoration-provider.txt`
   await FileSystem.writeFile(filePath, 'added\nmodified\ndeleted')
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.gutter-decoration-provider'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.gutter-decoration-provider'))
   await Workspace.setUri(tmpDir)
 
   await Main.openUri(filePath)

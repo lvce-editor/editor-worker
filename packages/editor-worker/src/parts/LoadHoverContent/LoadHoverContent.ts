@@ -6,16 +6,17 @@ export const loadHoverContent = async (state: HoverState, position?: any): Promi
   if (!hoverInfo) {
     return undefined
   }
-  const { documentation, documentationVirtualDom, height, lineInfos, matchingDiagnostics, x, y } = hoverInfo
+  const { additionalSections, documentation, documentationVirtualDom, height, lineInfos, matchingDiagnostics, width, x, y } = hoverInfo
   return {
     // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- returns the next state derived from its input; the per-editor command queue serializes updates and the caller commits the result
     ...state,
+    additionalSections,
     diagnostics: matchingDiagnostics,
     documentation,
     documentationVirtualDom,
     height,
     lineInfos,
-    width: 600,
+    width,
     x,
     y,
   }
