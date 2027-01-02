@@ -600,6 +600,7 @@ export const commandMap = {
   'EditorSourceAction.handleWheel': EditorSourceActionWidget.handleWheel,
   'EditorSourceAction.selectCurrent': EditorSourceActionWidget.selectCurrent,
   'EditorSourceAction.selectIndex': EditorSourceActionWidget.selectIndex,
+  'EditorSourceAction.handleMouseDown': EditorSourceActionWidget.handleMouseDown,
   'EditorSourceAction.selectItem': EditorSourceActionWidget.selectItem,
 
   'EditorSourceAction.toggleDetails': EditorSourceActionWidget.toggleDetails,
