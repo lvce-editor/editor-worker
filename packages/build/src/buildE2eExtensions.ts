@@ -31,6 +31,8 @@ const extensionNames = [
   'editor.hover-markdown-syntax',
   'editor.hover-short-width',
   'editor.hover-show',
+  'editor.hover-multiple-extensions-a',
+  'editor.hover-multiple-extensions-b',
   'editor.hover-pending',
   'editor.light-bulb-pending',
   'editor.linked-editing',

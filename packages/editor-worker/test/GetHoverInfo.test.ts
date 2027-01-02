@@ -75,6 +75,7 @@ test('returns diagnostic hover info when no language hover provider exists', asy
   })
 
   expect(result).toStrictEqual({
+    additionalSections: [],
     documentation: '',
     documentationVirtualDom: [],
     height: 28,
@@ -455,4 +456,47 @@ test('keeps content wider than the maximum width at the maximum width and wraps 
 
   expect(result).toStrictEqual(expect.objectContaining({ width: 600 }))
   expect(measureTextBlockHeight).toHaveBeenCalledWith(displayString, 'Fira Code', 15, '20px', 582)
+})
+
+const plainText = (value: string) => ({ documentation: value, documentationFormat: 'plaintext' })
+
+test('returns the hovers of several extensions in order and sizes the hover to all of them', async () => {
+  getHover.mockResolvedValue({
+    ...plainText('first'),
+    additionalHovers: [
+      { displayString: 'second', displayStringLanguageId: 'typescript', ...plainText('second documentation') },
+      { displayString: '', documentation: ' ' },
+      plainText('third'),
+    ],
+  })
+  tokenizeCodeBlock.mockResolvedValueOnce([['second', 'Token']])
+  const editorWithoutDiagnostics = { ...editor, diagnostics: [] }
+  Editors.set(editor.uid, editorWithoutDiagnostics as any, editorWithoutDiagnostics as any)
+
+  const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
+
+  expect(result).toStrictEqual(
+    expect.objectContaining({
+      additionalSections: [
+        { documentationVirtualDom: [{ childCount: 0, text: 'second documentation', type: 12 }], lineInfos: [['second', 'Token']] },
+        { documentationVirtualDom: [{ childCount: 0, text: 'third', type: 12 }], lineInfos: [] },
+      ],
+      documentation: 'first',
+      documentationVirtualDom: [{ childCount: 0, text: 'first', type: 12 }],
+      // first: 20 + 11, second: 20 + 12 + 20 + 11, third: 20 + 11 and the border above it
+      height: 126,
+      lineInfos: [],
+      // 'second documentation' is the longest line: 20 characters at 8px, plus the margin, chrome and slack
+      width: 196,
+    }),
+  )
+})
+
+test('ignores hover properties with a wrong type', async () => {
+  getHover.mockResolvedValue({ additionalHovers: 'invalid', displayString: 5, documentation: 'docs', documentationFormat: 'plaintext' })
+  Editors.set(editor.uid, editor as any, editor as any)
+
+  const result = await GetHoverInfo.getEditorHoverInfo(editor.uid, { columnIndex: 8, rowIndex: 0 })
+
+  expect(result).toStrictEqual(expect.objectContaining({ additionalSections: [], documentation: 'docs', lineInfos: [] }))
 })

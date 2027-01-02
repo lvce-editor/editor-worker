@@ -38,6 +38,7 @@ afterEach(() => {
 
 test('creates a diagnostic-only popup positioned from the current editor layout', async () => {
   await expect(GetDiagnosticHoverInfo.getDiagnosticHoverInfo(editor, diagnostic)).resolves.toStrictEqual({
+    additionalSections: [],
     diagnostics: [diagnostic],
     documentation: '',
     documentationVirtualDom: [],

@@ -1,0 +1,13 @@
+{
+  "id": "test.editor-hover-multiple-extensions-b",
+  "name": "Hover Multiple Extensions B",
+  "activation": ["onHover:multiple-hover"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "hoverProviders": [
+    {
+      "id": "multiple-hover-b",
+      "languageId": "multiple-hover"
+    }
+  ]
+}

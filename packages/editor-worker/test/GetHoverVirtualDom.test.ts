@@ -93,3 +93,26 @@ test('lays diagnostics out as editor-row lines with a line break between them', 
     { childCount: 0, text: '', type: VirtualDomElements.Text },
   ])
 })
+
+const documentation = (value: string) => [{ childCount: 0, text: value, type: 12 }]
+
+test('shows the hovers of several extensions below each other', () => {
+  const dom = GetHoverVirtualDom.getHoverVirtualDom([['a', 'Token']], documentation('first'), [], 1, [
+    { documentationVirtualDom: documentation('second'), lineInfos: [] },
+    { documentationVirtualDom: documentation('third'), lineInfos: [['c', 'Token']] },
+  ])
+
+  expect(dom[0].childCount).toBe(6)
+  expect(dom.filter((node) => node.type === VirtualDomElements.Div).map((node) => node.className)).toStrictEqual([
+    'Viewlet EditorHover',
+    'HoverDisplayString',
+    'HoverEditorRow',
+    'HoverDocumentation',
+    'HoverDocumentation HoverDocumentationSeparated',
+    'HoverDisplayString',
+    'HoverEditorRow',
+    'HoverDocumentation',
+    'Sash SashVertical SashResize',
+  ])
+  expect(dom.flatMap((node) => ('text' in node ? [node.text] : []))).toStrictEqual(['a', 'first', 'second', 'c', 'third'])
+})
