@@ -173,6 +173,7 @@ import * as ErrorHandling from '../ErrorHandling/ErrorHandling.ts'
 import { executeAndRender } from '../ExecuteAndRender/ExecuteAndRender.ts'
 import * as ExecuteViewletCommand from '../ExecuteViewletCommand/ExecuteViewletCommand.ts'
 import * as ExecuteWidgetCommand from '../ExecuteWidgetCommand/ExecuteWidgetCommand.ts'
+import { expandSnippet } from '../ExpandSnippet/ExpandSnippet.ts'
 import * as ExternalGetPositionAtCursor from '../ExternalGetPositionAtCursor/ExternalGetPositionAtCursor.ts'
 import * as FindWidget from '../FindWidgetFunctions/FindWidgetFunctions.ts'
 import * as Font from '../Font/Font.ts'
@@ -391,6 +392,7 @@ export const commandMap = {
   'Editor.executeViewletCommand': executeViewletCommand,
   'Editor.executeWidgetCommand': wrapCommand(ExecuteWidgetCommand.executeWidgetCommand),
   'Editor.expandSelection': wrapCommand(SelectionGrow.selectionGrow),
+  'Editor.expandSnippet': expandSnippet,
   'Editor.findAllReferences': wrapCommand(FindAllReferences.findAllReferences),
   'Editor.fold': wrapCommand(fold),
   'Editor.foldAll': wrapCommand(foldAll),
