@@ -42,7 +42,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
 ` + '\n'.repeat(50),
   )
   await Workspace.setUri(tmpDir)
-  await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).href)
+  await using _extension = await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).href)
   await Main.openUri(`${tmpDir}/file1.xyz`)
 
   // assert

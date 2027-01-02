@@ -14,7 +14,7 @@ const expectUnblocked = async (operation: Promise<void>, name: string): Promise<
 }
 
 export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locator, Main, Workspace }) => {
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.completion-pending'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.completion-pending'))
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/test.xyz`
   await FileSystem.writeFile(uri, 'first line\nsecond line')

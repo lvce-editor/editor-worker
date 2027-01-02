@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   const uri = `${tmpDir}/direction-change-preserves-scroll.diagnostics-scroll`
   const content = Array.from({ length: 200 }, (_, index) => `é line ${index + 1}`).join('\n')
   await FileSystem.writeFile(uri, content)
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.diagnostics-scroll-race'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.diagnostics-scroll-race'))
   await Workspace.setUri(tmpDir)
   await Settings.update({ 'editor.diagnostics': true })
   await Main.openUri(uri)

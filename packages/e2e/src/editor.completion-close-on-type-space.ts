@@ -12,7 +12,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
     'editor.diagnostics': false,
   })
   const extensionUri = import.meta.resolve('../fixtures/editor.completion-close-on-type-space')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file1.xyz`, '')
   await Workspace.setUri(tmpDir)

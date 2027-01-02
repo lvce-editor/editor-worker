@@ -5,7 +5,7 @@ export const name = 'editor.alt-hover-definition-link-preserves-url'
 export const test: Test = async ({ Command, expect, Extension, FileSystem, Locator, Main }) => {
   // arrange
   const extensionUrl = import.meta.resolve('../fixtures/editor.alt-hover-definition-link')
-  await Extension.addWebExtension(extensionUrl)
+  await using _extension = await Extension.addWebExtension(extensionUrl)
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.dlt`, 'https://example.com')
   await Main.openUri(`${tmpDir}/test.dlt`)

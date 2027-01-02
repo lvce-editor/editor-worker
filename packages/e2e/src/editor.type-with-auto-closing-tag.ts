@@ -3,7 +3,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 export const name = 'editor.type-with-auto-closing-tag'
 
 export const test: Test = async ({ Command, Editor, Extension, FileSystem, Main, Workspace }) => {
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.auto-closing-tag/dist'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.auto-closing-tag/dist'))
   const tmpDir = await FileSystem.getTmpDir()
   const htmlPath = `${tmpDir}/index.html`
   await FileSystem.writeFile(htmlPath, '<div><span><')

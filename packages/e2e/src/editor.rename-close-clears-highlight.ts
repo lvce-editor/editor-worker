@@ -5,7 +5,7 @@ export const name = 'editor.rename-close-clears-highlight'
 export const test: Test = async ({ Editor, expect, Extension, FileSystem, KeyBoard, Locator, Main, Workspace }) => {
   // arrange
   const extensionUri = import.meta.resolve('../fixtures/editor.rename-provider')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/main.rename-test`
   await FileSystem.writeFile(uri, 'const alpha = 1\n')

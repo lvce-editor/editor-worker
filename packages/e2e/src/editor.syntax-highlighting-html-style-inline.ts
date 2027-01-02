@@ -5,7 +5,7 @@ export const name = 'editor.syntax-highlighting-html-style-inline'
 export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main, Workspace }) => {
   // arrange
   const extensionUri = import.meta.resolve('../fixtures/editor.syntax-highlighting-html-style-inline')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const tmpDir = await FileSystem.getTmpDir()
   const htmlPath = `${tmpDir}/style-inline.html-with-inline-css-test`
   const htmlContent = `<style>h1 {color:red}</style>
