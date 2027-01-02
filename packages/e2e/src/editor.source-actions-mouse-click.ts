@@ -16,6 +16,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   await expect(sourceActions).toBeVisible()
 
   // act
+  // eslint-disable-next-line e2e/no-direct-click -- This test verifies that a real mouse click on the rendered quick fix runs it.
   await Locator('.EditorSourceActions .SourceActionItem', { hasText: 'Organize Imports' }).click()
 
   // assert
