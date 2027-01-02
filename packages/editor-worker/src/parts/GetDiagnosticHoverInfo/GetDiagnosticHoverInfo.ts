@@ -24,6 +24,7 @@ export const getDiagnosticHoverInfo = async (editor: any, diagnostic: Diagnostic
   const rowBottom = EditorPosition.y(editor, rowIndex, columnIndex)
   const y = rowBottom + height <= editor.y + editor.height ? rowBottom : Math.max(editor.y, rowBottom - editor.rowHeight - height)
   return {
+    additionalSections: [],
     diagnostics: [diagnostic],
     documentation: '',
     documentationVirtualDom: [],

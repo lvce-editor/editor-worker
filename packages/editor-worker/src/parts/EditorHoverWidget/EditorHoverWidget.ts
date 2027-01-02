@@ -28,7 +28,13 @@ export const render = (widget: HoverWidget) => {
           [
             RenderMethod.SetDom2,
             newState.uid,
-            GetHoverVirtualDom.getHoverVirtualDom(newState.lineInfos, newState.documentationVirtualDom, newState.diagnostics, newState.editorUid),
+            GetHoverVirtualDom.getHoverVirtualDom(
+              newState.lineInfos,
+              newState.documentationVirtualDom,
+              newState.diagnostics,
+              newState.editorUid,
+              newState.additionalSections,
+            ),
           ],
           [RenderMethod.SetBounds2, newState.uid, newState.x, newState.y, newState.width, newState.height],
         ]
