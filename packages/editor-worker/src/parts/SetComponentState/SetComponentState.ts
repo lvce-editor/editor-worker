@@ -1,9 +1,7 @@
 import type { EditorState } from '../State/State.ts'
-import * as EditorCommandQueue from '../EditorCommandQueue/EditorCommandQueue.ts'
-import * as EditorStates from '../EditorStates/EditorStates.ts'
 import { emptyIncrementalEdits } from '../EmptyIncrementalEdits/EmptyIncrementalEdits.ts'
 import * as GetComponentState from '../GetComponentState/GetComponentState.ts'
-import * as UpdateDerivedState from '../UpdateDerivedState/UpdateDerivedState.ts'
+import * as WrapCommands from '../WrapCommands/WrapCommands.ts'
 
 const restoreSelections = (value: unknown): Uint32Array => {
   if (!Array.isArray(value) || value.length % 4 !== 0 || value.some((item) => !Number.isSafeInteger(item) || item < 0 || item > 0xff_ff_ff_ff)) {
@@ -12,7 +10,7 @@ const restoreSelections = (value: unknown): Uint32Array => {
   return new Uint32Array(value)
 }
 
-const applyComponentState = async (currentState: EditorState, value: unknown): Promise<EditorState> => {
+const applyComponentState = (currentState: EditorState, value: unknown): EditorState => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new TypeError('Editor state must be an object')
   }
@@ -44,15 +42,13 @@ const applyComponentState = async (currentState: EditorState, value: unknown): P
     differences: currentState.differences,
     textInfos: currentState.textInfos,
   } as unknown as EditorState
-  const updatedState =
-    newState.lines === currentState.lines
-      ? newState
-      : { ...newState, incrementalEdits: emptyIncrementalEdits, invalidStartIndex: 0, numberOfLines: newState.lines.length }
-  return UpdateDerivedState.updateDerivedState(currentState, updatedState)
+  return newState.lines === currentState.lines
+    ? newState
+    : { ...newState, incrementalEdits: emptyIncrementalEdits, invalidStartIndex: 0, numberOfLines: newState.lines.length }
 }
 
-const applyState = EditorStates.wrapCommand(applyComponentState)
+const applyState = WrapCommands.wrapCommand(applyComponentState, false, false)
 
-export const setComponentState = (uid: number, value: unknown): Promise<void> => {
-  return EditorCommandQueue.enqueue(uid, () => applyState(uid, value))
+export const setComponentState = async (uid: number, value: unknown): Promise<void> => {
+  await applyState(uid, value)
 }

@@ -3,8 +3,8 @@ import * as Assert from '../Assert/Assert.ts'
 import * as Editor from '../Editor/Editor.ts'
 import * as EditOrigin from '../EditOrigin/EditOrigin.ts'
 import * as EditorStates from '../EditorStates/EditorStates.ts'
+import * as GetDocumentEdits from '../GetDocumentEdits/GetDocumentEdits.ts'
 import * as RendererWorker from '../RendererWorker/RendererWorker.ts'
-import * as TextDocument from '../TextDocument/TextDocument.ts'
 import * as WrapCommands from '../WrapCommands/WrapCommands.ts'
 
 // TODO maybe use a separate worker for bulk edits and bulk edit history
@@ -22,21 +22,13 @@ export const applyEditsToText = (text: string, edits: readonly any[]): string =>
 }
 
 export const getTextChanges = (editor: any, edits: readonly any[]): readonly any[] => {
-  const textChanges: any[] = []
-  for (const edit of sortEditsDescending(edits)) {
-    const startPosition = TextDocument.positionAt(editor, edit.offset)
-    const endPosition = TextDocument.positionAt(editor, edit.offset + edit.deleted)
-    const deleted = TextDocument.getSelectionText(editor, { end: endPosition, start: startPosition })
-    const textChange = {
-      deleted,
-      end: endPosition,
-      inserted: [edit.inserted],
-      origin: EditOrigin.Rename,
-      start: startPosition,
-    }
-    textChanges.push(textChange)
-  }
-  return textChanges
+  // Reversed, so that insertions at the same offset have the same order as in applyEditsToText.
+  const offsetBasedEdits = edits.toReversed().map((edit) => ({
+    endOffset: edit.offset + edit.deleted,
+    inserted: edit.inserted,
+    startOffset: edit.offset,
+  }))
+  return GetDocumentEdits.getDocumentEdits(editor, offsetBasedEdits).map((edit) => ({ ...edit, origin: EditOrigin.Rename }))
 }
 
 const groupEditsByUri = (changes: readonly any[]): ReadonlyMap<string, readonly any[]> => {

@@ -22,6 +22,7 @@ jest.unstable_mockModule('../src/parts/WrapCommands/WrapCommands.ts', () => ({
 
 const EditorCommandApplyWorkspaceEdit = await import('../src/parts/EditorCommand/EditorCommandApplyWorkspaceEdit.ts')
 const EditorStates = await import('../src/parts/EditorStates/EditorStates.ts')
+const TextDocument = await import('../src/parts/TextDocument/TextDocument.ts')
 
 afterEach(() => {
   invoke.mockReset()
@@ -48,6 +49,31 @@ test('applyEditsToText applies offset edits without shifting later edits', () =>
   ]
 
   expect(EditorCommandApplyWorkspaceEdit.applyEditsToText(text, edits)).toBe('const newName = newName')
+})
+
+test.each([
+  { edits: [{ deleted: 0, inserted: 'x\ny', offset: 1 }], lines: ['ax', 'yb', 'cd', 'ef', 'gh'], name: 'multi-line insertion' },
+  {
+    edits: [
+      { deleted: 3, inserted: '', offset: 1 },
+      { deleted: 2, inserted: 'Z', offset: 7 },
+    ],
+    lines: ['ad', 'eZgh'],
+    name: 'multi-line deletion before another edit',
+  },
+  {
+    edits: [
+      { deleted: 0, inserted: '1', offset: 0 },
+      { deleted: 0, inserted: '2', offset: 0 },
+    ],
+    lines: ['21ab', 'cd', 'ef', 'gh'],
+    name: 'insertions at the same offset',
+  },
+])('getTextChanges gives the same text as applyEditsToText: $name', ({ edits, lines }) => {
+  const editor = { lines: ['ab', 'cd', 'ef', 'gh'], numberOfVisibleLines: 10 }
+  const changes = EditorCommandApplyWorkspaceEdit.getTextChanges(editor, edits)
+  expect(TextDocument.applyEdits(editor, changes)).toStrictEqual(lines)
+  expect(EditorCommandApplyWorkspaceEdit.applyEditsToText(editor.lines.join('\n'), edits)).toBe(lines.join('\n'))
 })
 
 test('applyWorkspaceEdit applies all edits for the current editor', async () => {
@@ -92,19 +118,6 @@ test('applyWorkspaceEdit applies all edits for the current editor', async () => 
     {
       deleted: ['oldName'],
       end: {
-        columnIndex: 23,
-        rowIndex: 0,
-      },
-      inserted: ['newName'],
-      origin: 'rename',
-      start: {
-        columnIndex: 16,
-        rowIndex: 0,
-      },
-    },
-    {
-      deleted: ['oldName'],
-      end: {
         columnIndex: 13,
         rowIndex: 0,
       },
@@ -112,6 +125,19 @@ test('applyWorkspaceEdit applies all edits for the current editor', async () => 
       origin: 'rename',
       start: {
         columnIndex: 6,
+        rowIndex: 0,
+      },
+    },
+    {
+      deleted: ['oldName'],
+      end: {
+        columnIndex: 23,
+        rowIndex: 0,
+      },
+      inserted: ['newName'],
+      origin: 'rename',
+      start: {
+        columnIndex: 16,
         rowIndex: 0,
       },
     },

@@ -8,6 +8,7 @@ import * as Preferences from '../Preferences/Preferences.ts'
 import * as SetFocus from '../SetFocus/SetFocus.ts'
 import * as UpdateDerivedState from '../UpdateDerivedState/UpdateDerivedState.ts'
 import * as WhenExpression from '../WhenExpression/WhenExpression.ts'
+import * as WrapCommands from '../WrapCommands/WrapCommands.ts'
 
 const updateEditor = async (editorUid: number, editor: any, newEditor: any): Promise<void> => {
   if (newEditor === editor) {
@@ -17,10 +18,10 @@ const updateEditor = async (editorUid: number, editor: any, newEditor: any): Pro
   Editors.set(editorUid, editor, newEditorWithDerivedState)
 }
 
+const applyDocumentEditsCommand = WrapCommands.wrapCommand(ApplyDocumentEdits.applyDocumentEdits, false, false)
+
 export const applyDocumentEdits = async (editorUid: number, edits: readonly OffsetBasedEdit[]): Promise<void> => {
-  const editor = GetEditor.getEditor(editorUid)
-  const newEditor = await ApplyDocumentEdits.applyDocumentEdits(editor, edits)
-  await updateEditor(editorUid, editor, newEditor)
+  await applyDocumentEditsCommand(editorUid, edits)
 }
 
 export const closeFind = async (editorUid: number): Promise<void> => {

@@ -83,6 +83,10 @@ export const scheduleSelections = (editor: any, selectionEdits: any) => {
   }
 }
 
+const getRenderedEditor = (editor: any) => {
+  return EditorStates.get(editor.uid)?.oldState ?? editor
+}
+
 const updateLines = (editor: any, lines: readonly string[]) => {
   const newEditor = {
     ...editor,
@@ -192,7 +196,7 @@ export const scheduleDocumentAndCursorsSelections = async (
     ...newEditor,
     decorations: linkDecorations,
   }
-  EditorStates.set(editor.uid, editor, newEditorWithDecorations)
+  EditorStates.setText(editor, editor, newEditorWithDecorations, changes)
 
   // Notify main-area-worker about modified status change
   if (!editor.modified && options.notifyModifiedStatusChange !== false) {
@@ -247,6 +251,7 @@ export const scheduleDocumentAndCursorsSelectionIsUndo = async (editor, changes,
     selections: newSelections,
     snippetTabStops: undefined,
   }
+  EditorStates.setText(getRenderedEditor(editor), editor, newEditor, changes)
 
   const incrementalEdits = await GetIncrementalEdits.getIncrementalEdits(editor, newEditor)
 
@@ -293,6 +298,8 @@ export const scheduleDocument = async (editor, changes) => {
     redoStack: [],
     undoStack: [...editor.undoStack, changes],
   }
+  EditorStates.setText(getRenderedEditor(editor), editor, newEditor, changes)
+
   const incrementalEdits = await GetIncrementalEdits.getIncrementalEdits(editor, newEditor)
 
   // TODO change event should be emitted after rendering
