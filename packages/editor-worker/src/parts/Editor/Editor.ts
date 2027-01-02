@@ -12,6 +12,7 @@ import * as LinkedEditing from '../LinkedEditing/LinkedEditing.ts'
 import * as ListenerType from '../ListenerType/ListenerType.ts'
 import * as NotifyListeners from '../NotifyListeners/NotifyListeners.ts'
 import * as Resize from '../Resize/Resize.ts'
+import * as SnippetTabStops from '../SnippetTabStops/SnippetTabStops.ts'
 import * as SplitLines from '../SplitLines/SplitLines.ts'
 import * as SyncIncremental from '../SyncIncremental/SyncIncremental.ts'
 import * as TabModifiedStatusChange from '../TabModifiedStatusChange/TabModifiedStatusChange.ts'
@@ -179,9 +180,7 @@ export const scheduleDocumentAndCursorsSelections = async (
     modified: true,
     redoStack: [],
     selections: newSelections,
-    snippetTabStops: changes.every((change: any) => change.origin === EditOrigin.EditorType || change.origin === EditOrigin.EditorTypeWithAutoClosing)
-      ? editor.snippetTabStops
-      : undefined,
+    snippetTabStops: SnippetTabStops.updateAfterEdit(editor, changes, newLines),
     undoStack,
     ...(editor.linkedEditing && {
       linkedEditing: linkedEdit && { ...editor.linkedEditing, lines: newLines, ranges: linkedEdit.ranges },
