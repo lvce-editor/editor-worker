@@ -4,22 +4,22 @@ import * as Preferences from '../Preferences/Preferences.ts'
 const getPreference = (key: string, applicationId?: string): Promise<any> =>
   applicationId === undefined ? Preferences.get(key) : Preferences.get(key, applicationId)
 
-const kLineHeight = 'editor.lineHeight'
-const kFontSize = 'editor.fontSize'
-const kFontFamily = 'editor.fontFamily'
-const kLetterSpacing = 'editor.letterSpacing'
-const kLinks = 'editor.links'
-const kTabSize = 'editor.tabSize'
-const kLineNumbers = 'editor.lineNumbers'
-const kHighlightActiveLineNumber = 'editor.highlightActiveLineNumber'
-const kQuickSuggestions = 'editor.quickSuggestions'
-const kAutoClosingQuotes = 'editor.autoClosingQuotes'
-const kAutoClosingBrackets = 'editor.autoClosingBrackets'
-const kFontWeight = 'editor.fontWeight'
-const kMinimapEnabled = 'editor.minimap.enabled'
-const kBreadcrumbsEnabled = 'breadcrumbs.enabled'
-const kMergeConflictActions = 'editor.mergeConflictActions'
-const kWordWrap = 'editor.wordWrap'
+export const kLineHeight = 'editor.lineHeight'
+export const kFontSize = 'editor.fontSize'
+export const kFontFamily = 'editor.fontFamily'
+export const kLetterSpacing = 'editor.letterSpacing'
+export const kLinks = 'editor.links'
+export const kTabSize = 'editor.tabSize'
+export const kLineNumbers = 'editor.lineNumbers'
+export const kHighlightActiveLineNumber = 'editor.highlightActiveLineNumber'
+export const kQuickSuggestions = 'editor.quickSuggestions'
+export const kAutoClosingQuotes = 'editor.autoClosingQuotes'
+export const kAutoClosingBrackets = 'editor.autoClosingBrackets'
+export const kFontWeight = 'editor.fontWeight'
+export const kMinimapEnabled = 'editor.minimap.enabled'
+export const kBreadcrumbsEnabled = 'breadcrumbs.enabled'
+export const kMergeConflictActions = 'editor.mergeConflictActions'
+export const kWordWrap = 'editor.wordWrap'
 const kMinFontSize = 10
 const kMaxFontSize = 100
 const kMaxLineHeight = 100
@@ -33,42 +33,20 @@ const warnIfChanged = (setting: string, value: unknown, bound: number, direction
   Logger.warn(`[editor-worker] ${setting} value ${value} is too ${direction}; using ${bound}`)
 }
 
-export const isAutoClosingBracketsEnabled = async (applicationId?: string) => {
-  return Boolean(await getPreference(kAutoClosingBrackets, applicationId))
+// Normalizers take the raw preference value, so callers can read several preferences with one request.
+export const normalizeAutoClosingBracketsEnabled = (value: unknown): boolean => {
+  return Boolean(value)
 }
 
-export const isAutoClosingQuotesEnabled = async (applicationId?: string) => {
-  return Boolean(await getPreference(kAutoClosingQuotes, applicationId))
+export const normalizeAutoClosingQuotesEnabled = (value: unknown): boolean => {
+  return Boolean(value)
 }
 
-export const isQuickSuggestionsEnabled = async (applicationId?: string) => {
-  return Boolean(await getPreference(kQuickSuggestions, applicationId))
+export const normalizeQuickSuggestionsEnabled = (value: unknown): boolean => {
+  return Boolean(value)
 }
 
-export const isAutoClosingTagsEnabled = async () => {
-  return true
-}
-
-export const getRowHeight = async (applicationId?: string) => {
-  const [lineHeight, fontSize] = await Promise.all([getPreference(kLineHeight, applicationId), getFontSize(applicationId)])
-  if (typeof lineHeight !== 'number' || lineHeight === 0 || !Number.isFinite(lineHeight)) {
-    lastWarnings.delete(kLineHeight)
-    return fontSize
-  }
-  if (lineHeight > kMaxLineHeight) {
-    warnIfChanged(kLineHeight, lineHeight, kMaxLineHeight, 'large')
-    return kMaxLineHeight
-  }
-  if (lineHeight < fontSize) {
-    warnIfChanged(kLineHeight, lineHeight, fontSize, 'small')
-    return fontSize
-  }
-  lastWarnings.delete(kLineHeight)
-  return lineHeight
-}
-
-export const getFontSize = async (applicationId?: string) => {
-  const fontSize = await getPreference(kFontSize, applicationId)
+export const normalizeFontSize = (fontSize: unknown): number => {
   if (typeof fontSize !== 'number' || !Number.isFinite(fontSize)) {
     lastWarnings.delete(kFontSize)
     return 15
@@ -85,19 +63,102 @@ export const getFontSize = async (applicationId?: string) => {
   return fontSize
 }
 
-export const getFontFamily = async (applicationId?: string) => {
-  return (await getPreference(kFontFamily, applicationId)) || 'Fira Code'
+// `fontSize` must already be normalized with normalizeFontSize.
+export const normalizeRowHeight = (lineHeight: unknown, fontSize: number): number => {
+  if (typeof lineHeight !== 'number' || lineHeight === 0 || !Number.isFinite(lineHeight)) {
+    lastWarnings.delete(kLineHeight)
+    return fontSize
+  }
+  if (lineHeight > kMaxLineHeight) {
+    warnIfChanged(kLineHeight, lineHeight, kMaxLineHeight, 'large')
+    return kMaxLineHeight
+  }
+  if (lineHeight < fontSize) {
+    warnIfChanged(kLineHeight, lineHeight, fontSize, 'small')
+    return fontSize
+  }
+  lastWarnings.delete(kLineHeight)
+  return lineHeight
 }
 
-export const getLetterSpacing = async (applicationId?: string) => {
+export const normalizeFontFamily = (value: unknown): string => {
+  return (value as string) || 'Fira Code'
+}
+
+export const normalizeLetterSpacing = (value: unknown): number => {
   // if (!false) {
   //   return 0
   // }
-  return (await getPreference(kLetterSpacing, applicationId)) ?? 0.5
+  return (value as number) ?? 0.5
+}
+
+export const normalizeTabSize = (value: unknown): number => {
+  return (value as number) || 2
+}
+
+export const normalizeLineNumbers = (value: unknown): boolean => {
+  return (value as boolean) ?? false
+}
+
+export const normalizeHighlightActiveLineNumber = (value: unknown): boolean => {
+  return (value as boolean) ?? true
+}
+
+export const normalizeFontWeight = (value: unknown): number => {
+  return (value as number) ?? 400
+}
+
+export const normalizeMinimapEnabled = (value: unknown): boolean => {
+  return (value as boolean) ?? false
+}
+
+export const normalizeBreadcrumbsEnabled = (value: unknown): boolean => {
+  return (value as boolean) ?? false
+}
+
+export const normalizeMergeConflictActionsEnabled = (value: unknown): boolean => {
+  return (value as boolean) ?? false
+}
+
+export const normalizeWordWrap = (value: unknown): boolean => {
+  return value === 'on'
+}
+
+export const isAutoClosingBracketsEnabled = async (applicationId?: string) => {
+  return normalizeAutoClosingBracketsEnabled(await getPreference(kAutoClosingBrackets, applicationId))
+}
+
+export const isAutoClosingQuotesEnabled = async (applicationId?: string) => {
+  return normalizeAutoClosingQuotesEnabled(await getPreference(kAutoClosingQuotes, applicationId))
+}
+
+export const isQuickSuggestionsEnabled = async (applicationId?: string) => {
+  return normalizeQuickSuggestionsEnabled(await getPreference(kQuickSuggestions, applicationId))
+}
+
+export const isAutoClosingTagsEnabled = async () => {
+  return true
+}
+
+export const getRowHeight = async (applicationId?: string) => {
+  const [lineHeight, fontSize] = await Promise.all([getPreference(kLineHeight, applicationId), getFontSize(applicationId)])
+  return normalizeRowHeight(lineHeight, fontSize)
+}
+
+export const getFontSize = async (applicationId?: string) => {
+  return normalizeFontSize(await getPreference(kFontSize, applicationId))
+}
+
+export const getFontFamily = async (applicationId?: string) => {
+  return normalizeFontFamily(await getPreference(kFontFamily, applicationId))
+}
+
+export const getLetterSpacing = async (applicationId?: string) => {
+  return normalizeLetterSpacing(await getPreference(kLetterSpacing, applicationId))
 }
 
 export const getTabSize = async (applicationId?: string) => {
-  return (await getPreference(kTabSize, applicationId)) || 2
+  return normalizeTabSize(await getPreference(kTabSize, applicationId))
 }
 
 export const getLinks = async (applicationId?: string) => {
@@ -105,11 +166,11 @@ export const getLinks = async (applicationId?: string) => {
 }
 
 export const getLineNumbers = async (applicationId?: string) => {
-  return (await getPreference(kLineNumbers, applicationId)) ?? false
+  return normalizeLineNumbers(await getPreference(kLineNumbers, applicationId))
 }
 
 export const getHighlightActiveLineNumber = async (applicationId?: string) => {
-  return (await getPreference(kHighlightActiveLineNumber, applicationId)) ?? true
+  return normalizeHighlightActiveLineNumber(await getPreference(kHighlightActiveLineNumber, applicationId))
 }
 
 export const getCompletionTriggerCharacters = async () => {
@@ -117,21 +178,21 @@ export const getCompletionTriggerCharacters = async () => {
 }
 
 export const getFontWeight = async (applicationId?: string) => {
-  return (await getPreference(kFontWeight, applicationId)) ?? 400
+  return normalizeFontWeight(await getPreference(kFontWeight, applicationId))
 }
 
 export const getMinimapEnabled = async (applicationId?: string) => {
-  return (await getPreference(kMinimapEnabled, applicationId)) ?? false
+  return normalizeMinimapEnabled(await getPreference(kMinimapEnabled, applicationId))
 }
 
 export const getBreadcrumbsEnabled = async (applicationId?: string) => {
-  return (await getPreference(kBreadcrumbsEnabled, applicationId)) ?? false
+  return normalizeBreadcrumbsEnabled(await getPreference(kBreadcrumbsEnabled, applicationId))
 }
 
 export const getMergeConflictActionsEnabled = async (applicationId?: string) => {
-  return (await getPreference(kMergeConflictActions, applicationId)) ?? false
+  return normalizeMergeConflictActionsEnabled(await getPreference(kMergeConflictActions, applicationId))
 }
 
 export const getWordWrap = async (applicationId?: string): Promise<boolean> => {
-  return (await getPreference(kWordWrap, applicationId)) === 'on'
+  return normalizeWordWrap(await getPreference(kWordWrap, applicationId))
 }
