@@ -4,7 +4,7 @@ export const name = 'editor.completion-lifecycle'
 
 export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locator, Main, Workspace }) => {
   const extensionUri = import.meta.resolve('../fixtures/editor.completion-one-result')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const tmpDir = await FileSystem.getTmpDir()
   const firstFile = `${tmpDir}/first.xyz`
   const secondFile = `${tmpDir}/second.xyz`

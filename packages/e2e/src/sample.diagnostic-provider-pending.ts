@@ -21,8 +21,8 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
     `visible before diagnostics
 second line`,
   )
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/sample.diagnostic-provider-fast'))
-  await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/sample.diagnostic-provider-fast'))
+  await using _extension2 = await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
   await Workspace.setUri(tmpDir)
   await Settings.update({ 'editor.diagnostics': true })
 

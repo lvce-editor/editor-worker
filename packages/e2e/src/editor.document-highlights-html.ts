@@ -5,7 +5,7 @@ export const name = 'editor.document-highlights-html'
 export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locator, Main }) => {
   // arrange
   const url = import.meta.resolve('../fixtures/editor.document-highlights-html')
-  await Extension.addWebExtension(url)
+  await using _extension = await Extension.addWebExtension(url)
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.html`, '<div>\n  <span>text</span>\n</div>')
   await Main.openUri(`${tmpDir}/test.html`)

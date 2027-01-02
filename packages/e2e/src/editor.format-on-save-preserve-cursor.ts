@@ -4,7 +4,7 @@ export const name = 'editor.format-on-save-preserve-cursor'
 
 export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locator, Main, Settings }) => {
   await Settings.update({ 'editor.formatActions': 'post-save', 'editor.formatOnSave': true })
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.format-on-save'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.format-on-save'))
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file.format-test`, '  {\n    "name": "example",\n  "version": "1.0.0"\n  }\n')
   await Main.openUri(`${tmpDir}/file.format-test`)

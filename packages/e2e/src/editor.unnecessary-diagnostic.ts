@@ -5,7 +5,7 @@ export const name = 'editor.unnecessary-diagnostic'
 export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locator, Main, Settings, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.unnecessary`, 'abcdefgh')
-  await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
   await Workspace.setUri(tmpDir)
   await Settings.update({ 'editor.diagnostics': true })
   await Main.openUri(`${tmpDir}/test.unnecessary`)

@@ -3,7 +3,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 export const name = 'editor.alt-hover-backlog'
 
 export const test: Test = async ({ Command, Editor, expect, Extension, FileSystem, Locator, Main }) => {
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.alt-hover-backlog'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.alt-hover-backlog'))
   const root = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${root}/main.backlog`, 'target\nother\nlast')
   await Main.openUri(`${root}/main.backlog`)

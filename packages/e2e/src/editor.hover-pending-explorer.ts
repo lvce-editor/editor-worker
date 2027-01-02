@@ -32,7 +32,7 @@ export const test: Test = async ({
   // A prior test can leave the editor context menu open in the reused page.
   await Command.execute('Menu.hide')
   await Settings.update({ 'editor.diagnostics': false, 'editor.hover': true })
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.hover-pending'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.hover-pending'))
   const tmpDir = await FileSystem.getTmpDir()
   await Workspace.setUri(tmpDir)
   for (let cycle = 0; cycle < 3; cycle++) {

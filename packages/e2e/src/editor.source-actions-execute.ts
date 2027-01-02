@@ -5,7 +5,7 @@ export const name = 'editor.source-actions-execute'
 export const test: Test = async ({ Editor, EditorSourceAction, expect, Extension, FileSystem, Locator, Main }) => {
   // arrange
   const url = import.meta.resolve('../fixtures/editor.source-actions-execute')
-  await Extension.addWebExtension(url)
+  await using _extension = await Extension.addWebExtension(url)
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/src/test.xyz`, `import { add, subtract } from './add.xyz'`)
   await Main.openUri(`${tmpDir}/src/test.xyz`)

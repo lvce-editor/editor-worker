@@ -9,7 +9,7 @@ export const test: Test = async ({ Editor, Extension, FileSystem, Main, Settings
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.xyz`, `abcdefgh`)
-  await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
   await Workspace.setUri(tmpDir)
   await Settings.update({ 'editor.diagnostics': true })
 

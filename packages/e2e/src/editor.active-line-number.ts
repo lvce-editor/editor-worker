@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'editor.active-line-number'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
   await Settings.update({ 'editor.lineNumbers': true })
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/active-line-number.txt`
@@ -16,6 +16,6 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Editor.cursorDown()
   await expect(activeLineNumber).toHaveText('2')
 
-  await Command.execute('Editor.handleBlur')
+  await Editor.handleBlur()
   await expect(activeLineNumber).toHaveText('2')
 }

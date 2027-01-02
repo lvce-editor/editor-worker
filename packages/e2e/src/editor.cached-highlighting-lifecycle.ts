@@ -5,7 +5,7 @@ export const name = 'editor.cached-highlighting-lifecycle'
 export const test: Test = async ({ Command, Editor, expect, Extension, FileSystem, Locator, Main, Settings, Workspace }) => {
   await Settings.update({ 'editor.syntaxHighlightingCache': true })
   try {
-    await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.persisted-tokens'))
+    await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/editor.persisted-tokens'))
     const tmpDir = await FileSystem.getTmpDir()
     const uri = `${tmpDir}/lifecycle.cachetest`
     const lines = ['/*', ...Array.from({ length: 250 }, (_, i) => `comment line ${i}`), '*/', '@embedded']

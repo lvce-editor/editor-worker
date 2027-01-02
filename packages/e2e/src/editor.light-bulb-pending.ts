@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/test.light-bulb-pending`
   await FileSystem.writeFile(uri, 'problem in this line')
-  await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
   await Workspace.setUri(tmpDir)
   await Settings.update({ 'editor.diagnostics': true })
   await Main.openUri(uri)
