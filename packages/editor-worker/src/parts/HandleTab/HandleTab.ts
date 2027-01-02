@@ -10,8 +10,8 @@ import * as EditorSelection from '../EditorSelection/EditorSelection.ts'
 import * as Editors from '../EditorStates/EditorStates.ts'
 import * as ErrorHandling from '../ErrorHandling/ErrorHandling.ts'
 import { getIndentString } from '../GetIndentString/GetIndentString.ts'
+import * as SnippetTabStops from '../SnippetTabStops/SnippetTabStops.ts'
 import * as TabCompletion from '../TabCompletion/TabCompletion.ts'
-import * as TextDocument from '../TextDocument/TextDocument.ts'
 import { registerStateCommand } from '../WrapCommands/WrapCommands.ts'
 import { wrapCommand } from '../WrapRpcCommands/WrapRpcCommands.ts'
 
@@ -20,31 +20,19 @@ const insertTab = (editor: any) => {
 }
 
 export const handleTab = async (editor: any) => {
-  if (!EditorSelection.isEverySelectionEmpty(editor.selections)) {
-    return EditorIndentMore.indentMore(editor)
-  }
   if (editor.snippetTabStops) {
-    const { activeOffset, stops } = editor.snippetTabStops
-    if (stops.length > 0 && editor.selections.length === 4) {
-      const offset = TextDocument.offsetAt(editor, editor.selections[2], editor.selections[3])
-      const delta = offset - activeOffset
-      if (delta >= 0) {
-        const [nextStop, ...remainingStops] = stops
-        const position = TextDocument.positionAt(editor, nextStop.offset + delta)
-        const newEditor = Editor.scheduleSelections(
-          editor,
-          new Uint32Array([position.rowIndex, position.columnIndex, position.rowIndex, position.columnIndex]),
-        )
-        return {
-          ...newEditor,
-          snippetTabStops:
-            remainingStops.length > 0
-              ? { activeOffset: nextStop.offset + delta, stops: remainingStops.map((stop: any) => ({ offset: stop.offset + delta })) }
-              : undefined,
-        }
+    // The default text of a tab stop is selected, so this has to happen before indenting the selection.
+    const next = SnippetTabStops.getNext(editor)
+    if (next) {
+      return {
+        ...Editor.scheduleSelections(editor, next.selections),
+        snippetTabStops: next.snippetTabStops,
       }
     }
     editor = { ...editor, snippetTabStops: undefined }
+  }
+  if (!EditorSelection.isEverySelectionEmpty(editor.selections)) {
+    return EditorIndentMore.indentMore(editor)
   }
   try {
     const result = await TabCompletion.getTabCompletion(editor)

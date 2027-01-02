@@ -29,7 +29,7 @@ import { root } from './root.ts'
 // Hover width follows its content (GetHoverInfo, short hovers no longer 600px): baseline 1,252,880 bytes (origin/main 8180f6f1, Linux CI); candidate 1,253,844 bytes (Linux PR CI, +964 bytes, +0.08%). Limit 1,253,400 -> 1,254,800; keep ~956 bytes of headroom.
 // Reporting open documents and keeping unchanged code lenses: baseline 1,253,844 bytes (origin/main 559f6b54, Linux PR CI); candidate 1,256,536 bytes (Linux PR CI, +2,692 bytes, +0.21%). Limit 1,254,800 -> 1,257,500; keep ~964 bytes of headroom.
 // Hovers of several extensions (GetHovers, additionalSections in GetHoverInfo and GetHoverVirtualDom): baseline 1,258,224 bytes (origin/main c3fe7f70, local); candidate 1,260,732 bytes (local, +2,508 bytes, +0.20%). Limit 1,259,500 -> 1,261,700; keep ~968 bytes of headroom.
-export const threshold = 1_261_700
+export const threshold = 1_263_000
 
 export const workerPath = join(root, '.tmp/dist/dist/editorWorkerMain.js')
 

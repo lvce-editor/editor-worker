@@ -1,4 +1,5 @@
 import { WidgetId } from '@lvce-editor/constants'
+import type { SnippetTabStopRange } from '../SnippetTabStops/SnippetTabStops.ts'
 import * as EditorSelection from '../Editor/EditorSelection.ts'
 import * as ApplyEdit from '../EditorCommand/EditorCommandApplyEdit.ts'
 import * as EditorCommandGetWordAt from '../EditorCommand/EditorCommandGetWordAt.ts'
@@ -148,8 +149,13 @@ export const closeFind2 = async (editorUid: number) => {
   await closeWidget2(editorUid, WidgetId.Find, 'FindWidget', 0)
 }
 
-export const applyEdits2 = async (editorUid: number, edits: readonly any[], selectionChanges?: Uint32Array): Promise<void> => {
-  await applyEditCommand(editorUid, edits, selectionChanges)
+export const applyEdits2 = async (
+  editorUid: number,
+  edits: readonly any[],
+  selectionChanges?: Uint32Array,
+  tabStops?: readonly SnippetTabStopRange[],
+): Promise<void> => {
+  await applyEditCommand(editorUid, edits, selectionChanges, tabStops)
 }
 
 export const getSourceActions = async (editorUid: number): Promise<readonly any[]> => {

@@ -40,6 +40,7 @@ const extensionNames = [
   'editor.rename-unavailable',
   'editor.source-actions-execute',
   'editor.source-actions-open',
+  'editor.tab-completion-placeholders',
   'editor.unnecessary-diagnostic',
   'editor.typescript-automatic-completion',
   'sample.diagnostic-provider',
